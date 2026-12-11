@@ -20,12 +20,35 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    return [
+      {
+        // 3D models change rarely; allow caching but pick up replacements.
+        source: "/model-assets/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, stale-while-revalidate=86400",
+          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
+  },
   async rewrites() {
     return {
-      beforeFiles: Object.entries({
-        ...cloudinaryAssets,
-        ...wordpressAssets,
-      }).map(([source, destination]) => ({ source, destination })),
+      beforeFiles: [
+        // GLB/USDZ models are proxied from WordPress uploads so the viewer
+        // never needs cross-origin access. Only these two extensions pass.
+        {
+          source: "/model-assets/:path(.+\\.(?:glb|usdz))",
+          destination: "https://onespace.onepws.com/wp-content/uploads/:path",
+        },
+        ...Object.entries({
+          ...cloudinaryAssets,
+          ...wordpressAssets,
+        }).map(([source, destination]) => ({ source, destination })),
+      ],
       afterFiles: [],
       fallback: [],
     };

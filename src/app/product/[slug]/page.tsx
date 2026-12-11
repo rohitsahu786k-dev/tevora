@@ -1,18 +1,23 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowRight, Download } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { ProductActionBar } from "@/components/products/product-action-bar";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import { ProductMediaGallery } from "@/components/products/detail/product-media-gallery";
 import {
-  Container,
-  EmptyState,
-  Eyebrow,
-  Section,
-  SectionHeader,
-} from "@/components/ui/system";
+  AccessorySection,
+  BenefitsSection,
+  ConsultationBanner,
+  FeatureShowcase,
+  OptionsSection,
+  RelatedProducts,
+  ResourceSection,
+  SpecificationSection,
+  type SpecGroup,
+} from "@/components/products/detail/product-sections";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import { Container, Section, SectionHeader } from "@/components/ui/system";
 import {
   accessories,
   productFamilies,
@@ -21,6 +26,7 @@ import {
   spaces,
 } from "@/content";
 import {
+  getRelatedStorefrontProducts,
   getStorefrontProduct,
   getStorefrontProductDetail,
 } from "@/lib/cms/wordpress-products";
@@ -34,10 +40,8 @@ import { routes } from "@/lib/routes";
 import { ProductJsonLd } from "@/components/seo/json-ld";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import {
-  ImageReveal,
   MaskedHeading,
   ProductGallery,
-  StickyProductStory,
   ViewportReveal,
 } from "@/components/motion";
 import { sharedElementStyle } from "@/lib/motion/shared-elements";
@@ -124,7 +128,12 @@ export default async function ProductPage({
     (item) => item.id === product.productFamily,
   );
   if (!family) notFound();
-  const { detail, gallery } = await getStorefrontProductDetail(product);
+  const { detail, gallery, experience } =
+    await getStorefrontProductDetail(product);
+  const related = await getRelatedStorefrontProducts(
+    product,
+    experience.relatedSlugs,
+  );
   const supportedSpaces = (
     product.wordpress
       ? product.supportedSpaces
@@ -147,6 +156,66 @@ export default async function ProductPage({
   const orderedAccessories = accessoryGroupOrder
     .map((item) => accessories.find((accessory) => accessory.slug === item))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  // Concept views: published gallery, or the hero and feature media.
+  const conceptViews = gallery.length
+    ? gallery
+    : [
+        {
+          src: detail.heroMedia,
+          alt: detail.heroAlt,
+          label: "Environment",
+        },
+        ...detail.featureStories.map((story) => ({
+          src: story.media,
+          alt: `${story.title} — representative product environment`,
+          label: story.title,
+        })),
+      ];
+  // Hero gallery: hero first, then the remaining distinct views.
+  const heroImages = [
+    { src: detail.heroMedia, alt: detail.heroAlt },
+    ...conceptViews,
+  ].filter(
+    (image, index, all) =>
+      image.src && all.findIndex((other) => other.src === image.src) === index,
+  );
+
+  const documents = [
+    ...experience.documents,
+    ...(experience.model?.allowDownload
+      ? [
+          {
+            id: "model-download",
+            title: `${product.name} 3D model`,
+            kind: "model" as const,
+            kindLabel: "3D model",
+            format: "GLB",
+            href: experience.model.src,
+            size: null,
+          },
+        ]
+      : []),
+  ];
+  const brochure = documents.find((item) => item.kind === "brochure");
+  const datasheet = documents.find((item) => item.kind === "datasheet");
+
+  const knownGroups = specificationGroups.map((name) => ({
+    name,
+    items:
+      product.technicalSpecifications.find(
+        (group) => group.name.toLowerCase() === name.toLowerCase(),
+      )?.items ?? [],
+  }));
+  const extraGroups = product.technicalSpecifications.filter(
+    (group) =>
+      group.items.length &&
+      !specificationGroups.some(
+        (name) => name.toLowerCase() === group.name.toLowerCase(),
+      ),
+  );
+  const specGroups: SpecGroup[] = [...knownGroups, ...extraGroups];
+
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
       <ProductJsonLd
@@ -159,126 +228,125 @@ export default async function ProductPage({
           <Breadcrumbs
             items={getContentBreadcrumbs("product", product.slug, product)}
           />
-          <div className="mt-8 grid gap-10 lg:grid-cols-12">
-            <ViewportReveal className="flex flex-col justify-end lg:col-span-5">
-              <p className="type-eyebrow text-accent">{family.name}</p>
-              <p className="type-series mt-6">{product.series} SERIES</p>
-              <MaskedHeading as="h1" className="type-hero mt-4" delay={0.08}>
-                {product.name}
-              </MaskedHeading>
-              <p className="type-body-lg text-ink-muted mt-5">
-                {product.descriptor}
-              </p>
-              <dl className="border-line mt-8 grid grid-cols-2 gap-5 border-y py-5">
-                <div>
-                  <dt className="type-spec-label text-ink-muted">Model</dt>
-                  <dd className="type-technical mt-2">
-                    {product.model ?? "Project configured"}
-                  </dd>
+          <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="order-2 lg:order-1 lg:col-span-5">
+              <ViewportReveal className="flex flex-col">
+                <p className="type-eyebrow text-accent">{family.name}</p>
+                <p className="type-series mt-6">{product.series} SERIES</p>
+                <MaskedHeading
+                  as="h1"
+                  className="type-hero mt-4 [font-size:clamp(2.5rem,4.6vw,4.75rem)]! text-balance"
+                  delay={0.08}
+                >
+                  {product.name}
+                </MaskedHeading>
+                <p className="type-body-lg text-ink-muted mt-5">
+                  {product.descriptor}
+                </p>
+                {product.keyFeatures.length > 0 && (
+                  <ul className="type-body-sm mt-6 grid gap-2">
+                    {product.keyFeatures.map((feature) => (
+                      <li key={feature} className="flex gap-3">
+                        <span
+                          aria-hidden
+                          className="bg-accent mt-2 size-1.5 shrink-0"
+                        />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <dl className="border-line mt-8 grid grid-cols-2 gap-5 border-y py-5">
+                  <div>
+                    <dt className="type-spec-label text-ink-muted">Model</dt>
+                    <dd className="type-technical mt-2">
+                      {product.model ?? "Project configured"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="type-spec-label text-ink-muted">Status</dt>
+                    <dd className="type-technical mt-2">
+                      {product.productStatus === "placeholder"
+                        ? "Project configured"
+                        : product.productStatus}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <PrimaryButton asChild>
+                    <Link
+                      href={
+                        `${routes.configure}?product=${product.slug}` as never
+                      }
+                    >
+                      Configure <ArrowRight aria-hidden className="size-4" />
+                    </Link>
+                  </PrimaryButton>
+                  {brochure ? (
+                    <SecondaryButton asChild>
+                      <a href={brochure.href} download>
+                        Download brochure{" "}
+                        <Download aria-hidden className="size-4" />
+                      </a>
+                    </SecondaryButton>
+                  ) : (
+                    <SecondaryButton asChild>
+                      <a href="#resources">
+                        Downloads <Download aria-hidden className="size-4" />
+                      </a>
+                    </SecondaryButton>
+                  )}
+                  <SecondaryButton asChild>
+                    <Link
+                      href={
+                        `${routes.contact}?product=${encodeURIComponent(product.slug)}` as never
+                      }
+                    >
+                      Discuss Your Project
+                    </Link>
+                  </SecondaryButton>
                 </div>
-                <div>
-                  <dt className="type-spec-label text-ink-muted">Status</dt>
-                  <dd className="type-technical mt-2">
-                    {product.productStatus === "placeholder"
-                      ? "Project configured"
-                      : product.productStatus}
-                  </dd>
-                </div>
-              </dl>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <PrimaryButton asChild>
-                  <Link
-                    href={
-                      `${routes.configure}?product=${product.slug}` as never
-                    }
-                  >
-                    Configure <ArrowRight aria-hidden className="size-4" />
-                  </Link>
-                </PrimaryButton>
-                <SecondaryButton asChild>
-                  <a href="#resources">
-                    Downloads <Download aria-hidden className="size-4" />
-                  </a>
-                </SecondaryButton>
-                <SecondaryButton asChild>
-                  <Link href={routes.contact}>Discuss Your Project</Link>
-                </SecondaryButton>
-              </div>
-            </ViewportReveal>
-            <ImageReveal
-              priority
-              className="relative aspect-[4/3] bg-white lg:col-span-7"
-            >
-              <div
-                className="absolute inset-0"
-                style={sharedElementStyle("product", product.slug)}
-              >
-                <Image
-                  src={detail.heroMedia}
-                  alt={detail.heroAlt}
-                  fill
-                  priority
-                  sizes="(min-width:1024px) 58vw, 100vw"
-                  className="object-contain"
-                />
-              </div>
-            </ImageReveal>
+              </ViewportReveal>
+            </div>
+            <div className="order-1 min-w-0 lg:order-2 lg:col-span-7">
+              <ProductMediaGallery
+                images={heroImages}
+                model={experience.model}
+                productName={product.name}
+                stageStyle={sharedElementStyle("product", product.slug)}
+              />
+            </div>
           </div>
         </Container>
       </section>
-      <Section tone="dark">
-        <Container>
-          <SectionHeader
-            eyebrow="Product introduction"
-            title="A clear physical position for technology."
-          />
-          <div className="grid gap-px border-y border-white/20 md:grid-cols-2">
-            <IntroBlock label="What it is" copy={detail.introduction} />
-            <IntroBlock label="Who uses it" copy={detail.users} />
-            <IntroBlock label="Technology context" copy={detail.technology} />
-            <IntroBlock label="Problem addressed" copy={detail.problem} />
-          </div>
-          <div className="mt-10 flex flex-wrap gap-2">
-            {supportedSpaces.slice(0, 6).map((space) => (
-              <Link
-                key={space.slug}
-                href={routes.space(space.slug)}
-                className="min-h-11 border border-white/25 px-4 py-3 text-sm hover:border-emerald-300"
-              >
-                {space.name}
-              </Link>
-            ))}
-            {supportedSectors.slice(0, 4).map((sector) => (
-              <Link
-                key={sector.slug}
-                href={routes.sector(sector.slug)}
-                className="min-h-11 border border-white/25 px-4 py-3 text-sm hover:border-emerald-300"
-              >
-                {sector.name}
-              </Link>
-            ))}
-          </div>
-        </Container>
-      </Section>
-      <Section>
-        <Container>
-          <SectionHeader
-            eyebrow="Feature stories"
-            title="Technology considered through the furniture"
-            description="See how the series supports equipment, users and room planning before the final specification is confirmed."
-          />
-          <StickyProductStory
-            items={detail.featureStories.map((story) => ({
-              title: story.title,
-              eyebrow: story.topic,
-              body: story.explanation,
-              note: story.technicalNote,
-              media: story.media,
-              alt: `${story.title} — representative product environment`,
-            }))}
-          />
-        </Container>
-      </Section>
+      <BenefitsSection
+        blocks={[
+          { label: "What it is", copy: detail.introduction },
+          { label: "Who uses it", copy: detail.users },
+          { label: "Technology context", copy: detail.technology },
+          { label: "Problem addressed", copy: detail.problem },
+        ]}
+        links={[
+          ...supportedSpaces.slice(0, 6).map((space) => ({
+            href: routes.space(space.slug),
+            label: space.name,
+          })),
+          ...supportedSectors.slice(0, 4).map((sector) => ({
+            href: routes.sector(sector.slug),
+            label: sector.name,
+          })),
+        ]}
+      />
+      <FeatureShowcase
+        items={detail.featureStories.map((story) => ({
+          title: story.title,
+          topic: story.topic,
+          body: story.explanation,
+          note: story.technicalNote,
+          media: story.media,
+          alt: `${story.title} — representative product environment`,
+        }))}
+      />
       <Section tone="white">
         <Container>
           <SectionHeader
@@ -286,191 +354,23 @@ export default async function ProductPage({
             title="Concept views for planning"
             description="These views show the intended form and integration direction so the product can be discussed clearly."
           />
-          <ProductGallery
-            items={
-              gallery.length
-                ? gallery
-                : [
-                    {
-                      src: detail.heroMedia,
-                      alt: detail.heroAlt,
-                      label: "Environment",
-                    },
-                    ...detail.featureStories.map((story) => ({
-                      src: story.media,
-                      alt: `${story.title} — representative product environment`,
-                      label: story.title,
-                    })),
-                  ]
-            }
-          />
+          <ProductGallery items={conceptViews} />
         </Container>
       </Section>
-      <Section>
-        <Container>
-          <SectionHeader
-            eyebrow="Variants"
-            title="Options discussed during specification"
-            description="Sizes, finishes, mounting details and equipment fit are selected with the project team."
-          />
-          {product.variants.length ||
-          product.finishes.length ||
-          product.model ? (
-            <div className="border-line border p-6">
-              Configured options are available for this series.
-            </div>
-          ) : (
-            <EmptyState
-              title="Project-specific options are reviewed with ONESPACE"
-              description="Share the room, equipment list and installation goals so the right size, finish and configuration can be selected."
-            />
-          )}
-        </Container>
-      </Section>
-      <Section tone="dark">
-        <Container>
-          <SectionHeader
-            eyebrow="Technical specifications"
-            title="Technical information for project review"
-            description="Dimensions, equipment capacity and compatibility are confirmed against the room and device schedule."
-          />
-          <div className="grid gap-px border border-white/20 bg-white/20 md:grid-cols-2">
-            {specificationGroups.map((group, index) => (
-              <section key={group} className="bg-brand-950 min-h-36 p-5">
-                <div className="flex justify-between">
-                  <h2 className="type-h5">{group}</h2>
-                  <span className="type-model text-white/35">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <p className="type-technical mt-10 text-white/50">
-                  {product.technicalSpecifications
-                    .find(
-                      ({ name }) => name.toLowerCase() === group.toLowerCase(),
-                    )
-                    ?.items.map(({ label, value, unit }) =>
-                      [label + ":", value, unit].filter(Boolean).join(" "),
-                    )
-                    .join(" · ") || "Confirmed during project review."}
-                </p>
-              </section>
-            ))}
-          </div>
-        </Container>
-      </Section>
-      <Section>
-        <Container>
-          <SectionHeader
-            eyebrow="Compatible accessories"
-            title="Accessory groups that extend this series"
-            description="These groups help adapt the product for displays, cameras, power, cable routing, mobility and service needs."
-          />
-          <div className="border-line bg-line grid gap-px border md:grid-cols-3">
-            {orderedAccessories.map((accessory) => (
-              <Link
-                key={accessory.slug}
-                href={routes.accessory(accessory.slug)}
-                className="bg-canvas hover:bg-accent-light min-h-36 p-5"
-              >
-                <h2 className="type-h4">{accessory.name}</h2>
-                <p className="type-technical text-ink-muted mt-12">
-                  {mappedAccessories.has(accessory.slug)
-                    ? "Commonly paired - confirm final fit during project review."
-                    : "Available when project requirements call for it."}
-                </p>
-              </Link>
-            ))}
-          </div>
-          <dl className="bg-line mt-8 grid gap-px md:grid-cols-3">
-            <div className="bg-canvas p-5">
-              <dt className="type-spec-label text-ink-muted">
-                Required components
-              </dt>
-              <dd className="type-body-sm mt-4">
-                Base product required; accessory selections depend on room and
-                device requirements.
-              </dd>
-            </div>
-            <div className="bg-canvas p-5">
-              <dt className="type-spec-label text-ink-muted">
-                Compatibility notes
-              </dt>
-              <dd className="type-body-sm mt-4">
-                Compatibility is confirmed during project review.
-              </dd>
-            </div>
-            <div className="bg-canvas p-5">
-              <dt className="type-spec-label text-ink-muted">
-                Excluded combinations
-              </dt>
-              <dd className="type-body-sm mt-4">
-                Exclusions are checked against selected equipment and
-                installation conditions.
-              </dd>
-            </div>
-          </dl>
-        </Container>
-      </Section>
-      <section
-        id="resources"
-        className="bg-surface scroll-mt-24 py-12 md:py-16"
-      >
-        <Container>
-          <SectionHeader
-            eyebrow="Resources"
-            title="Product files and documentation"
-            description="Download drawings, data sheets and project files after signing in with an approved ONESPACE login."
-          />
-          <div className="border-line bg-line grid gap-px border sm:grid-cols-2 lg:grid-cols-5">
-            {resourceTypes.map((resource) => (
-              <div
-                key={resource}
-                className="bg-surface grid min-h-32 content-between p-5"
-              >
-                <Download aria-hidden className="text-accent size-4" />
-                <div>
-                  <h2 className="type-h5">{resource}</h2>
-                  <p className="type-caption text-ink-muted mt-2">
-                    ONESPACE login required
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-      <Section tone="dark">
-        <Container>
-          <div className="grid gap-10 md:grid-cols-12">
-            <Eyebrow className="text-emerald-300 md:col-span-3">
-              Project support
-            </Eyebrow>
-            <div className="md:col-span-8">
-              <h2 className="type-section">
-                Discuss {product.name} for your technology environment.
-              </h2>
-              <PrimaryButton
-                asChild
-                className="text-brand-950! hover:border-accent hover:bg-accent! mt-9 border-white bg-white! hover:text-white!"
-              >
-                <Link href={routes.contact}>
-                  Discuss Your Project{" "}
-                  <ArrowRight aria-hidden className="size-4" />
-                </Link>
-              </PrimaryButton>
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <OptionsSection product={product} finishes={product.finishes} />
+      <SpecificationSection groups={specGroups} datasheet={datasheet} />
+      <AccessorySection
+        accessories={orderedAccessories}
+        paired={mappedAccessories}
+      />
+      <ResourceSection documents={documents} resourceTypes={resourceTypes} />
+      <RelatedProducts products={related} />
+      <ConsultationBanner
+        productName={product.name}
+        productSlug={product.slug}
+        image={experience.ctaImage}
+      />
       <ProductActionBar productName={product.name} productSlug={product.slug} />
     </main>
-  );
-}
-function IntroBlock({ label, copy }: { label: string; copy: string }) {
-  return (
-    <article className="min-h-48 border-white/20 p-5 md:odd:border-r">
-      <p className="type-spec-label text-emerald-300">{label}</p>
-      <p className="type-body-lg mt-14 text-white/75">{copy}</p>
-    </article>
   );
 }

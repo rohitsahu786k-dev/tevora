@@ -118,6 +118,11 @@ export function ProductGallery({ items }: { items: GalleryItem[] }) {
             </span>
           </div>
         </div>
+        {image.label && (
+          <p className="type-body-sm text-ink-muted mt-3" aria-live="polite">
+            {image.label}
+          </p>
+        )}
         <div className="mt-3 flex items-center gap-3">
           <IconButton
             label="Previous image"

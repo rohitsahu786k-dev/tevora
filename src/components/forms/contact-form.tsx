@@ -12,7 +12,7 @@ import {
   TextField,
 } from "@/components/forms/controls";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
-import { productFamilies, sectors, spaces } from "@/content";
+import { productFamilies, products, sectors, spaces } from "@/content";
 import {
   projectEnquirySchema,
   type ProjectEnquiryInput,
@@ -91,6 +91,7 @@ export function ContactForm() {
     reset,
     trigger,
     getValues,
+    setValue,
     setError,
   } = form;
   useEffect(() => {
@@ -109,9 +110,24 @@ export function ContactForm() {
       } catch {
         localStorage.removeItem(STORAGE_KEY);
       }
+      // Arriving from a product page (?product=slug): carry the product over.
+      const slug = new URLSearchParams(window.location.search).get("product");
+      const product = slug
+        ? products.find((item) => item.slug === slug)
+        : undefined;
+      if (product) {
+        const note = `Product: ${product.name} (${window.location.origin}/product/${product.slug})`;
+        setValue("productInterest", product.productFamily);
+        const current = getValues("technologyRequirements");
+        if (!current.includes(note))
+          setValue(
+            "technologyRequirements",
+            current ? `${note}\n${current}` : note,
+          );
+      }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [reset]);
+  }, [reset, setValue, getValues]);
   useEffect(() => {
     return subscribe({
       formState: { values: true },

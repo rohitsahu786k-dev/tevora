@@ -5,6 +5,17 @@ import { z } from "zod";
 import { productFamilies, products } from "@/content";
 import { getProductDetailContent } from "@/content/product-detail-content";
 import { wordpressMediaUrl, wordpressOrigin } from "@/lib/cms/wordpress";
+import {
+  collectMediaIds,
+  emptyExperience,
+  normalizeDocuments,
+  normalizeModel,
+  normalizeRelated,
+  resolveFile,
+  type MediaLookup,
+  type MediaRecord,
+  type ProductExperience,
+} from "@/lib/products/experience";
 import type { Product } from "@/types/content";
 
 const strings = z.array(z.object({ value: z.string() })).nullish();
@@ -12,6 +23,21 @@ const attachment = z.object({
   id: z.number(),
   source_url: z.string(),
   alt_text: z.string().optional(),
+  mime_type: z.string().optional(),
+  title: z.object({ rendered: z.string() }).optional(),
+  media_details: z
+    .object({ filesize: z.number().nullish() })
+    .passthrough()
+    .nullish(),
+});
+// Assets (3D model, documents, related products) are read from every published
+// product. Editorial copy still requires `data_status: verified` (see above).
+const assetRecord = z.object({
+  id: z.number(),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  status: z.literal("publish"),
+  content: z.object({ protected: z.literal(false) }).optional(),
+  acf: z.record(z.string(), z.unknown()),
 });
 const mediaField = z.object({
   image: z.union([z.number(), z.literal(false)]).nullish(),
@@ -172,11 +198,13 @@ function mapProduct(record: Record): CatalogProduct | null {
   };
 }
 
+const productTag = "onespace-products";
+
 async function request(path: string, parameters: URLSearchParams) {
   const url = new URL(path, wordpressOrigin);
   url.search = parameters.toString();
   const response = await fetch(url, {
-    next: { revalidate: 60 },
+    next: { revalidate: 60, tags: [productTag] },
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok)
@@ -184,11 +212,8 @@ async function request(path: string, parameters: URLSearchParams) {
   return response;
 }
 
-const getPublishedProducts = cache(async () => {
-  const records = new Map<
-    string,
-    { record: Record; product: CatalogProduct }
-  >();
+const getProductRows = cache(async () => {
+  const rows: unknown[] = [];
   try {
     for (let page = 1, totalPages = 1; page <= totalPages; page++) {
       const response = await request(
@@ -199,24 +224,40 @@ const getPublishedProducts = cache(async () => {
           page: String(page),
           _embed: "wp:featuredmedia",
           _fields:
-            "slug,status,title,content.protected,featured_media,acf,_links,_embedded,yoast_head_json",
+            "id,slug,status,title,content.protected,featured_media,acf,_links,_embedded,yoast_head_json",
         }),
       );
-      const rows = z.array(z.unknown()).parse(await response.json());
-      for (const row of rows) {
-        const parsed = productRecord.safeParse(row);
-        if (!parsed.success) continue;
-        const product = mapProduct(parsed.data);
-        if (product)
-          records.set(product.slug, { record: parsed.data, product });
-      }
+      rows.push(...z.array(z.unknown()).parse(await response.json()));
       totalPages = Number(response.headers.get("x-wp-totalpages") ?? 1);
     }
-    return records;
   } catch (error) {
     console.error("Unable to read published WordPress products", error);
-    return new Map<string, { record: Record; product: CatalogProduct }>();
+    return [];
   }
+  return rows;
+});
+
+const getPublishedProducts = cache(async () => {
+  const records = new Map<
+    string,
+    { record: Record; product: CatalogProduct }
+  >();
+  for (const row of await getProductRows()) {
+    const parsed = productRecord.safeParse(row);
+    if (!parsed.success) continue;
+    const product = mapProduct(parsed.data);
+    if (product) records.set(product.slug, { record: parsed.data, product });
+  }
+  return records;
+});
+
+const getProductAssetRows = cache(async () => {
+  const bySlug = new Map<string, z.infer<typeof assetRecord>>();
+  for (const row of await getProductRows()) {
+    const parsed = assetRecord.safeParse(row);
+    if (parsed.success) bySlug.set(parsed.data.slug, parsed.data);
+  }
+  return bySlug;
 });
 
 export async function getStorefrontProducts(): Promise<CatalogProduct[]> {
@@ -241,45 +282,95 @@ export async function getStorefrontProduct(
   );
 }
 
+async function fetchMedia(ids: number[]) {
+  const media = new Map<number, Attachment>();
+  if (!ids.length) return media;
+  try {
+    const chunks = Array.from(
+      { length: Math.ceil(ids.length / 100) },
+      (_, index) => ids.slice(index * 100, (index + 1) * 100),
+    );
+    const results = await Promise.all(
+      chunks.map(async (chunk) => {
+        const response = await request(
+          "/wp-json/wp/v2/media",
+          new URLSearchParams({
+            include: chunk.join(","),
+            per_page: "100",
+            _fields: "id,source_url,alt_text,mime_type,title,media_details",
+          }),
+        );
+        return z.array(attachment).parse(await response.json());
+      }),
+    );
+    for (const item of results.flat()) media.set(item.id, item);
+  } catch (error) {
+    console.error("Unable to read WordPress product media", error);
+  }
+  return media;
+}
+
+function mediaRecords(media: Map<number, Attachment>): MediaLookup {
+  const records = new Map<number, MediaRecord>();
+  for (const [id, item] of media) {
+    const url = wordpressMediaUrl(item.source_url);
+    if (!url) continue;
+    records.set(id, {
+      id,
+      url,
+      alt: item.alt_text,
+      mime: item.mime_type,
+      size: item.media_details?.filesize ?? null,
+      title: item.title?.rendered.replace(/<[^>]*>/g, "").trim(),
+    });
+  }
+  return records;
+}
+
 export async function getStorefrontProductDetail(product: Product) {
   const fallback = getProductDetailContent(product);
   const acf = (await getPublishedProducts()).get(product.slug)?.record.acf;
-  if (!acf) return { detail: fallback, gallery: [] };
+  const assets = (await getProductAssetRows()).get(product.slug);
+  const assetFields = assets?.acf ?? {};
 
   const ids = [
-    ...new Set(
-      [
-        acf.hero_media?.image,
-        ...(acf.feature_stories ?? []).map((story) => story.media?.image),
-        ...(acf.gallery ?? []).map((view) => view.image),
+    ...new Set([
+      ...[
+        acf?.hero_media?.image,
+        ...(acf?.feature_stories ?? []).map((story) => story.media?.image),
+        ...(acf?.gallery ?? []).map((view) => view.image),
       ].filter((id): id is number => typeof id === "number" && id > 0),
-    ),
+      ...collectMediaIds(
+        assetFields.product_3d_model,
+        assetFields.product_usdz_model,
+        assetFields.product_3d_poster,
+        assetFields.cta_background_image,
+        ...(Array.isArray(assetFields.model_hotspots)
+          ? assetFields.model_hotspots.map(
+              (row) => (row as Record_ | null)?.image,
+            )
+          : []),
+        ...(Array.isArray(assetFields.downloads)
+          ? assetFields.downloads.map(
+              (row) =>
+                (row as Record_ | null)?.file ??
+                (row as Record_ | null)?.document ??
+                (row as Record_ | null)?.attachment ??
+                (row as Record_ | null)?.url,
+            )
+          : []),
+      ),
+    ]),
   ];
-  const media = new Map<number, Attachment>();
-  if (ids.length) {
-    try {
-      const chunks = Array.from(
-        { length: Math.ceil(ids.length / 100) },
-        (_, index) => ids.slice(index * 100, (index + 1) * 100),
-      );
-      const results = await Promise.all(
-        chunks.map(async (chunk) => {
-          const response = await request(
-            "/wp-json/wp/v2/media",
-            new URLSearchParams({
-              include: chunk.join(","),
-              per_page: "100",
-              _fields: "id,source_url,alt_text",
-            }),
-          );
-          return z.array(attachment).parse(await response.json());
-        }),
-      );
-      for (const item of results.flat()) media.set(item.id, item);
-    } catch (error) {
-      console.error("Unable to read WordPress product media", error);
-    }
-  }
+  const media = await fetchMedia(ids);
+  const lookup = mediaRecords(media);
+
+  const experience = assets
+    ? await buildExperience(product, assets.acf, lookup)
+    : emptyExperience;
+
+  if (!acf) return { detail: fallback, gallery: [], experience };
+
   const image = (id?: number | false | null) =>
     typeof id === "number" ? mediaImage(media.get(id)) : null;
   const featured = image(acf.hero_media?.image) ?? product.heroMedia?.image;
@@ -308,5 +399,53 @@ export async function getStorefrontProductDetail(product: Product) {
         ? [{ src: asset.src, alt: asset.alt, label: view.title ?? undefined }]
         : [];
     }),
+    experience,
   };
+}
+
+type Record_ = { [key: string]: unknown };
+
+async function buildExperience(
+  product: Product,
+  acf: Record_,
+  media: MediaLookup,
+): Promise<ProductExperience> {
+  const idToSlug = new Map<number, string>();
+  for (const [slug, row] of await getProductAssetRows())
+    idToSlug.set(row.id, slug);
+  const ctaImage = resolveFile(acf.cta_background_image, media);
+  return {
+    model: normalizeModel(acf, media, wordpressOrigin, product.name),
+    documents: normalizeDocuments(acf.downloads, media, wordpressOrigin, {
+      allowModel: acf.allow_model_download === true,
+    }),
+    relatedSlugs: normalizeRelated(
+      acf.related_products,
+      idToSlug,
+      product.slug,
+    ),
+    ctaImage: ctaImage
+      ? { src: ctaImage.url, alt: ctaImage.alt || `${product.name} in context` }
+      : null,
+  };
+}
+
+/** Editor-chosen related products first, then products from the same family. */
+export async function getRelatedStorefrontProducts(
+  product: Product,
+  relatedSlugs: string[],
+  limit = 4,
+): Promise<CatalogProduct[]> {
+  const catalog = (await getStorefrontProducts()).filter(
+    ({ slug }) => slug !== product.slug,
+  );
+  const chosen = relatedSlugs.flatMap((slug) => {
+    const match = catalog.find((item) => item.slug === slug);
+    return match ? [match] : [];
+  });
+  const sameFamily = catalog.filter(
+    (item) =>
+      item.family === product.family && !relatedSlugs.includes(item.slug),
+  );
+  return [...chosen, ...sameFamily].slice(0, limit);
 }
