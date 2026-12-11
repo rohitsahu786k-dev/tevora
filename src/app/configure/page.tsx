@@ -2,16 +2,21 @@ import { Suspense } from "react";
 import { ConfigureExperience } from "@/components/configuration/configure-experience";
 import { ProductBrowserSkeleton } from "@/components/products/product-browser-skeleton";
 import { Container, Eyebrow, Section } from "@/components/ui/system";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";
-export const metadata = createPageMetadata({
-  title: "Configure",
-  description:
-    "Configure ONESPACE technology furniture, add products to a basket and prepare an order request for project review.",
-  path: routes.configure,
-  noIndex: true,
-});
-export default function ConfigurePage() {
+import { getStorefrontProducts } from "@/lib/cms/wordpress-products";
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Configure",
+    description:
+      "Configure ONESPACE technology furniture, add products to a basket and prepare an order request for project review.",
+    path: routes.configure,
+    noIndex: true,
+  });
+}
+export default async function ConfigurePage() {
+  const products = await getStorefrontProducts();
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
       <Section className="py-8 md:py-10 lg:py-12">
@@ -29,10 +34,11 @@ export default function ConfigurePage() {
             </div>
           </header>
           <Suspense fallback={<ProductBrowserSkeleton />}>
-            <ConfigureExperience />
+            <ConfigureExperience products={products} />
           </Suspense>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.configure} />
     </main>
   );
 }

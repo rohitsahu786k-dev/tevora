@@ -14,7 +14,7 @@ import { routes } from "@/lib/routes";
 import type { Product } from "@/types/content";
 import { motionTokens } from "@/lib/motion/tokens";
 import { OnespaceMotionProvider } from "@/components/motion/motion-provider";
-import { productConceptMediaBySlug } from "@/content/media";
+import { getProductImage } from "@/lib/products/media";
 
 export function ProductBrowser({
   products,
@@ -177,7 +177,7 @@ export function ProductBrowser({
                     product,
                     "space",
                   )[0];
-                  const media = productConceptMediaBySlug[product.slug];
+                  const media = getProductImage(product);
                   return (
                     <motion.article
                       key={product.slug}

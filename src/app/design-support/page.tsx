@@ -8,13 +8,16 @@ import {
   SectionHeader,
 } from "@/components/ui/system";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
-export const metadata = createPageMetadata({
-  title: "Design Support",
-  description:
-    "Product selection, space planning and technology-furniture coordination support for professional project teams.",
-  path: routes.designSupport,
-});
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Design Support",
+    description:
+      "Product selection, space planning and technology-furniture coordination support for professional project teams.",
+    path: routes.designSupport,
+  });
+}
 
 const audiences = [
   "AV integrators",
@@ -184,6 +187,7 @@ export default function DesignSupportPage() {
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.designSupport} />
     </main>
   );
 }

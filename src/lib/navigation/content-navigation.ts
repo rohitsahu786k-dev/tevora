@@ -2,10 +2,12 @@ import type { BreadcrumbItem } from "@/components/navigation/breadcrumbs";
 import { brandSettings } from "@/config/brand";
 import { productFamilies, products, sectors, spaces } from "@/content";
 import { routes } from "@/lib/routes";
+import type { Product } from "@/types/content";
 
 export function getContentBreadcrumbs(
   type: "product" | "family" | "space" | "sector",
   slug: string,
+  currentProduct?: Product,
 ): BreadcrumbItem[] {
   const home = { label: "Home", href: routes.home };
   if (type === "family") {
@@ -17,7 +19,8 @@ export function getContentBreadcrumbs(
     ];
   }
   if (type === "product") {
-    const product = products.find((item) => item.slug === slug);
+    const product =
+      currentProduct ?? products.find((item) => item.slug === slug);
     const family = productFamilies.find(
       (item) => item.id === product?.productFamily,
     );

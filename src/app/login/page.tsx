@@ -4,14 +4,17 @@ import { requestLoginAccess } from "@/app/login/actions";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import { Container, Eyebrow, Section } from "@/components/ui/system";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
-export const metadata = createPageMetadata({
-  title: "ONESPACE Login",
-  description:
-    "Sign in or request access to ONESPACE technical downloads using your ONESPACE account ID.",
-  path: routes.login,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "ONESPACE Login",
+    description:
+      "Sign in or request access to ONESPACE technical downloads using your ONESPACE account ID.",
+    path: routes.login,
+  });
+}
 
 export default function LoginPage({
   searchParams,
@@ -74,6 +77,7 @@ async function LoginContent({
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.login} />
     </main>
   );
 }

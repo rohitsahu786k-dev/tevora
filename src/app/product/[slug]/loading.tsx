@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <main
       id="main-content"
-      className="mx-auto min-h-screen max-w-7xl px-5 py-20 sm:px-8"
+      className="site-content min-h-screen py-20"
     >
       <div className="grid animate-pulse gap-10 motion-reduce:animate-none lg:grid-cols-12">
         <div className="lg:col-span-5">

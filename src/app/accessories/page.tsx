@@ -12,13 +12,16 @@ import { accessories } from "@/content";
 import { accessoryToProducts } from "@/content/relationships";
 import { accessoryConceptMediaBySlug } from "@/content/media";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
-export const metadata = createPageMetadata({
-  title: "Accessories",
-  description:
-    "Mounting, power, connectivity, cable management and equipment-support accessories for ONESPACE products.",
-  path: routes.accessories,
-});
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Accessories",
+    description:
+      "Mounting, power, connectivity, cable management and equipment-support accessories for ONESPACE products.",
+    path: routes.accessories,
+  });
+}
 export default function AccessoriesPage() {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
@@ -120,6 +123,7 @@ export default function AccessoriesPage() {
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.accessories} />
     </main>
   );
 }

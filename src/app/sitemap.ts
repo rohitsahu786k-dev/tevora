@@ -1,16 +1,16 @@
 import type { MetadataRoute } from "next";
-import {
-  accessories,
-  productFamilies,
-  products,
-  projects,
-  sectors,
-  spaces,
-} from "@/content";
+import { accessories, productFamilies, sectors, spaces } from "@/content";
+import { getStorefrontProducts } from "@/lib/cms/wordpress-products";
+import { getStorefrontProjects } from "@/lib/cms/wordpress-projects";
 import { getCanonicalUrl } from "@/lib/navigation/content-navigation";
+import { legalPages } from "@/lib/legal";
 import { routes } from "@/lib/routes";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [products, projects] = await Promise.all([
+    getStorefrontProducts(),
+    getStorefrontProjects(),
+  ]);
   const staticPaths = [
     routes.home,
     routes.products,
@@ -26,13 +26,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     routes.partnerApply,
     routes.company,
     routes.contact,
+    ...legalPages.map((page) => routes.legal(page.slug)),
   ];
   const verified = [
     ...productFamilies
       .filter((item) => item.dataStatus === "verified")
       .map((item) => routes.productFamily(item.slug)),
     ...products
-      .filter((item) => item.dataStatus === "verified")
+      .filter((item) => item.dataStatus === "verified" && !item.seo.noIndex)
       .map((item) => routes.product(item.slug)),
     ...accessories
       .filter((item) => item.dataStatus === "verified")
@@ -44,7 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .filter((item) => item.dataStatus === "verified")
       .map((item) => routes.sector(item.slug)),
     ...projects
-      .filter((item) => item.dataStatus === "verified")
+      .filter((item) => item.dataStatus === "verified" && !item.seo.noIndex)
       .map((item) => routes.project(item.slug)),
   ];
   return [...staticPaths, ...verified].map((path) => ({

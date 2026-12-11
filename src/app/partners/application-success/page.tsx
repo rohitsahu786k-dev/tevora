@@ -5,14 +5,17 @@ import { partnerTypeContent } from "@/content/partners";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import { Container, Eyebrow, Section } from "@/components/ui/system";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
-export const metadata = createPageMetadata({
-  title: "Partner Application Submitted",
-  description: "ONESPACE Partner Network application confirmation.",
-  path: routes.partnerApplicationSuccess,
-  noIndex: true,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Partner Application Submitted",
+    description: "ONESPACE Partner Network application confirmation.",
+    path: routes.partnerApplicationSuccess,
+    noIndex: true,
+  });
+}
 
 export default async function PartnerApplicationSuccessPage({
   searchParams,
@@ -26,7 +29,7 @@ export default async function PartnerApplicationSuccessPage({
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
       <Section>
-        <Container size="narrow">
+        <Container>
           <div className="border-accent border-l-2 pl-6 md:pl-10">
             <Check aria-hidden className="text-accent size-8" />
             <Eyebrow className="mt-8">ONESPACE Partner Network</Eyebrow>
@@ -111,6 +114,7 @@ export default async function PartnerApplicationSuccessPage({
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.partnerApplicationSuccess} />
     </main>
   );
 }

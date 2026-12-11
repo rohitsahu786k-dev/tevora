@@ -6,7 +6,8 @@ import { sectors } from "@/content";
 import { sectorToSpaces } from "@/content/relationships";
 import { mediaAssets } from "@/content/media";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import {
   MaskedHeading,
   StaggerContainer,
@@ -14,12 +15,14 @@ import {
   ViewportReveal,
 } from "@/components/motion";
 import { SingleHeroImage } from "@/components/media/single-hero-image";
-export const metadata = createPageMetadata({
-  title: "Sectors",
-  description:
-    "Explore ONESPACE product guidance for education, workplace, government, healthcare, public and specialist technology spaces.",
-  path: routes.sectors,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Sectors",
+    description:
+      "Explore ONESPACE product guidance for education, workplace, government, healthcare, public and specialist technology spaces.",
+    path: routes.sectors,
+  });
+}
 
 export default function SectorsPage() {
   const sectorHeroImage = mediaAssets.sectorsMainHero;
@@ -85,6 +88,7 @@ export default function SectorsPage() {
           </StaggerContainer>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.sectors} />
     </main>
   );
 }

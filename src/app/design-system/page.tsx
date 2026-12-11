@@ -28,19 +28,22 @@ import {
 } from "@/components/ui/button";
 import { brandSettings } from "@/config/brand";
 import { products } from "@/content";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";
 import { MotionShowcase } from "@/components/design-system/motion-showcase";
 import { Accordion, Drawer, Modal } from "@/components/ui/disclosure";
 import { motionTokens } from "@/lib/motion/tokens";
 import { BrandLogo } from "@/components/brand/brand-logo";
 
-export const metadata = createPageMetadata({
-  title: "Design System",
-  description: "Internal ONESPACE interface and accessibility reference.",
-  path: routes.designSystem,
-  noIndex: true,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Design System",
+    description: "Internal ONESPACE interface and accessibility reference.",
+    path: routes.designSystem,
+    noIndex: true,
+  });
+}
 
 const colours = [
   ["Graphite", "#1D2422"],
@@ -473,6 +476,7 @@ export default function DesignSystemPage() {
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.designSystem} />
     </main>
   );
 }

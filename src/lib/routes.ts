@@ -13,6 +13,8 @@ export const routes = {
   projects: "/projects",
   project: (slug: string) => `/projects/${slug}` as const,
   resources: "/resources",
+  posts: "/posts",
+  post: (slug: string) => `/posts/${slug}` as const,
   login: "/login",
   designSupport: "/design-support",
   partners: "/partners",
@@ -20,5 +22,6 @@ export const routes = {
   partnerApplicationSuccess: "/partners/application-success",
   company: "/company",
   contact: "/contact",
+  legal: (slug: string) => `/legal/${slug}` as const,
   designSystem: "/design-system",
 } as const;

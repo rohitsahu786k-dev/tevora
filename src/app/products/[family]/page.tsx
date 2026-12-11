@@ -14,22 +14,18 @@ import {
   Section,
   SectionHeader,
 } from "@/components/ui/system";
-import {
-  accessories,
-  productFamilies,
-  products,
-  sectors,
-  spaces,
-} from "@/content";
+import { accessories, productFamilies, sectors, spaces } from "@/content";
 import {
   productToAccessories,
   productToSectors,
   productToSpaces,
 } from "@/content/relationships";
-import { productConceptMediaBySlug } from "@/content/media";
+import { getProductImage } from "@/lib/products/media";
+import { getStorefrontProducts } from "@/lib/cms/wordpress-products";
 import { getFamilyFilterDefinitions } from "@/lib/products/filtering";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import {
   ImageReveal,
   MaskedHeading,
@@ -64,7 +60,7 @@ export async function generateMetadata({
   const { family: slug } = await params;
   const family = productFamilies.find((item) => item.slug === slug);
   return family
-    ? createPageMetadata({
+    ? createWordPressMetadata({
         title: family.seo.title,
         description: family.seo.description,
         path: routes.productFamily(family.slug),
@@ -80,24 +76,31 @@ export default async function ProductFamilyPage({
   const { family: slug } = await params;
   const family = productFamilies.find((item) => item.slug === slug);
   if (!family) notFound();
+  const products = await getStorefrontProducts();
   const familyProducts = products.filter(
     (product) => product.family === family.slug,
   );
   const familyConceptMedia = familyProducts
-    .map((product) => productConceptMediaBySlug[product.slug])
+    .map(getProductImage)
     .find((media) => media?.kind === "image");
   const featured = familyProducts[0];
-  const featuredMedia = featured
-    ? productConceptMediaBySlug[featured.slug]
-    : undefined;
+  const featuredMedia = featured ? getProductImage(featured) : undefined;
   const spaceSlugs = [
     ...new Set(
-      familyProducts.flatMap((product) => productToSpaces[product.slug] ?? []),
+      familyProducts.flatMap((product) =>
+        product.wordpress
+          ? product.supportedSpaces
+          : (productToSpaces[product.slug] ?? []),
+      ),
     ),
   ];
   const sectorSlugs = [
     ...new Set(
-      familyProducts.flatMap((product) => productToSectors[product.slug] ?? []),
+      familyProducts.flatMap((product) =>
+        product.wordpress
+          ? product.supportedSectors
+          : (productToSectors[product.slug] ?? []),
+      ),
     ),
   ];
   const supportedSpaces = spaceSlugs
@@ -110,8 +113,10 @@ export default async function ProductFamilyPage({
     .slice(0, 8);
   const accessorySlugs = [
     ...new Set(
-      familyProducts.flatMap(
-        (product) => productToAccessories[product.slug] ?? [],
+      familyProducts.flatMap((product) =>
+        product.wordpress
+          ? product.compatibleAccessories
+          : (productToAccessories[product.slug] ?? []),
       ),
     ),
   ];
@@ -137,7 +142,10 @@ export default async function ProductFamilyPage({
       );
     })
     .slice(0, 3);
-  const filterDefinitions = getFamilyFilterDefinitions(family.slug);
+  const filterDefinitions = getFamilyFilterDefinitions(
+    family.slug,
+    familyProducts,
+  );
   const spaceNames = Object.fromEntries(
     spaces.map((space) => [space.slug, space.name]),
   );
@@ -486,6 +494,7 @@ export default async function ProductFamilyPage({
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.productFamily(slug)} />
     </main>
   );
 }

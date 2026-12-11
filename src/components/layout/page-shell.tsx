@@ -14,7 +14,7 @@ export function PageShell({
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto min-h-[65vh] max-w-7xl px-5 py-16 outline-none sm:px-8 md:py-24"
+      className="site-content min-h-[65vh] py-16 outline-none md:py-24"
     >
       {eyebrow && <p className="type-eyebrow text-accent mb-5">{eyebrow}</p>}
       <h1 className="type-h1 max-w-4xl text-balance">{title}</h1>

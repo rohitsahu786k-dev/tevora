@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { brandSettings } from "@/config/brand";
 import { productFamilies, sectors } from "@/content";
+import { CookieSettingsButton } from "@/components/consent/cookie-settings-button";
+import { legalLinks } from "@/lib/legal";
 import { routes } from "@/lib/routes";
 import { ViewportReveal } from "@/components/motion/reveal";
 import { BrandLogo } from "@/components/brand/brand-logo";
@@ -17,6 +19,7 @@ const spaceLinks = [
 ];
 const resourceLinks = [
   { label: "Resources", href: routes.resources },
+  { label: "Posts", href: routes.posts },
   { label: "Design Support", href: routes.designSupport },
   { label: "Projects", href: routes.projects },
   { label: "Configure", href: routes.configure },
@@ -28,7 +31,7 @@ const partnerLinks = [
 export function SiteFooter() {
   return (
     <footer className="bg-brand-950 border-t border-white/15 text-white">
-      <div className="mx-auto max-w-[96rem] px-5 py-16 sm:px-8 md:py-20">
+      <div className="site-content py-16 md:py-20">
         <ViewportReveal amount={0.08}>
           <div className="grid gap-12 border-b border-white/15 pb-16 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -143,6 +146,14 @@ export function SiteFooter() {
               © {new Date().getFullYear()} {brandSettings.legalCompanyName}. All
               rights reserved.
             </p>
+            <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1">
+              {legalLinks.map((item) => (
+                <FooterLink key={item.href} href={item.href}>
+                  {item.label}
+                </FooterLink>
+              ))}
+              <CookieSettingsButton />
+            </nav>
           </div>
         </ViewportReveal>
       </div>

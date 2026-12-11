@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
@@ -14,18 +15,16 @@ import {
   Section,
   SectionHeader,
 } from "@/components/ui/system";
-import {
-  accessories,
-  products,
-  publishedProjects,
-  sectors,
-  spaces,
-} from "@/content";
+import { accessories, publishedProjects, sectors, spaces } from "@/content";
 import { routes } from "@/lib/routes";
 import { ProjectJsonLd } from "@/components/seo/json-ld";
-import { createPageMetadata } from "@/lib/seo/metadata";
-
-export const dynamicParams = false;
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
+import {
+  getProjectGallery,
+  getStorefrontProjects,
+} from "@/lib/cms/wordpress-projects";
+import { getStorefrontProducts } from "@/lib/cms/wordpress-products";
 
 export function generateStaticParams() {
   return publishedProjects.map(({ slug }) => ({ slug }));
@@ -36,15 +35,20 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = publishedProjects.find((item) => item.slug === slug);
+  const project = (await getStorefrontProjects()).find(
+    (item) => item.slug === slug,
+  );
   return project
-    ? createPageMetadata({
-        title: project.seo.title,
-        description: project.seo.description,
-        path: routes.project(project.slug),
-        type: "article",
-        noIndex: project.dataStatus !== "verified",
-      })
+    ? createWordPressMetadata(
+        {
+          title: project.seo.title,
+          description: project.seo.description,
+          path: routes.project(project.slug),
+          type: "article",
+          noIndex: project.dataStatus !== "verified",
+        },
+        project.wordpress ? { type: "onespace_project", slug } : undefined,
+      )
     : {};
 }
 export default async function ProjectPage({
@@ -53,8 +57,16 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = publishedProjects.find((item) => item.slug === slug);
+  const [projects, products] = await Promise.all([
+    getStorefrontProjects(),
+    getStorefrontProducts(),
+  ]);
+  const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
+  const gallery = await getProjectGallery(project);
+  const hero =
+    project.gallery.find((media) => media.image)?.image ??
+    gallery.find((media) => media.image)?.image;
   const sector = sectors.find((item) => item.id === project.sector);
   const projectSpaces = spaces.filter((item) =>
     project.spaces.includes(item.id),
@@ -65,10 +77,10 @@ export default async function ProjectPage({
   const usedAccessories = accessories.filter((item) =>
     project.accessoriesUsed.includes(item.id),
   );
-  const relatedProjects = publishedProjects.filter(
+  const relatedProjects = projects.filter(
     (item) =>
       item.slug !== slug &&
-      (item.sector === project.sector ||
+      ((project.sector && item.sector === project.sector) ||
         item.spaces.some((space) => project.spaces.includes(space))),
   );
   return (
@@ -100,9 +112,19 @@ export default async function ProjectPage({
               </dl>
             </div>
             <MediaFrame className="grid place-items-center lg:col-span-7">
-              <span className="type-model text-ink-muted">
-                PROJECT APPLICATION IMAGE
-              </span>
+              {hero ? (
+                <Image
+                  src={hero.src}
+                  alt={hero.alt}
+                  fill
+                  sizes="(min-width: 1024px) 58vw, 100vw"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="type-model text-ink-muted">
+                  PROJECT APPLICATION IMAGE
+                </span>
+              )}
             </MediaFrame>
           </div>
         </Container>
@@ -214,16 +236,26 @@ export default async function ProjectPage({
       <Section>
         <Container>
           <SectionHeader eyebrow="Gallery" title="Project imagery" />
-          {project.gallery.length ? (
+          {gallery.length ? (
             <div className="grid gap-6 md:grid-cols-2">
-              {project.gallery.map((media, index) => (
+              {gallery.map((media, index) => (
                 <MediaFrame
                   key={`${media.type}-${index}`}
                   className="grid place-items-center"
                 >
-                  <span className="type-model text-ink-muted">
-                    {media.type} MEDIA
-                  </span>
+                  {media.image ? (
+                    <Image
+                      src={media.image.src}
+                      alt={media.image.alt}
+                      fill
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="type-model text-ink-muted">
+                      {media.type} MEDIA
+                    </span>
+                  )}
                 </MediaFrame>
               ))}
             </div>
@@ -343,6 +375,7 @@ export default async function ProjectPage({
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.project(slug)} />
     </main>
   );
 }

@@ -6,18 +6,11 @@ import { ViewportReveal } from "@/components/motion/reveal";
 
 export function Container({
   className,
-  size = "default",
   ...props
-}: ComponentPropsWithoutRef<"div"> & { size?: "narrow" | "default" | "wide" }) {
+}: ComponentPropsWithoutRef<"div">) {
   return (
     <div
-      className={cn(
-        "mx-auto w-full px-5 sm:px-8",
-        size === "narrow" && "max-w-3xl",
-        size === "default" && "max-w-7xl",
-        size === "wide" && "max-w-[96rem]",
-        className,
-      )}
+      className={cn("site-content", className)}
       {...props}
     />
   );
@@ -109,10 +102,10 @@ export function SectionHeader({
       <header
         className={cn("mb-8 grid gap-5 md:mb-10 md:grid-cols-12", className)}
       >
-        <div className="md:col-span-3">
+        <div className="min-w-0 md:col-span-3">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         </div>
-        <div className="md:col-span-7">
+        <div className="min-w-0 md:col-span-7">
           <DisplayHeading>{title}</DisplayHeading>
           {description && (
             <BodyCopy large className="mt-5">

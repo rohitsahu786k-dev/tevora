@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/system";
 import { productFamilies, products, spaces } from "@/content";
 import { routes } from "@/lib/routes";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { ResponsiveMedia } from "@/components/media/responsive-media";
 import { mediaAssets } from "@/content/media";
 import { HomeHero } from "@/components/motion/home-hero";
@@ -82,6 +84,10 @@ const resourceTypes = [
 ];
 const storyProduct =
   products.find((product) => product.slug === "move-pro") ?? products[0]!;
+
+export function generateMetadata() {
+  return createWordPressMetadata({ path: routes.home });
+}
 
 export default function HomePage() {
   return (
@@ -403,6 +409,7 @@ export default function HomePage() {
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.home} />
     </main>
   );
 }

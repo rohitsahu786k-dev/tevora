@@ -11,24 +11,21 @@ import {
   Section,
   SectionHeader,
 } from "@/components/ui/system";
-import {
-  accessories,
-  productFamilies,
-  publishedProjects,
-  spaces,
-} from "@/content";
+import { accessories, productFamilies, spaces } from "@/content";
 import {
   productToAccessories,
   projectRelationships,
   spaceToProductFamilies,
 } from "@/content/relationships";
+import { getStorefrontProjects } from "@/lib/cms/wordpress-projects";
 import {
   getRelatedProducts,
   getRelatedSectors,
 } from "@/lib/content/relationships";
 import { getContentBreadcrumbs } from "@/lib/navigation/content-navigation";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { mediaAssets } from "@/content/media";
 
 type RelatedProduct = ReturnType<typeof getRelatedProducts>[number];
@@ -54,7 +51,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const space = spaces.find((item) => item.slug === slug);
   return space
-    ? createPageMetadata({
+    ? createWordPressMetadata({
         title: space.seo.title,
         description: space.seo.description,
         path: routes.space(space.slug),
@@ -96,8 +93,10 @@ export default async function SpacePage({
     )
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
     .slice(0, 8);
-  const relatedProjects = publishedProjects.filter((project) =>
-    projectRelationships[project.slug]?.spaces.includes(slug),
+  const relatedProjects = (await getStorefrontProjects()).filter((project) =>
+    project.wordpress
+      ? project.spaces.includes(space.id)
+      : projectRelationships[project.slug]?.spaces.includes(slug),
   );
   const configurations = [
     {
@@ -401,6 +400,7 @@ export default async function SpacePage({
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.space(slug)} />
     </main>
   );
 }

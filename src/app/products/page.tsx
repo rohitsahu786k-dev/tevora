@@ -12,7 +12,10 @@ import {
 import { productFamilies, products, sectors, spaces } from "@/content";
 import { mediaAssets, productConceptMediaBySlug } from "@/content/media";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
+import { getStorefrontProducts } from "@/lib/cms/wordpress-products";
+import { getProductImage } from "@/lib/products/media";
 import {
   ImageReveal,
   MaskedHeading,
@@ -20,12 +23,14 @@ import {
 } from "@/components/motion";
 import { SingleHeroImage } from "@/components/media/single-hero-image";
 import { sharedElementStyle } from "@/lib/motion/shared-elements";
-export const metadata = createPageMetadata({
-  title: "Products",
-  description:
-    "Explore ONESPACE technology-integrated furniture product families for presentation, display, collaboration and equipment integration.",
-  path: routes.products,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Products",
+    description:
+      "Explore ONESPACE technology-integrated furniture product families for presentation, display, collaboration and equipment integration.",
+    path: routes.products,
+  });
+}
 
 const familyTiles = [
   ...productFamilies.map((family) => ({
@@ -251,7 +256,35 @@ const conceptGroups = [
     concepts: technicalWorkstationConcepts,
   },
 ];
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const catalog = await getStorefrontProducts();
+  const bySlug = new Map(catalog.map((product) => [product.slug, product]));
+  const storefrontGroups = conceptGroups.map((group) => {
+    const family = group.concepts[0]?.product.family;
+    const seen = new Set(group.concepts.map(({ product }) => product.slug));
+    const concepts = group.concepts
+      .map(({ product, media }) => {
+        const replacement = bySlug.get(product.slug);
+        return replacement?.family === family
+          ? {
+              product: replacement,
+              media: getProductImage(replacement) ?? media,
+            }
+          : null;
+      })
+      .filter((entry) => entry !== null);
+    for (const product of catalog) {
+      if (
+        !product.wordpress ||
+        product.family !== family ||
+        seen.has(product.slug)
+      )
+        continue;
+      const media = getProductImage(product);
+      if (media?.kind === "image") concepts.push({ product, media });
+    }
+    return { ...group, concepts };
+  });
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
       <section className="bg-brand-950 overflow-hidden text-white">
@@ -368,7 +401,7 @@ export default function ProductsPage() {
             className="md:mb-6"
           />
           <div className="grid gap-5">
-            {conceptGroups.map((group) => (
+            {storefrontGroups.map((group) => (
               <ConceptGroup key={group.eyebrow} {...group} />
             ))}
           </div>
@@ -488,6 +521,7 @@ export default function ProductsPage() {
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.products} />
     </main>
   );
 }
@@ -498,10 +532,13 @@ function ConceptGroup({
 }: {
   eyebrow: string;
   title: string;
-  concepts: typeof presentationConcepts;
+  concepts: {
+    product: { slug: string; name: string };
+    media: { src: string; alt: string; blurDataURL?: string };
+  }[];
 }) {
   return (
-    <section className="border-line bg-surface border p-4 md:p-5">
+    <section className="border-line bg-surface min-w-0 border p-4 md:p-5">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="type-series text-accent">{eyebrow}</p>

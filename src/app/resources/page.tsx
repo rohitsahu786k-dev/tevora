@@ -14,15 +14,18 @@ import { ProductBrowserSkeleton } from "@/components/products/product-browser-sk
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import { Container, Eyebrow, Section } from "@/components/ui/system";
 import { resources } from "@/content";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";
 
-export const metadata = createPageMetadata({
-  title: "Resources",
-  description:
-    "Browse ONESPACE product brochures, data sheets, CAD, BIM, Revit, STEP, planning guides and project documentation with an approved ONESPACE login.",
-  path: routes.resources,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Resources",
+    description:
+      "Browse ONESPACE product brochures, data sheets, CAD, BIM, Revit, STEP, planning guides and project documentation with an approved ONESPACE login.",
+    path: routes.resources,
+  });
+}
 
 const resourceStats = [
   { label: "Records", value: resources.length.toString() },
@@ -197,6 +200,7 @@ export default async function ResourcesPage({
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.resources} />
     </main>
   );
 }

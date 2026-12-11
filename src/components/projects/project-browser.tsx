@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SelectControl } from "@/components/forms/controls";
 import { MediaFrame } from "@/components/ui/system";
-import {
-  productFamilies,
-  products,
-  publishedProjects,
-  sectors,
-  spaces,
-} from "@/content";
+import { productFamilies, sectors, spaces } from "@/content";
 import { routes } from "@/lib/routes";
+import type { Product, Project } from "@/types/content";
 
 const keys = ["sector", "space", "family", "location", "type"] as const;
 
-export function ProjectBrowser() {
+export function ProjectBrowser({
+  projects: publishedProjects,
+  products,
+}: {
+  projects: Project[];
+  products: Pick<Product, "id" | "name" | "productFamily">[];
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const filters = Object.fromEntries(
@@ -113,6 +115,7 @@ export function ProjectBrowser() {
       {filtered.length ? (
         <div className="mt-8 grid gap-12 md:grid-cols-2">
           {filtered.map((project) => {
+            const image = project.gallery.find((media) => media.image)?.image;
             const sector = sectors.find((item) => item.id === project.sector);
             const projectSpaces = spaces.filter((item) =>
               project.spaces.includes(item.id),
@@ -123,9 +126,19 @@ export function ProjectBrowser() {
             return (
               <article key={project.slug}>
                 <MediaFrame className="grid place-items-center">
-                  <span className="type-model text-ink-muted">
-                    PROJECT IMAGE
-                  </span>
+                  {image ? (
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="type-model text-ink-muted">
+                      PROJECT IMAGE
+                    </span>
+                  )}
                 </MediaFrame>
                 <div className="border-line border-t pt-5">
                   <span className="type-series text-accent">

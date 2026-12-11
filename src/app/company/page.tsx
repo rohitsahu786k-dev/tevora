@@ -2,13 +2,16 @@ import Link from "next/link";
 import { PageShell } from "@/components/layout/page-shell";
 import { PrimaryButton } from "@/components/ui/button";
 import { brandSettings } from "@/config/brand";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";
-export const metadata = createPageMetadata({
-  title: `About ${brandSettings.brandName}`,
-  description: brandSettings.longDescription,
-  path: routes.company,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: `About ${brandSettings.brandName}`,
+    description: brandSettings.longDescription,
+    path: routes.company,
+  });
+}
 export default function Page() {
   return (
     <PageShell
@@ -19,6 +22,7 @@ export default function Page() {
       <PrimaryButton asChild arrow>
         <Link href={routes.contact}>Contact ONESPACE</Link>
       </PrimaryButton>
+      <WordPressPageContent path={routes.company} />
     </PageShell>
   );
 }

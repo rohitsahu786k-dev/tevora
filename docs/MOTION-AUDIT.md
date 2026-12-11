@@ -71,7 +71,7 @@ Final local production audit using Lighthouse 13.4.0 mobile throttling:
 
 The remaining Lighthouse performance variance is concentrated in hero heading/font rendering under simulated mobile throttling and framework JavaScript shared by the existing interactive navigation. No page content is animation-gated, and the delivered homepage HTML contains its real main content rather than a loading placeholder. Final scores should be rechecked against the deployed CDN and production font cache.
 
-Verification completed with ESLint, strict TypeScript, Vitest, navigation accessibility tests, media audit, Prettier check, a clean Next.js production build and Lighthouse. The build emits a non-blocking Sanity/Node `--localstorage-file` warning in worker processes; compilation and all 141 generated pages complete successfully.
+Verification completed with ESLint, strict TypeScript, Vitest, navigation accessibility tests, media audit, Prettier check, a clean Next.js production build and Lighthouse.
 
 ## Remaining areas requiring final media
 

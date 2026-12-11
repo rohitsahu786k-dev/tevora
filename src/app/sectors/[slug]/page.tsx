@@ -13,7 +13,8 @@ import {
   Section,
   SectionHeader,
 } from "@/components/ui/system";
-import { productFamilies, publishedProjects, sectors } from "@/content";
+import { productFamilies, sectors } from "@/content";
+import { getStorefrontProjects } from "@/lib/cms/wordpress-projects";
 import {
   projectRelationships,
   spaceToProductFamilies,
@@ -24,7 +25,8 @@ import {
 } from "@/lib/content/relationships";
 import { getContentBreadcrumbs } from "@/lib/navigation/content-navigation";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { sectorHeroMediaBySlug } from "@/content/media";
 
 const integrationConsiderations = [
@@ -54,7 +56,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const sector = sectors.find((item) => item.slug === slug);
   return sector
-    ? createPageMetadata({
+    ? createWordPressMetadata({
         title: sector.seo.title,
         description: sector.seo.description,
         path: routes.sector(sector.slug),
@@ -87,8 +89,10 @@ export default async function SectorPage({
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
   const recommendedProducts = getRelatedProducts({ sector: slug }).slice(0, 6);
   const heroMedia = sectorHeroMediaBySlug[slug];
-  const relatedProjects = publishedProjects.filter(
-    (project) => projectRelationships[project.slug]?.sector === slug,
+  const relatedProjects = (await getStorefrontProjects()).filter((project) =>
+    project.wordpress
+      ? project.sector === sector.id
+      : projectRelationships[project.slug]?.sector === slug,
   );
 
   return (
@@ -370,6 +374,7 @@ export default async function SectorPage({
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.sector(slug)} />
     </main>
   );
 }

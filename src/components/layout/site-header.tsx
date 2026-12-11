@@ -62,7 +62,7 @@ function MegaMenu({ name, close }: { name: MenuName; close: () => void }) {
             transition: { staggerChildren: motionTokens.stagger.tight },
           },
         }}
-        className="mx-auto max-w-[96rem] px-8 py-8"
+        className="site-content py-8"
       >
         {name === "products" && (
           <div className="grid grid-cols-5 gap-8">
@@ -278,7 +278,7 @@ export function SiteHeader() {
       >
         <div
           className={cn(
-            "mx-auto flex max-w-[96rem] items-center gap-2 px-4 transition-[min-height] duration-300 motion-reduce:transition-none sm:gap-4 sm:px-8",
+            "site-content flex items-center gap-2 transition-[min-height] duration-300 motion-reduce:transition-none sm:gap-4",
             scrolled ? "min-h-16" : "min-h-16 sm:min-h-20",
           )}
         >
@@ -403,9 +403,9 @@ export function SiteHeader() {
               duration: motionTokens.duration.component,
               ease: motionTokens.easing.enter,
             }}
-            className="bg-brand-950 fixed inset-0 z-[var(--z-mobile-nav)] h-dvh w-screen overflow-y-auto overscroll-contain text-white"
+            className="bg-brand-950 fixed inset-0 z-[var(--z-mobile-nav)] h-dvh w-full overflow-y-auto overscroll-contain text-white"
           >
-            <div className="mx-auto min-h-dvh max-w-3xl px-5 pt-[env(safe-area-inset-top)] pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:px-8">
+            <div className="site-content min-h-dvh pt-[env(safe-area-inset-top)] pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
               <header className="flex min-h-20 items-center justify-between border-b border-white/15">
                 <Link
                   href={routes.home}

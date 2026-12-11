@@ -3,7 +3,7 @@ export default function Loading() {
   return (
     <main
       id="main-content"
-      className="mx-auto min-h-screen max-w-7xl px-5 py-24 sm:px-8"
+      className="site-content min-h-screen py-24"
     >
       <div className="bg-surface-muted h-5 w-28 animate-pulse motion-reduce:animate-none" />
       <div className="bg-surface-muted mt-8 h-20 max-w-3xl animate-pulse motion-reduce:animate-none" />

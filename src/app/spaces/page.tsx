@@ -12,14 +12,17 @@ import { productFamilies, spaces } from "@/content";
 import { mediaAssets } from "@/content/media";
 import { spaceToProductFamilies } from "@/content/relationships";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { sharedElementStyle } from "@/lib/motion/shared-elements";
-export const metadata = createPageMetadata({
-  title: "Spaces",
-  description:
-    "Explore ONESPACE product recommendations by room type, from learning spaces and meeting rooms to specialist and public environments.",
-  path: routes.spaces,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Spaces",
+    description:
+      "Explore ONESPACE product recommendations by room type, from learning spaces and meeting rooms to specialist and public environments.",
+    path: routes.spaces,
+  });
+}
 
 const groups = [
   "Education Spaces",
@@ -127,6 +130,7 @@ export default function SpacesPage() {
           </Container>
         </Section>
       ))}
+      <WordPressPageContent path={routes.spaces} />
     </main>
   );
 }

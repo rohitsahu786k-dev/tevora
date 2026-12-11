@@ -36,7 +36,7 @@ The interface foundation is coherent and the public positioning is correctly cen
 1. Approved brand identity: trademark clearance, logo masters, symbol, guidelines, product-name approval and social/domain decisions.
 2. Approved product truth: product models, specifications, compatibility, installation information, materials, finishes, standards and any permitted claims.
 3. Approved content and media: CMS records, product photography/renders, project approvals, resource documents, CAD/BIM/STEP and rights metadata.
-4. Production services: Sanity credentials, hosting, real domain, analytics, CRM, email, file storage, abuse protection, monitoring and search-provider decisions.
+4. Production services: WordPress publishing verification, hosting, real domain, analytics, CRM, email, file storage, abuse protection, monitoring and search-provider decisions.
 5. Legal and governance: legal company/contact details, privacy, cookie and terms documents, consent/retention rules and security review.
 6. Human verification: browser accessibility, assistive-technology testing, performance measurement, structured-data validation and release/rollback rehearsal.
 
@@ -54,4 +54,4 @@ The detailed owner-ready register is in `docs/LAUNCH-CHECKLIST.md`; media and te
 - Next.js 16.2.10 production build: pass; 141 static pages generated.
 - Production HTTP smoke check: homepage, Projects and Resources return 200; the unapproved example-project URL returns 404.
 - Rendered HTML check: the core name, descriptor and brand line are present; fake legal, newsletter, project and resource placeholder strings are absent.
-- Dependency audit: 12 moderate transitive advisories remain in the Sanity/Studio dependency graph. npm offers only a forced breaking Sanity downgrade, so remediation requires an upstream update or an explicitly tested migration.
+- Re-run the dependency audit against the current lockfile before launch.

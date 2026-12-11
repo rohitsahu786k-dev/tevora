@@ -23,14 +23,17 @@ import {
   partnerTypeContent,
 } from "@/content/partners";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
-export const metadata = createPageMetadata({
-  title: "Partner Network",
-  description:
-    "Apply to join ONESPACE's network of AV integrators, consultants, dealers, distributors and project specialists.",
-  path: routes.partners,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Partner Network",
+    description:
+      "Apply to join ONESPACE's network of AV integrators, consultants, dealers, distributors and project specialists.",
+    path: routes.partners,
+  });
+}
 
 const heroStats = [
   { label: "Partner routes", value: "7" },
@@ -320,7 +323,7 @@ export default function PartnersPage() {
       </Section>
 
       <Section tone="white" className="py-10 md:py-12">
-        <Container size="narrow">
+        <Container>
           <CompactHeader
             eyebrow="Questions"
             title="Partner programme FAQs."
@@ -352,6 +355,7 @@ export default function PartnersPage() {
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.partners} />
     </main>
   );
 }

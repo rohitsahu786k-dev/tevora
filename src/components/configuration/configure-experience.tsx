@@ -20,7 +20,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useForm, useWatch } from "react-hook-form";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import { SelectControl, TextField } from "@/components/forms/controls";
-import { productFamilies, products, sectors, spaces } from "@/content";
+import { productFamilies, sectors, spaces } from "@/content";
 import {
   getRelatedAccessories,
   recommendProducts,
@@ -38,7 +38,8 @@ import {
   type ProductFinderInput,
 } from "@/lib/validation/configuration";
 import { routes } from "@/lib/routes";
-import { productConceptMediaBySlug } from "@/content/media";
+import { getProductImage } from "@/lib/products/media";
+import type { Product } from "@/types/content";
 import type { OnespaceConfigurationState } from "@/types/configuration";
 import { motionTokens } from "@/lib/motion/tokens";
 import { OnespaceMotionProvider } from "@/components/motion/motion-provider";
@@ -96,7 +97,7 @@ const formatPrice = (price: number) =>
     maximumFractionDigits: 0,
   }).format(price);
 
-function getProductPrice(productSlug: string) {
+function getProductPrice(products: Product[], productSlug: string) {
   const product = products.find((item) => item.slug === productSlug);
   if (!product) return 0;
   const familyBase = fallbackPriceByFamily[product.productFamily] ?? 125000;
@@ -123,7 +124,7 @@ function getBasketTotals(basket: BasketItem[]) {
   };
 }
 
-export function ConfigureExperience() {
+export function ConfigureExperience({ products }: { products: Product[] }) {
   const [state, setState] = useState<OnespaceConfigurationState>(() =>
     createConfigurationState({
       id: "configuration-new",
@@ -207,24 +208,27 @@ export function ConfigureExperience() {
       : familyMatches.length
         ? familyMatches
         : featuredMatches;
-    return matches.map((product) => ({
-      product,
-      family: productFamilies.find(
-        (family) => family.id === product.productFamily,
-      ),
-      accessories: getRelatedAccessories(product.slug).slice(0, 4),
-      reasons: [
-        !hasFinderContext &&
-          "Popular configurable product for ONESPACE projects.",
-        hasFamilyContext &&
-          `Part of the ${selectedFamily?.name ?? "selected"} product family.`,
-        liveFinder.space &&
-          `Relevant to ${spaces.find((space) => space.slug === liveFinder.space)?.name ?? "the selected space"}.`,
-        liveFinder.sector &&
-          `Commonly considered for ${sectors.find((sector) => sector.slug === liveFinder.sector)?.name ?? "this sector"} projects.`,
-      ].filter((reason): reason is string => Boolean(reason)),
-    }));
-  }, [state.finder, watchedFinder]);
+    const catalog = new Map(products.map((product) => [product.slug, product]));
+    return matches
+      .map((match) => catalog.get(match.slug) ?? match)
+      .map((product) => ({
+        product,
+        family: productFamilies.find(
+          (family) => family.id === product.productFamily,
+        ),
+        accessories: getRelatedAccessories(product.slug).slice(0, 4),
+        reasons: [
+          !hasFinderContext &&
+            "Popular configurable product for ONESPACE projects.",
+          hasFamilyContext &&
+            `Part of the ${selectedFamily?.name ?? "selected"} product family.`,
+          liveFinder.space &&
+            `Relevant to ${spaces.find((space) => space.slug === liveFinder.space)?.name ?? "the selected space"}.`,
+          liveFinder.sector &&
+            `Commonly considered for ${sectors.find((sector) => sector.slug === liveFinder.sector)?.name ?? "this sector"} projects.`,
+        ].filter((reason): reason is string => Boolean(reason)),
+      }));
+  }, [products, state.finder, watchedFinder]);
 
   const basketQuantity = basket.reduce(
     (total, item) => total + item.quantity,
@@ -410,7 +414,7 @@ export function ConfigureExperience() {
       productSlug: product.slug,
       productName: product.name,
       familyName: family?.name ?? "ONESPACE product",
-      unitPrice: getProductPrice(product.slug),
+      unitPrice: getProductPrice(products, product.slug),
       model: state.configuration.model,
       finish: state.configuration.finish,
       mobility: state.configuration.mobility,
@@ -755,10 +759,7 @@ export function ConfigureExperience() {
                       animate={{ opacity: 1, y: 0 }}
                       className="bg-surface grid overflow-hidden"
                     >
-                      <ProductThumbnail
-                        productSlug={product.slug}
-                        productName={product.name}
-                      />
+                      <ProductThumbnail product={product} />
                       <div className="grid min-h-[16rem] content-between p-5">
                         <div>
                           <span className="type-series text-accent">
@@ -770,7 +771,9 @@ export function ConfigureExperience() {
                               Live price
                             </span>
                             <span className="text-lg font-semibold">
-                              {formatPrice(getProductPrice(product.slug))}
+                              {formatPrice(
+                                getProductPrice(products, product.slug),
+                              )}
                             </span>
                           </div>
                           <p className="type-body-sm text-ink-muted mt-3">
@@ -836,6 +839,7 @@ export function ConfigureExperience() {
         </section>
 
         <ConfigurationWorkspace
+          products={products}
           state={state}
           updateState={updateState}
           onAddToBasket={addCurrentConfigurationToBasket}
@@ -914,14 +918,8 @@ function AnswerSelect({
   );
 }
 
-function ProductThumbnail({
-  productSlug,
-  productName,
-}: {
-  productSlug: string;
-  productName: string;
-}) {
-  const media = productConceptMediaBySlug[productSlug];
+function ProductThumbnail({ product }: { product: Product }) {
+  const media = getProductImage(product);
   return (
     <div className="relative grid aspect-[4/3] place-items-center bg-white">
       {media?.kind === "image" ? (
@@ -937,7 +935,7 @@ function ProductThumbnail({
       ) : (
         <div className="text-center">
           <Settings2 aria-hidden className="text-accent mx-auto size-7" />
-          <p className="type-model text-ink-muted mt-4">{productName}</p>
+          <p className="type-model text-ink-muted mt-4">{product.name}</p>
         </div>
       )}
     </div>
@@ -945,10 +943,12 @@ function ProductThumbnail({
 }
 
 function ConfigurationWorkspace({
+  products,
   state,
   updateState,
   onAddToBasket,
 }: {
+  products: Product[];
   state: OnespaceConfigurationState;
   updateState: (update: Partial<OnespaceConfigurationState>) => void;
   onAddToBasket: () => void;
@@ -960,7 +960,7 @@ function ConfigurationWorkspace({
     (family) => family.id === selectedProduct?.productFamily,
   );
   const selectedMedia = selectedProduct
-    ? productConceptMediaBySlug[selectedProduct.slug]
+    ? getProductImage(selectedProduct)
     : null;
   const availableAccessories = selectedProduct
     ? getRelatedAccessories(selectedProduct.slug)
@@ -1023,7 +1023,9 @@ function ConfigurationWorkspace({
                   <div className="bg-accent-light mt-4 inline-flex items-baseline gap-3 px-4 py-3">
                     <span className="type-model text-accent">Live price</span>
                     <span className="type-h4">
-                      {formatPrice(getProductPrice(selectedProduct.slug))}
+                      {formatPrice(
+                        getProductPrice(products, selectedProduct.slug),
+                      )}
                     </span>
                   </div>
                 )}

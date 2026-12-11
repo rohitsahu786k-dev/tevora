@@ -1,6 +1,6 @@
 # ONESPACE website
 
-Production-oriented website for ONESPACE Technology Furniture. The repository includes the full route architecture, custom interface system, product and market taxonomies, configuration and compatibility frameworks, Sanity integration, search, forms, SEO, media and quality tooling. Public launch still requires approved product content, brand assets, media, legal documents and production integrations; see `docs/LAUNCH-CHECKLIST.md`.
+Production-oriented website for ONESPACE Technology Furniture. The repository includes the full route architecture, custom interface system, product and market taxonomies, configuration and compatibility frameworks, WordPress integration, search, forms, SEO, media and quality tooling. Public launch still requires approved product content, brand assets, media, legal documents and production integrations; see `docs/LAUNCH-CHECKLIST.md`.
 
 ## Stack
 
@@ -58,14 +58,6 @@ npm run start
 | `NEXT_PUBLIC_ANALYTICS_ID`             | No         | Future analytics provider ID                           |
 | `PROJECT_ENQUIRY_DELIVERY_ENABLED`     | Forms      | Enables MongoDB, Cloudinary, and SMTP enquiry delivery |
 | `PARTNER_APPLICATION_DELIVERY_ENABLED` | Forms      | Enables persisted partner application delivery         |
-| `CMS_MODE`                             | Production | `sanity`; `local` is development-only                  |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID`        | CMS mode   | Public Sanity project identifier                       |
-| `NEXT_PUBLIC_SANITY_DATASET`           | CMS mode   | Dataset name, normally `production`                    |
-| `NEXT_PUBLIC_SANITY_STUDIO_URL`        | No         | Studio URL, defaults to `/studio`                      |
-| `NEXT_PUBLIC_SANITY_VISUAL_EDITING`    | No         | Mount visual editing support when `true`               |
-| `SANITY_API_VERSION`                   | No         | Pinned API date                                        |
-| `SANITY_API_READ_TOKEN`                | Preview    | Server-only token for draft content                    |
-| `SANITY_PREVIEW_SECRET`                | Preview    | Server-only draft-mode URL secret                      |
 | `DATABASE_URL`                         | Forms      | Server-only MongoDB connection string                  |
 | `MONGODB_DATABASE`                     | No         | MongoDB database name; defaults to `onespace`          |
 | `CLOUDINARY_URL`                       | Forms      | Server-only Cloudinary API connection URL              |
@@ -74,8 +66,13 @@ npm run start
 | `EMAIL_FROM`                           | No         | Verified sender; defaults to `SMTP_USER`               |
 | `INTERNAL_NOTIFICATION_EMAIL`          | Forms      | Recipient for enquiry and application alerts           |
 
-Never expose the read token or preview secret through a `NEXT_PUBLIC_` variable.
 Keep database, Cloudinary API, and SMTP credentials server-only and out of Git.
+
+## Cookie consent
+
+A bottom banner (`src/components/consent/cookie-consent.tsx`) asks visitors to accept all, reject non-essential, or choose categories (strictly necessary, analytics, marketing). The choice is stored in the first-party cookie `onespace_consent` (180 days, `SameSite=Lax`, `Secure` on HTTPS) and can be changed from **Cookie settings** in the footer. Global Privacy Control keeps marketing off. Bump `CONSENT_VERSION` in `src/lib/consent/consent.ts` to ask everyone again.
+
+Load nothing optional before consent. Gate analytics or marketing scripts with the helpers in `src/lib/consent/store.ts`: `hasConsent("analytics")`, or `onConsent("analytics", () => loadScript())`, which also runs when the visitor later opts in. `trackEvent` already drops events without analytics consent. List the `onespace_consent` cookie on the WordPress Cookie Policy page.
 
 ## Brand settings
 
@@ -110,33 +107,13 @@ To add content:
 
 This applies to product families, products, accessories, spaces, sectors, and projects. Resources use the same pattern and also require a supported `kind`.
 
-## CMS strategy
+## WordPress publishing
 
-Sanity Studio is embedded at `/studio` and configured by `sanity.config.ts`. Document and reusable-object definitions live in `sanity/schemaTypes`. The Studio includes hotspot/crop images with required alt text, structured portable text, references with inline creation disabled, cross-document duplicate-slug checks, revision history, content status, and scheduled-publishing readiness.
+Edit and publish editorial copy under **Pages** and articles under **Posts** in WordPress. The frontend reads published content through WPGraphQL and reads SEO metadata from Yoast. WordPress Page slugs match the frontend path with slashes replaced by hyphens (`home` for `/`, or `partners-apply` for `/partners/apply`).
 
-`src/lib/cms/adapter.ts` selects an explicit local or Sanity adapter. Local content is allowed only during development. Production defaults to Sanity and throws a clear configuration or response error; it never silently substitutes sample content. GROQ definitions in `src/lib/cms/queries.ts` use `defineQuery`, and generated query types can be refreshed with:
+Keep product records and product SEO in the separate **Products** post type. Assign a valid product-family slug, complete the SCF fields, set **Data status** to **Verified**, and publish the product after review. The storefront reads published, verified products through the WordPress REST API and refreshes the catalog approximately once per minute. Existing local catalog entries provide fallback content while their WordPress records are drafts. Migrated assets are mapped to the WordPress Media Library in `src/content/wordpress-assets.json`.
 
-```bash
-npm run cms:schema
-npm run cms:typegen
-```
-
-Run the Studio with `npm run cms:dev`. Draft mode is enabled through `/api/draft/enable?secret=…&redirect=/desired-path` and disabled through `/api/draft/disable`. Draft reads require `SANITY_API_READ_TOKEN`. Visual editing is mounted only when `NEXT_PUBLIC_SANITY_VISUAL_EDITING=true`; keep it disabled until migrated pages render Sanity data and stega metadata end-to-end.
-
-Content workflows:
-
-- **Adding products:** create the product family first, add the product, generate its slug, choose a product status, and reference only reviewed spaces, sectors and accessories.
-- **Updating specifications:** add items within named specification groups and enable `verified` only after technical review. Never place unverified values in editorial copy.
-- **Adding accessories:** select the controlled accessory group and express compatibility through rules and references. Keep provisional or review states explicit.
-- **Uploading resources:** upload the asset, set format, language, access level and current revision, then add a revision-history entry before republishing a replacement.
-- **Adding projects:** leave client name, testimonial and outcomes empty until written publication approval exists. Reference published products, spaces and sectors.
-- **Adding spaces and sectors:** create their taxonomy records, then connect recommendations through references rather than duplicated text.
-- **Replacing images:** retain meaningful alt text and recheck hotspot/crop at desktop and mobile aspect ratios.
-- **Previewing:** use the secret draft URL, review visual-editing overlays where enabled, and exit through `/api/draft/disable`.
-- **Publishing:** resolve validation issues, confirm status and references, then publish immediately or use the scheduled-publishing field and configured scheduling service.
-- **Creating redirects:** add a Redirect document with a leading-slash source, destination, permanence and active state. `getCmsRedirects` provides the deployment integration boundary.
-
-Brand, homepage, company, design support, footer and SEO-default records are Studio singletons. The brand singleton exposes separate show/hide controls, parent name/logo, relationship text and endorsement controls; all parent-brand visibility defaults remain off.
+Use **Projects** for case studies. Set the summary, challenge, approach, and any public relationships using their storefront slugs. Set a featured image for the listing and select gallery images from the Media Library. Once you have approval to release the case study and its client details, set **Approved for public release**, fill in Yoast SEO, and publish. The storefront refreshes approved public projects approximately once per minute.
 
 ## Adding shadcn/ui components
 
@@ -150,4 +127,4 @@ For Vercel, `vercel.json` pins the framework preset to Next.js and clears any in
 
 ## Future OnePWS endorsement
 
-The parent relationship is intentionally hidden initially. `brandSettings` contains `parentBrandName`, `parentBrandVisibility`, and `parentBrandRelationshipText`; the footer demonstrates conditional consumption. The CMS singleton exposes the same controls to support “ONESPACE by OnePWS” or “ONESPACE — A OnePWS Company” without changing component architecture. Do not encode the parent name directly in presentation components.
+The parent relationship is intentionally hidden initially. `brandSettings` contains `parentBrandName`, `parentBrandVisibility`, and `parentBrandRelationshipText`; the footer demonstrates conditional consumption. Do not encode the parent name directly in presentation components.

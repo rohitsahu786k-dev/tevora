@@ -2,14 +2,17 @@ import { Suspense } from "react";
 import { PartnerApplicationForm } from "@/components/forms/partner-application-form";
 import { Container, Eyebrow, Section } from "@/components/ui/system";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
-export const metadata = createPageMetadata({
-  title: "Apply to Become a Partner",
-  description:
-    "Submit an organisation and capability application for the ONESPACE Partner Network.",
-  path: routes.partnerApply,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Apply to Become a Partner",
+    description:
+      "Submit an organisation and capability application for the ONESPACE Partner Network.",
+    path: routes.partnerApply,
+  });
+}
 
 export default function PartnerApplyPage() {
   return (
@@ -54,6 +57,7 @@ export default function PartnerApplyPage() {
           </Suspense>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.partnerApply} />
     </main>
   );
 }

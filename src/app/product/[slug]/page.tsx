@@ -20,7 +20,10 @@ import {
   sectors,
   spaces,
 } from "@/content";
-import { getProductDetailContent } from "@/content/product-detail-content";
+import {
+  getStorefrontProduct,
+  getStorefrontProductDetail,
+} from "@/lib/cms/wordpress-products";
 import {
   productToAccessories,
   productToSectors,
@@ -29,7 +32,7 @@ import {
 import { getContentBreadcrumbs } from "@/lib/navigation/content-navigation";
 import { routes } from "@/lib/routes";
 import { ProductJsonLd } from "@/components/seo/json-ld";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import {
   ImageReveal,
   MaskedHeading,
@@ -38,7 +41,6 @@ import {
   ViewportReveal,
 } from "@/components/motion";
 import { sharedElementStyle } from "@/lib/motion/shared-elements";
-import { productConceptMediaBySlug } from "@/content/media";
 
 const specificationGroups = [
   "Overall dimensions",
@@ -97,14 +99,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = products.find((item) => item.slug === slug);
+  const product = await getStorefrontProduct(slug);
   return product
-    ? createPageMetadata({
-        title: product.seo.title,
-        description: product.seo.description,
-        path: routes.product(product.slug),
-        noIndex: product.dataStatus !== "verified",
-      })
+    ? createWordPressMetadata(
+        {
+          title: product.seo.title,
+          description: product.seo.description,
+          path: routes.product(product.slug),
+          noIndex: product.dataStatus !== "verified",
+        },
+        { type: "onespace_product", slug: product.slug },
+      )
     : {};
 }
 export default async function ProductPage({
@@ -113,21 +118,32 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = products.find((item) => item.slug === slug);
+  const product = await getStorefrontProduct(slug);
   if (!product) notFound();
   const family = productFamilies.find(
     (item) => item.id === product.productFamily,
   );
   if (!family) notFound();
-  const detail = getProductDetailContent(product);
-  const conceptMedia = productConceptMediaBySlug[product.slug];
-  const supportedSpaces = (productToSpaces[product.slug] ?? [])
+  const { detail, gallery } = await getStorefrontProductDetail(product);
+  const supportedSpaces = (
+    product.wordpress
+      ? product.supportedSpaces
+      : (productToSpaces[product.slug] ?? [])
+  )
     .map((item) => spaces.find((space) => space.slug === item))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
-  const supportedSectors = (productToSectors[product.slug] ?? [])
+  const supportedSectors = (
+    product.wordpress
+      ? product.supportedSectors
+      : (productToSectors[product.slug] ?? [])
+  )
     .map((item) => sectors.find((sector) => sector.slug === item))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
-  const mappedAccessories = new Set(productToAccessories[product.slug] ?? []);
+  const mappedAccessories = new Set(
+    product.wordpress
+      ? product.compatibleAccessories
+      : (productToAccessories[product.slug] ?? []),
+  );
   const orderedAccessories = accessoryGroupOrder
     .map((item) => accessories.find((accessory) => accessory.slug === item))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -140,7 +156,9 @@ export default async function ProductPage({
       />
       <section className="bg-surface">
         <Container className="py-8 md:py-12">
-          <Breadcrumbs items={getContentBreadcrumbs("product", product.slug)} />
+          <Breadcrumbs
+            items={getContentBreadcrumbs("product", product.slug, product)}
+          />
           <div className="mt-8 grid gap-10 lg:grid-cols-12">
             <ViewportReveal className="flex flex-col justify-end lg:col-span-5">
               <p className="type-eyebrow text-accent">{family.name}</p>
@@ -269,18 +287,22 @@ export default async function ProductPage({
             description="These views show the intended form and integration direction so the product can be discussed clearly."
           />
           <ProductGallery
-            items={[
-              {
-                src: detail.heroMedia,
-                alt: detail.heroAlt,
-                label: "Environment",
-              },
-              ...detail.featureStories.map((story) => ({
-                src: story.media,
-                alt: `${story.title} — representative product environment`,
-                label: story.title,
-              })),
-            ]}
+            items={
+              gallery.length
+                ? gallery
+                : [
+                    {
+                      src: detail.heroMedia,
+                      alt: detail.heroAlt,
+                      label: "Environment",
+                    },
+                    ...detail.featureStories.map((story) => ({
+                      src: story.media,
+                      alt: `${story.title} — representative product environment`,
+                      label: story.title,
+                    })),
+                  ]
+            }
           />
         </Container>
       </Section>
@@ -322,7 +344,14 @@ export default async function ProductPage({
                   </span>
                 </div>
                 <p className="type-technical mt-10 text-white/50">
-                  Confirmed during project review.
+                  {product.technicalSpecifications
+                    .find(
+                      ({ name }) => name.toLowerCase() === group.toLowerCase(),
+                    )
+                    ?.items.map(({ label, value, unit }) =>
+                      [label + ":", value, unit].filter(Boolean).join(" "),
+                    )
+                    .join(" · ") || "Confirmed during project review."}
                 </p>
               </section>
             ))}

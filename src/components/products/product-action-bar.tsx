@@ -25,7 +25,7 @@ export function ProductActionBar({
   };
   return (
     <div className="glass-bar sticky bottom-0 z-40 border-t">
-      <div className="mx-auto flex min-h-16 max-w-[96rem] items-center gap-1 overflow-x-auto px-3 sm:px-8">
+      <div className="site-content flex min-h-16 items-center gap-1 overflow-x-auto">
         <Link
           href={`${routes.configure}?product=${productSlug}` as never}
           className="bg-brand-900 flex min-h-11 shrink-0 items-center px-4 text-xs font-semibold text-white"

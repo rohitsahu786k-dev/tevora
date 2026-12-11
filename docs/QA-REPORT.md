@@ -39,9 +39,7 @@ Date: 13 July 2026
 - Automated accessibility coverage is contract-based; browser-level axe, screen-reader and keyboard regression testing is still required before launch.
 - Lighthouse and Web Vitals need measuring against a deployed production build with real media and third-party services.
 - Several legacy page compositions still use `next/image` directly. They are responsive and optimized, but should move to the media registry as real assets replace placeholders.
-- Sanity Studio adds a substantial isolated dependency graph and currently reports 12 moderate transitive npm advisories. Do not use a forced breaking upgrade without review.
-- The embedded Studio currently emits non-blocking Node `--localstorage-file` warnings while Next.js collects static page data. Public routes still build successfully; monitor upstream Sanity/Node releases.
-- CMS redirects are loaded during configuration only when Sanity mode and credentials are present; deployment pipelines must allow that read.
+- Check that WordPress publishing and Yoast metadata work on the deployed frontend.
 
 ## Missing content
 
@@ -59,7 +57,6 @@ Date: 13 July 2026
 
 ## Missing credentials and integrations
 
-- Sanity project ID, dataset access token and preview secret.
 - Production site URL and analytics configuration.
 - CRM, email, file-storage and spam-protection adapters.
 - Search, PDF, CAD, 3D, BOQ, pricing and cloud-rendering providers.
@@ -68,7 +65,7 @@ Date: 13 July 2026
 
 ## Recommended next steps
 
-1. Replace placeholder content and media through the verified Sanity publishing workflow.
+1. Replace placeholder content and media through the verified WordPress publishing workflow.
 2. Produce approved desktop and 4:5 mobile crops, modern WebP/AVIF derivatives, video posters and accessible transcripts.
 3. Run browser-based axe, VoiceOver/NVDA, keyboard-only and 200% zoom checks across every template.
 4. Run Lighthouse and WebPageTest against preview and production deployments, then set performance budgets from measured data.

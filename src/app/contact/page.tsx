@@ -1,13 +1,16 @@
 import { ContactForm } from "@/components/forms/contact-form";
 import { Container, Eyebrow, Section } from "@/components/ui/system";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";
-export const metadata = createPageMetadata({
-  title: "Discuss Your Project",
-  description:
-    "Share your space, technology requirements and project context with ONESPACE.",
-  path: routes.contact,
-});
+export function generateMetadata() {
+  return createWordPressMetadata({
+    title: "Discuss Your Project",
+    description:
+      "Share your space, technology requirements and project context with ONESPACE.",
+    path: routes.contact,
+  });
+}
 
 export default function ContactPage() {
   return (
@@ -37,6 +40,7 @@ export default function ContactPage() {
           </div>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.contact} />
     </main>
   );
 }

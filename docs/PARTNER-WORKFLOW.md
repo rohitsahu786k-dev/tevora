@@ -33,11 +33,11 @@ The stages are Organisation, Primary Contact, Partner Type, Business Coverage, M
 
 ## Data-storage strategy
 
-Applications are designed for a dedicated restricted database, not Sanity. The public success URL contains only an opaque `TVP-date-random` reference. Receipt details are retrieved server-side from the application database.
+Applications are designed for a dedicated restricted database. The public success URL contains only an opaque `TVP-date-random` reference. Receipt details are retrieved server-side from the application database.
 
 Until authenticated encrypted server drafts are configured, Save limited draft stores only programme types, product families, sectors, capability selections and non-sensitive programme preferences in local storage. It excludes names, emails, phones, addresses, registration and tax numbers, revenue selection, sales narrative, brand relationships, references, document names, files and declarations. The page explains this limitation before the form.
 
-Production submission fails closed while `PARTNER_APPLICATION_DELIVERY_ENABLED` and secure adapters are unconfigured. Data is not silently logged, emailed or stored in Sanity.
+Production submission fails closed while `PARTNER_APPLICATION_DELIVERY_ENABLED` and secure adapters are unconfigured. Data is not silently logged, emailed or stored in the editorial CMS.
 
 ## Integrations prepared
 
@@ -70,7 +70,7 @@ Final rate limits, retention, encryption, deletion, access-control and incident-
 
 ## CMS additions
 
-Sanity now includes Partner programme page, Partner type, Partner benefit, Partner requirement, Partner FAQ, Partner journey step, Partner application settings, Partner region settings and Partner legal disclaimer schemas. Content managers can control public wording, regional availability and programme open/closed state. Sensitive application submissions are explicitly outside Sanity.
+WordPress Pages can supply published editorial copy for the Partner Network and application pages. The application logic, settings and sensitive submissions are managed separately from editorial content.
 
 ## Credentials and infrastructure required
 
@@ -115,4 +115,4 @@ No guarantee of territory, leads, exclusivity, margins, revenue, approval or cer
 
 Tests cover complete and invalid applications, multiple partner types, conditional conflict disclosure, public-email review flags, internal/public statuses, editable advisory scoring, human-approved email outcomes, disabled-delivery fail-closed behaviour and resilience when CRM or email delivery fails after secure persistence.
 
-The existing Sanity/Node worker warning for an empty `--localstorage-file` path remains non-blocking during static generation. Screen-reader/browser combinations, slow-network behaviour and real secure uploads require staging validation after the selected database, storage, malware-scanning and delivery providers are configured.
+Screen-reader/browser combinations, slow-network behaviour and real secure uploads require staging validation after the selected database, storage, malware-scanning and delivery providers are configured.

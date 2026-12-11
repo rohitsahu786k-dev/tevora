@@ -18,7 +18,8 @@ import { compatibilityProfileByAccessoryId } from "@/content/compatibility";
 import { accessoryConceptMediaBySlug } from "@/content/media";
 import { compatibilityStatusLabel } from "@/lib/compatibility/engine";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 const resourceTypes = [
   "Accessory data sheet",
   "Installation guide",
@@ -37,7 +38,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const accessory = accessories.find((item) => item.slug === slug);
   return accessory
-    ? createPageMetadata({
+    ? createWordPressMetadata({
         title: accessory.seo.title,
         description: accessory.seo.description,
         path: routes.accessory(accessory.slug),
@@ -341,6 +342,7 @@ export default async function AccessoryPage({
           </PrimaryButton>
         </Container>
       </Section>
+      <WordPressPageContent path={routes.accessory(slug)} />
     </main>
   );
 }

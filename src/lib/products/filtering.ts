@@ -10,17 +10,22 @@ export interface ProductFilterDefinition extends FilterDefinition {
 const unique = <T>(items: T[]) => [...new Set(items)];
 export function getFamilyFilterDefinitions(
   familySlug: string,
+  catalog: Product[] = products,
 ): ProductFilterDefinition[] {
   const family = productFamilies.find((item) => item.slug === familySlug);
-  const familyProducts = products.filter(
+  const familyProducts = catalog.filter(
     (product) => product.family === familySlug,
   );
   if (!family) return [];
   const spaceSlugs = unique(
-    familyProducts.flatMap((product) => productToSpaces[product.slug] ?? []),
+    familyProducts.flatMap((product) =>
+      getProductFilterValues(product, "space"),
+    ),
   );
   const sectorSlugs = unique(
-    familyProducts.flatMap((product) => productToSectors[product.slug] ?? []),
+    familyProducts.flatMap((product) =>
+      getProductFilterValues(product, "sector"),
+    ),
   );
   return [
     {
@@ -28,8 +33,8 @@ export function getFamilyFilterDefinitions(
       label: "Series",
       field: "series",
       type: "multiple",
-      options: family.series.map((item) => ({
-        label: item.name,
+      options: familyProducts.map((item) => ({
+        label: item.series,
         value: item.slug,
       })),
     },
@@ -62,6 +67,11 @@ export function getProductFilterValues(
   field: ProductFilterField,
 ) {
   if (field === "series") return [product.slug];
+  if ("wordpress" in product && product.wordpress) {
+    return field === "space"
+      ? product.supportedSpaces
+      : product.supportedSectors;
+  }
   if (field === "space") return productToSpaces[product.slug] ?? [];
   return productToSectors[product.slug] ?? [];
 }

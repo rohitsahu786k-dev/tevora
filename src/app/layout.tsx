@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { CookieConsent } from "@/components/consent/cookie-consent";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PageProgress } from "@/components/navigation/page-progress";
 import { RouteScrollReset } from "@/components/navigation/route-scroll-reset";
 import { SkipToContent } from "@/components/navigation/skip-to-content";
-import { CmsVisualEditing } from "@/components/cms/visual-editing";
 import { OrganisationJsonLd } from "@/components/seo/json-ld";
 import { OnespaceMotionProvider } from "@/components/motion";
 import { brandSettings } from "@/config/brand";
@@ -47,9 +47,7 @@ export default function RootLayout({
         </OnespaceMotionProvider>
         {children}
         <SiteFooter />
-        {process.env.NEXT_PUBLIC_SANITY_VISUAL_EDITING === "true" && (
-          <CmsVisualEditing />
-        )}
+        <CookieConsent />
       </body>
     </html>
   );
