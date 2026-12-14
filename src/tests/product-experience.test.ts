@@ -12,6 +12,7 @@ import {
   normalizeDocuments,
   normalizeHotspots,
   normalizeModel,
+  normalizeModelCollection,
   normalizeRelated,
   type MediaLookup,
   type MediaRecord,
@@ -90,6 +91,36 @@ describe("camera settings", () => {
     expect(isFieldOfView("wide")).toBe(false);
     expect(isVector3("1 2")).toBe(false);
     expect(isVector3("0.5m 1m -0.25m")).toBe(true);
+  });
+});
+
+describe("backend model collections", () => {
+  it("normalizes every valid repeater row and drops invalid models", () => {
+    const models = normalizeModelCollection(
+      [
+        {
+          model_key: "xlat-se",
+          model_name: "XLAT SE",
+          model_kind: "Control console",
+          model_file: 1,
+          model_poster: 2,
+          model_auto_rotate: true,
+          model_allow_download: true,
+        },
+        { model_key: "missing", model_name: "Missing file" },
+      ],
+      media,
+      origin,
+      "Product",
+    );
+    expect(models).toHaveLength(1);
+    expect(models[0]).toMatchObject({
+      id: "xlat-se",
+      name: "XLAT SE",
+      kind: "Control console",
+      studio: `${uploads}/2026/05/poster.webp`,
+      model: { allowDownload: true, autoRotate: true },
+    });
   });
 });
 

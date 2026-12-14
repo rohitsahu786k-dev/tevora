@@ -28,6 +28,43 @@ const partnerLinks = [
   { label: "Partner Network", href: routes.partners },
   { label: "Become a Partner", href: routes.partnerApply },
 ];
+
+const countryOptions = [
+  "Global",
+  "Australia",
+  "Bahrain",
+  "Bangladesh",
+  "Bhutan",
+  "Canada",
+  "China",
+  "France",
+  "Germany",
+  "India",
+  "Indonesia",
+  "Italy",
+  "Japan",
+  "Kuwait",
+  "Malaysia",
+  "Maldives",
+  "Nepal",
+  "Netherlands",
+  "New Zealand",
+  "Oman",
+  "Pakistan",
+  "Philippines",
+  "Qatar",
+  "Saudi Arabia",
+  "Singapore",
+  "South Africa",
+  "South Korea",
+  "Sri Lanka",
+  "Thailand",
+  "United Arab Emirates",
+  "United Kingdom",
+  "United States",
+  "Vietnam",
+] as const;
+
 export function SiteFooter() {
   return (
     <footer className="bg-brand-950 border-t border-white/15 text-white">
@@ -105,18 +142,24 @@ export function SiteFooter() {
                   </span>
                 </FooterGroup>
                 <div>
-                  <p className="type-eyebrow text-white/70">Region</p>
+                  <p className="type-eyebrow text-white/70">Country / Region</p>
                   <label className="sr-only" htmlFor="region-selector">
-                    Region selector
+                    Select your country or region
                   </label>
                   <select
                     id="region-selector"
                     defaultValue={brandSettings.regionalSettings.region}
                     className="mt-4 min-h-12 w-full border border-white/25 bg-transparent px-3 text-sm text-white"
                   >
-                    <option className="text-graphite">
-                      {brandSettings.regionalSettings.region}
-                    </option>
+                    {countryOptions.map((country) => (
+                      <option
+                        key={country}
+                        value={country}
+                        className="text-graphite"
+                      >
+                        {country}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 {brandSettings.socialLinks.length > 0 && (

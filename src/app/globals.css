@@ -333,11 +333,13 @@ section.bg-brand-950 header .text-accent {
 section.bg-brand-950 header .text-ink-muted {
   color: rgb(255 255 255 / 72%);
 }
-button,
-input,
-textarea,
-select {
-  font: inherit;
+@layer base {
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
 }
 button,
 [role="button"],

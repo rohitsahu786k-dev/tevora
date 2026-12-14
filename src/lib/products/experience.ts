@@ -43,6 +43,13 @@ export interface ProductModel {
   defaultView: "images" | "3d";
   hotspots: ProductHotspot[];
 }
+export interface ManagedProductModel {
+  id: string;
+  name: string;
+  kind: string;
+  studio: string | null;
+  model: ProductModel;
+}
 export type DocumentKind =
   | "brochure"
   | "datasheet"
@@ -64,6 +71,7 @@ export interface ProductDocument {
 }
 export interface ProductExperience {
   model: ProductModel | null;
+  models: ManagedProductModel[];
   documents: ProductDocument[];
   relatedSlugs: string[];
   ctaImage: { src: string; alt: string } | null;
@@ -71,10 +79,60 @@ export interface ProductExperience {
 
 export const emptyExperience: ProductExperience = {
   model: null,
+  models: [],
   documents: [],
   relatedSlugs: [],
   ctaImage: null,
 };
+
+/** Normalises the optional multi-model repeater while keeping legacy fields valid. */
+export function normalizeModelCollection(
+  rows: unknown,
+  media: MediaLookup,
+  origin: string,
+  fallbackName: string,
+): ManagedProductModel[] {
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap((value, index): ManagedProductModel[] => {
+    if (!isRow(value)) return [];
+    const name = text(value.model_name) || `${fallbackName} ${index + 1}`;
+    const id =
+      text(value.model_key)
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-|-$/g, "") || `backend-model-${index + 1}`;
+    const model = normalizeModel(
+      {
+        enable_3d_viewer: value.model_enabled ?? true,
+        product_3d_model: value.model_file,
+        product_3d_poster: value.model_poster,
+        product_3d_alt_text: value.model_alt,
+        product_usdz_model: value.model_usdz,
+        model_auto_rotate: value.model_auto_rotate,
+        enable_ar: value.model_enable_ar,
+        allow_model_download: value.model_allow_download,
+        model_camera_orbit: value.model_camera_orbit,
+        model_camera_target: value.model_camera_target,
+        model_field_of_view: value.model_field_of_view,
+        default_gallery_view: "3d",
+        model_hotspots: value.model_hotspots,
+      },
+      media,
+      origin,
+      name,
+    );
+    if (!model) return [];
+    return [
+      {
+        id,
+        name,
+        kind: text(value.model_kind) || "Backend-managed 3D model",
+        studio: model.poster,
+        model,
+      },
+    ];
+  });
+}
 
 type Row = Record<string, unknown>;
 const isRow = (value: unknown): value is Row =>
@@ -257,6 +315,10 @@ const kindLabels: Record<DocumentKind, string> = {
   model: "3D model",
   other: "Document",
 };
+
+export function documentKindLabel(kind: DocumentKind) {
+  return kindLabels[kind];
+}
 const kindMatchers: [DocumentKind, RegExp][] = [
   ["brochure", /brochure/i],
   ["datasheet", /data\s?-?sheet|technical data/i],

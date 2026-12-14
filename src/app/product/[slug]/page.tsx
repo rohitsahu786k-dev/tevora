@@ -1,23 +1,15 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowRight, Download } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
-import { ProductActionBar } from "@/components/products/product-action-bar";
-import { ProductMediaGallery } from "@/components/products/detail/product-media-gallery";
-import {
-  AccessorySection,
-  BenefitsSection,
-  ConsultationBanner,
-  FeatureShowcase,
-  OptionsSection,
-  RelatedProducts,
-  ResourceSection,
-  SpecificationSection,
-  type SpecGroup,
-} from "@/components/products/detail/product-sections";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
-import { Container, Section, SectionHeader } from "@/components/ui/system";
+import { QuoteRequestModal } from "@/components/products/quote-request-modal";
+import { DynamicProductSections } from "@/components/products/showcase/dynamic-product-sections";
+import { ShowcaseHero } from "@/components/products/showcase/showcase-hero";
+import type { EditorialStoryItem } from "@/components/products/showcase/flagship-experiences";
+import type { ModelImageMap } from "@/components/products/showcase/selected-model-preview";
+import type {
+  ShowcaseImage,
+  SpecGroup,
+} from "@/components/products/showcase/sections/types";
 import {
   accessories,
   productFamilies,
@@ -25,6 +17,8 @@ import {
   sectors,
   spaces,
 } from "@/content";
+import { productConceptMediaBySlug } from "@/content/media";
+import { getProductShowcase } from "@/content/product-3d";
 import {
   getRelatedStorefrontProducts,
   getStorefrontProduct,
@@ -39,35 +33,13 @@ import { getContentBreadcrumbs } from "@/lib/navigation/content-navigation";
 import { routes } from "@/lib/routes";
 import { ProductJsonLd } from "@/components/seo/json-ld";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
-import {
-  MaskedHeading,
-  ProductGallery,
-  ViewportReveal,
-} from "@/components/motion";
 import { sharedElementStyle } from "@/lib/motion/shared-elements";
+import {
+  classifyDocument,
+  documentKindLabel,
+  type ProductDocument,
+} from "@/lib/products/experience";
 
-const specificationGroups = [
-  "Overall dimensions",
-  "Display compatibility",
-  "VESA compatibility",
-  "Device compatibility",
-  "Camera compatibility",
-  "Soundbar compatibility",
-  "Equipment capacity",
-  "Rack capacity",
-  "Power and data",
-  "Cable management",
-  "Ventilation",
-  "Service access",
-  "Mobility",
-  "Height adjustment",
-  "Accessibility",
-  "Materials",
-  "Finishes",
-  "Installation",
-  "Compliance",
-  "Sustainability",
-];
 const accessoryGroupOrder = [
   "display-mounting",
   "camera-mounting",
@@ -81,18 +53,6 @@ const accessoryGroupOrder = [
   "security",
   "accessibility",
   "equipment-cooling",
-];
-const resourceTypes = [
-  "Product brochure",
-  "Technical data sheet",
-  "CAD",
-  "BIM",
-  "Revit",
-  "STEP",
-  "Installation guide",
-  "Care guide",
-  "Finish card",
-  "Certifications",
 ];
 export function generateStaticParams() {
   return products.map(({ slug }) => ({ slug }));
@@ -153,9 +113,20 @@ export default async function ProductPage({
       ? product.compatibleAccessories
       : (productToAccessories[product.slug] ?? []),
   );
-  const orderedAccessories = accessoryGroupOrder
-    .map((item) => accessories.find((accessory) => accessory.slug === item))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const orderedAccessories = accessories
+    .filter(
+      (accessory) =>
+        mappedAccessories.has(accessory.slug) ||
+        mappedAccessories.has(accessory.id),
+    )
+    .sort((a, b) => {
+      const aIndex = accessoryGroupOrder.indexOf(a.slug);
+      const bIndex = accessoryGroupOrder.indexOf(b.slug);
+      return (
+        (aIndex < 0 ? Number.MAX_SAFE_INTEGER : aIndex) -
+        (bIndex < 0 ? Number.MAX_SAFE_INTEGER : bIndex)
+      );
+    });
 
   // Concept views: published gallery, or the hero and feature media.
   const conceptViews = gallery.length
@@ -181,196 +152,383 @@ export default async function ProductPage({
       image.src && all.findIndex((other) => other.src === image.src) === index,
   );
 
-  const documents = [
-    ...experience.documents,
-    ...(experience.model?.allowDownload
+  const managedModels = experience.models.length
+    ? experience.models
+    : experience.model
       ? [
           {
-            id: "model-download",
-            title: `${product.name} 3D model`,
-            kind: "model" as const,
-            kindLabel: "3D model",
-            format: "GLB",
-            href: experience.model.src,
-            size: null,
+            id: "backend-model",
+            name: product.name,
+            kind: family.name,
+            studio: experience.model.poster,
+            model: experience.model,
           },
         ]
-      : []),
-  ];
+      : [];
+
+  const localDocuments: ProductDocument[] = product.downloads
+    .filter((item) => item.file)
+    .map((item) => {
+      const kind = classifyDocument(item.title, item.fileFormat, item.file);
+      return {
+        id: item.id,
+        title: item.title,
+        kind,
+        kindLabel: documentKindLabel(kind),
+        format: item.fileFormat,
+        href: item.file,
+        size: item.fileSize,
+      };
+    });
+  const documents = [
+    ...experience.documents,
+    ...localDocuments.filter(
+      (item) =>
+        !experience.documents.some(
+          (existing) =>
+            existing.href === item.href || existing.title === item.title,
+        ),
+    ),
+    ...managedModels.flatMap((item) =>
+      item.model.allowDownload &&
+      !experience.documents.some((document) => document.href === item.model.src)
+        ? [
+            {
+              id: `model-download-${item.id}`,
+              title: `${item.name} 3D model`,
+              kind: "model" as const,
+              kindLabel: "3D model",
+              format: "GLB",
+              href: item.model.src,
+              size: null,
+            },
+          ]
+        : [],
+    ),
+  ].filter(
+    (item, index, all) =>
+      all.findIndex((candidate) => candidate.href === item.href) === index,
+  );
   const brochure = documents.find((item) => item.kind === "brochure");
   const datasheet = documents.find((item) => item.kind === "datasheet");
 
-  const knownGroups = specificationGroups.map((name) => ({
-    name,
-    items:
-      product.technicalSpecifications.find(
-        (group) => group.name.toLowerCase() === name.toLowerCase(),
-      )?.items ?? [],
-  }));
-  const extraGroups = product.technicalSpecifications.filter(
-    (group) =>
-      group.items.length &&
-      !specificationGroups.some(
-        (name) => name.toLowerCase() === group.name.toLowerCase(),
-      ),
+  const specGroups: SpecGroup[] = product.technicalSpecifications.filter(
+    (group) => group.items.length > 0,
   );
-  const specGroups: SpecGroup[] = [...knownGroups, ...extraGroups];
+
+  const options: { title: string; items: { name: string; note?: string }[] }[] =
+    [];
+  if (product.model)
+    options.push({ title: "Model", items: [{ name: product.model }] });
+  if (product.variants.length)
+    options.push({
+      title: "Variants",
+      items: product.variants.map((name) => ({ name })),
+    });
+  if (product.finishes.length)
+    options.push({
+      title: "Finishes",
+      items: product.finishes.map(({ name, code, description }) => ({
+        name: code ? `${name} (${code})` : name,
+        note: description,
+      })),
+    });
+  const projectFlags = [
+    product.configurable && "Configurable for the project",
+    product.customisable && "Customisation available",
+  ].filter((value): value is string => Boolean(value));
+  if (projectFlags.length)
+    options.push({
+      title: "Project options",
+      items: projectFlags.map((name) => ({ name })),
+    });
+
+  // Backend-managed models win; all supplied local models remain the fallback.
+  const showcase = managedModels.length ? null : getProductShowcase(product);
+  const localModels = showcase?.models ?? [];
+  const activeLocal =
+    localModels.find((item) => item.id === showcase?.defaultId) ?? null;
+  const heroModels = managedModels.length
+    ? managedModels.map((item) => ({
+        id: item.id,
+        name: item.name,
+        kind: item.kind,
+        studio: item.studio ?? detail.heroMedia,
+      }))
+    : localModels.map(({ id, name, kind, studio }) => ({
+        id,
+        name,
+        kind,
+        studio,
+      }));
+
+  const quoteHref = `${routes.contact}?product=${encodeURIComponent(product.slug)}`;
+  const configureHref = product.configurable
+    ? `${routes.configure}?product=${product.slug}`
+    : undefined;
+
+  const stats = [
+    supportedSpaces.length > 0 && {
+      value: String(supportedSpaces.length),
+      label: "Room types supported",
+    },
+    supportedSectors.length > 0 && {
+      value: String(supportedSectors.length),
+      label: "Sectors served",
+    },
+    orderedAccessories.length > 0 && {
+      value: String(orderedAccessories.length),
+      label: "Compatible accessory groups",
+    },
+    heroModels.length > 0
+      ? heroModels.length > 1
+        ? { value: String(heroModels.length), label: "Models in 3D" }
+        : { value: "360°", label: "Interactive 3D view" }
+      : { value: String(heroImages.length), label: "Product views" },
+  ].filter((item): item is { value: string; label: string } => Boolean(item));
+
+  const productImage: ShowcaseImage = {
+    src: detail.heroMedia,
+    alt: detail.heroAlt,
+    mode: "studio",
+  };
+  const activeFrontView = activeLocal?.views.find(
+    (view) => view.key === "front",
+  );
+  const activeLeftView = activeLocal?.views.find((view) => view.key === "left");
+  const specsImage: ShowcaseImage = activeFrontView
+    ? {
+        src: activeFrontView.src,
+        alt: `${activeLocal?.name ?? product.name}, front view`,
+        mode: "cutout",
+      }
+    : productImage;
+  const ctaImage: ShowcaseImage = activeLeftView
+    ? {
+        src: activeLeftView.src,
+        alt: `${activeLocal?.name ?? product.name}, elevated view`,
+        mode: "cutout",
+      }
+    : experience.ctaImage
+      ? { ...experience.ctaImage, mode: "photo" }
+      : productImage;
+
+  const backendDefaultId = managedModels[0]?.id ?? null;
+  const defaultModelId = backendDefaultId ?? showcase?.defaultId ?? null;
+  const modelNames: Record<string, string> | undefined = heroModels.length
+    ? Object.fromEntries(heroModels.map((item) => [item.id, item.name]))
+    : undefined;
+  const specsImagesByModel: ModelImageMap | undefined = localModels.length
+    ? Object.fromEntries(
+        localModels.flatMap((item) => {
+          const view = item.views.find(
+            (candidate) => candidate.key === "front",
+          );
+          return view
+            ? [[item.id, { src: view.src, alt: `${item.name}, front view` }]]
+            : [];
+        }),
+      )
+    : undefined;
+  const ctaImagesByModel: ModelImageMap | undefined = localModels.length
+    ? Object.fromEntries(
+        localModels.flatMap((item) => {
+          const view = item.views.find((candidate) => candidate.key === "left");
+          return view
+            ? [[item.id, { src: view.src, alt: `${item.name}, elevated view` }]]
+            : [];
+        }),
+      )
+    : undefined;
+
+  const relatedItems = related.map((item) => {
+    const itemShowcase = getProductShowcase(item);
+    const itemModel = itemShowcase?.models.find(
+      (model) => model.id === itemShowcase.defaultId,
+    );
+    const media = productConceptMediaBySlug[item.slug];
+    return {
+      slug: item.slug,
+      title: item.title,
+      summary: item.summary,
+      image: itemModel
+        ? { src: itemModel.views[0]!.src, alt: `${itemModel.name} render` }
+        : media?.kind === "image"
+          ? { src: media.src, alt: media.alt }
+          : null,
+    };
+  });
+
+  const stories: EditorialStoryItem[] = detail.featureStories
+    .filter(
+      (story) =>
+        story.title.trim() && story.explanation.trim() && story.media.trim(),
+    )
+    .map((story) => ({
+      title: story.title,
+      topic: story.topic,
+      body: story.explanation,
+      note: story.technicalNote,
+      media: story.media,
+      alt: `${story.title} — ${product.name}`,
+      mediaMode: "studio",
+    }));
+
+  // The hero already shows the descriptor; don't repeat it as the statement.
+  const sameText = (a: string, b: string) =>
+    a.trim().toLowerCase() === b.trim().toLowerCase();
+  const introRepeatsHero = sameText(detail.introduction, product.descriptor);
+  const overviewStatement = introRepeatsHero
+    ? detail.problem
+    : detail.introduction;
+  const overviewPillars = [
+    { label: "Who it's for", copy: detail.users },
+    { label: "Technology", copy: detail.technology },
+    { label: "What it solves", copy: detail.problem },
+  ].filter(
+    (pillar, index, all) =>
+      pillar.copy &&
+      !sameText(pillar.copy, product.descriptor) &&
+      !sameText(pillar.copy, overviewStatement) &&
+      all.findIndex((other) => sameText(other.copy, pillar.copy)) === index,
+  );
+
+  const overviewLinks = [
+    ...supportedSpaces.map((space) => ({
+      href: routes.space(space.slug),
+      label: space.name,
+      kind: "Space" as const,
+      slug: space.slug,
+    })),
+    ...supportedSectors.map((sector) => ({
+      href: routes.sector(sector.slug),
+      label: sector.name,
+      kind: "Sector" as const,
+      slug: sector.slug,
+    })),
+  ];
+  const hasOverview = Boolean(
+    overviewStatement.trim() || overviewPillars.length || overviewLinks.length,
+  );
+  const hasDesign = Boolean(
+    managedModels.length || localModels.length || heroImages.length,
+  );
+  const hasEngineering = localModels.some((model) => model.views.length > 0);
+  const hasSpecs = Boolean(specGroups.length || options.length);
 
   return (
-    <main id="main-content" tabIndex={-1} className="outline-none">
+    <main id="main-content" tabIndex={-1} className="bg-white outline-none">
       <ProductJsonLd
         product={product}
         familyName={family.name}
         image={detail.heroMedia}
       />
-      <section className="bg-surface">
-        <Container className="py-8 md:py-12">
+      <ShowcaseHero
+        productSlug={product.slug}
+        productName={product.name}
+        eyebrow={family.name}
+        descriptor={product.descriptor}
+        breadcrumbs={
           <Breadcrumbs
             items={getContentBreadcrumbs("product", product.slug, product)}
           />
-          <div className="mt-8 grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="order-2 lg:order-1 lg:col-span-5">
-              <ViewportReveal className="flex flex-col">
-                <p className="type-eyebrow text-accent">{family.name}</p>
-                <p className="type-series mt-6">{product.series} SERIES</p>
-                <MaskedHeading
-                  as="h1"
-                  className="type-hero mt-4 [font-size:clamp(2.5rem,4.6vw,4.75rem)]! text-balance"
-                  delay={0.08}
-                >
-                  {product.name}
-                </MaskedHeading>
-                <p className="type-body-lg text-ink-muted mt-5">
-                  {product.descriptor}
-                </p>
-                {product.keyFeatures.length > 0 && (
-                  <ul className="type-body-sm mt-6 grid gap-2">
-                    {product.keyFeatures.map((feature) => (
-                      <li key={feature} className="flex gap-3">
-                        <span
-                          aria-hidden
-                          className="bg-accent mt-2 size-1.5 shrink-0"
-                        />
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <dl className="border-line mt-8 grid grid-cols-2 gap-5 border-y py-5">
-                  <div>
-                    <dt className="type-spec-label text-ink-muted">Model</dt>
-                    <dd className="type-technical mt-2">
-                      {product.model ?? "Project configured"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="type-spec-label text-ink-muted">Status</dt>
-                    <dd className="type-technical mt-2">
-                      {product.productStatus === "placeholder"
-                        ? "Project configured"
-                        : product.productStatus}
-                    </dd>
-                  </div>
-                </dl>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <PrimaryButton asChild>
-                    <Link
-                      href={
-                        `${routes.configure}?product=${product.slug}` as never
-                      }
-                    >
-                      Configure <ArrowRight aria-hidden className="size-4" />
-                    </Link>
-                  </PrimaryButton>
-                  {brochure ? (
-                    <SecondaryButton asChild>
-                      <a href={brochure.href} download>
-                        Download brochure{" "}
-                        <Download aria-hidden className="size-4" />
-                      </a>
-                    </SecondaryButton>
-                  ) : (
-                    <SecondaryButton asChild>
-                      <a href="#resources">
-                        Downloads <Download aria-hidden className="size-4" />
-                      </a>
-                    </SecondaryButton>
-                  )}
-                  <SecondaryButton asChild>
-                    <Link
-                      href={
-                        `${routes.contact}?product=${encodeURIComponent(product.slug)}` as never
-                      }
-                    >
-                      Discuss Your Project
-                    </Link>
-                  </SecondaryButton>
-                </div>
-              </ViewportReveal>
-            </div>
-            <div className="order-1 min-w-0 lg:order-2 lg:col-span-7">
-              <ProductMediaGallery
-                images={heroImages}
-                model={experience.model}
-                productName={product.name}
-                stageStyle={sharedElementStyle("product", product.slug)}
-              />
-            </div>
-          </div>
-        </Container>
-      </section>
-      <BenefitsSection
-        blocks={[
-          { label: "What it is", copy: detail.introduction },
-          { label: "Who uses it", copy: detail.users },
-          { label: "Technology context", copy: detail.technology },
-          { label: "Problem addressed", copy: detail.problem },
-        ]}
-        links={[
-          ...supportedSpaces.slice(0, 6).map((space) => ({
-            href: routes.space(space.slug),
-            label: space.name,
-          })),
-          ...supportedSectors.slice(0, 4).map((sector) => ({
-            href: routes.sector(sector.slug),
-            label: sector.name,
-          })),
-        ]}
+        }
+        models={heroModels}
+        defaultModelId={defaultModelId}
+        image={{ src: detail.heroMedia, alt: detail.heroAlt }}
+        stats={stats}
+        configureHref={configureHref}
+        brochureHref={brochure?.href}
+        representative={!managedModels.length && localModels.length > 0}
+        stageStyle={sharedElementStyle("product", product.slug)}
       />
-      <FeatureShowcase
-        items={detail.featureStories.map((story) => ({
-          title: story.title,
-          topic: story.topic,
-          body: story.explanation,
-          note: story.technicalNote,
-          media: story.media,
-          alt: `${story.title} — representative product environment`,
-        }))}
-      />
-      <Section tone="white">
-        <Container>
-          <SectionHeader
-            eyebrow="Product views"
-            title="Concept views for planning"
-            description="These views show the intended form and integration direction so the product can be discussed clearly."
-          />
-          <ProductGallery items={conceptViews} />
-        </Container>
-      </Section>
-      <OptionsSection product={product} finishes={product.finishes} />
-      <SpecificationSection groups={specGroups} datasheet={datasheet} />
-      <AccessorySection
-        accessories={orderedAccessories}
-        paired={mappedAccessories}
-      />
-      <ResourceSection documents={documents} resourceTypes={resourceTypes} />
-      <RelatedProducts products={related} />
-      <ConsultationBanner
-        productName={product.name}
+      <DynamicProductSections
         productSlug={product.slug}
-        image={experience.ctaImage}
+        productName={product.name}
+        configurable={product.configurable}
+        modelNames={modelNames}
+        defaultModelId={defaultModelId}
+        overview={
+          hasOverview
+            ? {
+                statement: overviewStatement,
+                pillars: overviewPillars,
+                links: overviewLinks,
+              }
+            : undefined
+        }
+        design={
+          hasDesign
+            ? {
+                productSlug: product.slug,
+                productName: product.name,
+                models: localModels,
+                defaultModelId,
+                managedModels,
+                images: heroImages,
+              }
+            : undefined
+        }
+        comparison={
+          localModels.length > 1
+            ? {
+                productSlug: product.slug,
+                models: localModels,
+                defaultModelId,
+              }
+            : undefined
+        }
+        features={
+          stories.length
+            ? { productName: product.name, items: stories }
+            : undefined
+        }
+        engineering={
+          hasEngineering
+            ? {
+                productSlug: product.slug,
+                productName: product.name,
+                models: localModels,
+                defaultModelId,
+              }
+            : undefined
+        }
+        specs={
+          hasSpecs
+            ? {
+                productSlug: product.slug,
+                productName: product.name,
+                groups: specGroups,
+                options,
+                image: specsImage,
+                imagesByModel: specsImagesByModel,
+                defaultModelId,
+                datasheet,
+                contactHref: quoteHref,
+              }
+            : undefined
+        }
+        accessories={
+          orderedAccessories.length
+            ? { accessories: orderedAccessories, paired: mappedAccessories }
+            : undefined
+        }
+        downloads={documents.length ? { documents } : undefined}
+        related={
+          relatedItems.length
+            ? { familyName: family.name, items: relatedItems }
+            : undefined
+        }
+        cta={{
+          productSlug: product.slug,
+          productName: product.name,
+          configureHref,
+          image: ctaImage,
+          imagesByModel: ctaImagesByModel,
+          defaultModelId,
+        }}
       />
-      <ProductActionBar productName={product.name} productSlug={product.slug} />
+      <QuoteRequestModal key={product.slug} productName={product.name} />
     </main>
   );
 }

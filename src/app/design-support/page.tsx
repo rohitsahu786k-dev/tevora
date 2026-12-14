@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { EditorialHero } from "@/components/layout/editorial-hero";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import {
   Container,
@@ -87,33 +88,36 @@ const supportAreas = [
 export default function DesignSupportPage() {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
-      <Section>
-        <Container>
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <Eyebrow>Design Support</Eyebrow>
-              <h1 className="type-h1 mt-7">
-                Specify technology furniture with confidence.
-              </h1>
-              <p className="type-body-lg text-ink-muted mt-7 max-w-3xl">
-                Practical product and planning support for teams coordinating
-                furniture, AV equipment, architecture and user needs.
-              </p>
-              <div className="mt-9 flex flex-wrap gap-3">
-                <PrimaryButton asChild>
-                  <Link href={routes.contact}>
-                    Discuss Your Project{" "}
-                    <ArrowRight aria-hidden className="size-4" />
-                  </Link>
-                </PrimaryButton>
-                <SecondaryButton asChild>
-                  <Link href={routes.resources}>Browse Resources</Link>
-                </SecondaryButton>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <EditorialHero
+        eyebrow="Design Support"
+        headingId="design-support-title"
+        title={
+          <>
+            Specify with
+            <br />
+            <span className="text-ink-muted">confidence.</span>
+          </>
+        }
+        description={
+          <p>
+            Practical product and planning support for teams coordinating
+            furniture, AV equipment, architecture and user needs.
+          </p>
+        }
+        actions={
+          <>
+            <PrimaryButton asChild>
+              <Link href={routes.contact}>
+                Discuss Your Project{" "}
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </PrimaryButton>
+            <SecondaryButton asChild>
+              <Link href={routes.resources}>Browse Resources</Link>
+            </SecondaryButton>
+          </>
+        }
+      />
       <Section tone="dark">
         <Container>
           <div className="grid gap-8 md:grid-cols-12">

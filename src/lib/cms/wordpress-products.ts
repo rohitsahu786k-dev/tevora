@@ -10,6 +10,7 @@ import {
   emptyExperience,
   normalizeDocuments,
   normalizeModel,
+  normalizeModelCollection,
   normalizeRelated,
   resolveFile,
   type MediaLookup,
@@ -332,6 +333,9 @@ export async function getStorefrontProductDetail(product: Product) {
   const acf = (await getPublishedProducts()).get(product.slug)?.record.acf;
   const assets = (await getProductAssetRows()).get(product.slug);
   const assetFields = assets?.acf ?? {};
+  const modelRows = Array.isArray(assetFields.product_3d_models)
+    ? assetFields.product_3d_models
+    : [];
 
   const ids = [
     ...new Set([
@@ -345,6 +349,18 @@ export async function getStorefrontProductDetail(product: Product) {
         assetFields.product_usdz_model,
         assetFields.product_3d_poster,
         assetFields.cta_background_image,
+        ...modelRows.flatMap((value) => {
+          const row = value as Record_ | null;
+          return [row?.model_file, row?.model_poster, row?.model_usdz];
+        }),
+        ...modelRows.flatMap((value) => {
+          const row = value as Record_ | null;
+          return Array.isArray(row?.model_hotspots)
+            ? row.model_hotspots.map(
+                (hotspot) => (hotspot as Record_ | null)?.image,
+              )
+            : [];
+        }),
         ...(Array.isArray(assetFields.model_hotspots)
           ? assetFields.model_hotspots.map(
               (row) => (row as Record_ | null)?.image,
@@ -377,10 +393,10 @@ export async function getStorefrontProductDetail(product: Product) {
   const heroMedia = featured?.src ?? fallback.heroMedia;
   return {
     detail: {
-      introduction: acf.introduction || fallback.introduction,
-      users: acf.intended_users || fallback.users,
-      technology: acf.technology_context || fallback.technology,
-      problem: acf.problem_addressed || fallback.problem,
+      introduction: acf.introduction || product.overview || product.summary,
+      users: acf.intended_users || "",
+      technology: acf.technology_context || "",
+      problem: acf.problem_addressed || "",
       heroMedia,
       heroAlt: featured?.alt || fallback.heroAlt,
       featureStories: acf.feature_stories?.length
@@ -391,7 +407,7 @@ export async function getStorefrontProductDetail(product: Product) {
             technicalNote: story.technical_note || undefined,
             media: image(story.media?.image)?.src ?? heroMedia,
           }))
-        : fallback.featureStories,
+        : [],
     },
     gallery: (acf.gallery ?? []).flatMap((view) => {
       const asset = image(view.image);
@@ -414,11 +430,38 @@ async function buildExperience(
   for (const [slug, row] of await getProductAssetRows())
     idToSlug.set(row.id, slug);
   const ctaImage = resolveFile(acf.cta_background_image, media);
+  const models = normalizeModelCollection(
+    acf.product_3d_models,
+    media,
+    wordpressOrigin,
+    product.name,
+  );
+  const legacyModel = normalizeModel(acf, media, wordpressOrigin, product.name);
   return {
-    model: normalizeModel(acf, media, wordpressOrigin, product.name),
-    documents: normalizeDocuments(acf.downloads, media, wordpressOrigin, {
-      allowModel: acf.allow_model_download === true,
-    }),
+    model: models[0]?.model ?? legacyModel,
+    models,
+    documents: [
+      ...normalizeDocuments(acf.downloads, media, wordpressOrigin, {
+        allowModel:
+          acf.allow_model_download === true ||
+          models.some((item) => item.model.allowDownload),
+      }),
+      ...models.flatMap((item) =>
+        item.model.allowDownload
+          ? [
+              {
+                id: `model-${item.id}`,
+                title: `${item.name} 3D model`,
+                kind: "model" as const,
+                kindLabel: "3D model",
+                format: "GLB",
+                href: item.model.src,
+                size: null,
+              },
+            ]
+          : [],
+      ),
+    ],
     relatedSlugs: normalizeRelated(
       acf.related_products,
       idToSlug,
