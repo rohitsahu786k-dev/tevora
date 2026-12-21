@@ -1,7 +1,11 @@
+import { ManagedHero } from "@/components/cms/managed-hero";
 import { Suspense } from "react";
 import { ConfigureExperience } from "@/components/configuration/configure-experience";
 import { ProductBrowserSkeleton } from "@/components/products/product-browser-skeleton";
-import { Container, Eyebrow, Section } from "@/components/ui/system";
+
+import { PrimaryButton } from "@/components/ui/button";
+import { Container, Section } from "@/components/ui/system";
+import Link from "next/link";
 import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";
@@ -19,20 +23,25 @@ export default async function ConfigurePage() {
   const products = await getStorefrontProducts();
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
-      <Section className="py-8 md:py-10 lg:py-12">
+      <ManagedHero
+        path="/configure"
+        eyebrow="Configure"
+        title={
+          <>
+            Configure products.
+            <br />
+            <span className="text-ink-muted">Build your basket.</span>
+          </>
+        }
+        description="Select products, review published prices, add items to your basket and send an order request to ONESPACE for review."
+        actions={
+          <PrimaryButton asChild arrow>
+            <Link href="#configure-products">Start configuring</Link>
+          </PrimaryButton>
+        }
+      />
+      <Section id="configure-products" className="py-8 md:py-10 lg:py-12">
         <Container>
-          <header className="mb-6 grid gap-4 md:grid-cols-[12rem_1fr] md:items-end">
-            <Eyebrow>Configure</Eyebrow>
-            <div>
-              <h1 className="type-h2 max-w-4xl text-balance">
-                Configure products. Build your basket.
-              </h1>
-              <p className="type-body text-ink-muted mt-3 max-w-3xl">
-                Select products, see estimated pricing, add to basket and place
-                an order request for ONESPACE review.
-              </p>
-            </div>
-          </header>
           <Suspense fallback={<ProductBrowserSkeleton />}>
             <ConfigureExperience products={products} />
           </Suspense>

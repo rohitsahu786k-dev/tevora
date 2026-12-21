@@ -11,7 +11,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { Button } from "@/components/ui/button";
+import { ButtonControl, Button } from "@/components/ui/button";
 import { CONSENT_OPEN_EVENT } from "@/lib/consent/consent";
 import {
   acceptAllConsent,
@@ -320,14 +320,14 @@ export function CookieConsent() {
                   </p>
                 )}
               </div>
-              <button
+              <ButtonControl
                 type="button"
                 onClick={dismissModal}
                 aria-label="Close cookie preferences"
                 className="text-ink-muted hover:text-graphite -mt-2 -mr-2 inline-flex size-10 shrink-0 items-center justify-center"
               >
                 <X aria-hidden className="size-5" />
-              </button>
+              </ButtonControl>
             </header>
 
             <ul className="divide-line flex-1 divide-y overflow-y-auto overscroll-contain px-5 sm:px-6">

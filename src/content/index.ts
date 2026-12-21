@@ -88,6 +88,7 @@ const productFamilySeeds: FamilySeed[] = [
     ],
     series: series(
       "ARC",
+      "ARC Lite",
       "ARC Pro",
       "LIFT",
       "LIFT Access",
@@ -289,6 +290,12 @@ export const accessoryGroups: AccessoryGroup[] = series(
 
 const seriesPositioning: Record<string, { summary: string; overview: string }> =
   {
+    "arc-lite": {
+      summary:
+        "A compact presentation lectern with a sloped work surface, a microphone and a front display for audience-facing content.",
+      overview:
+        "Use the front display for event graphics while keeping notes within reach.",
+    },
     arc: {
       summary:
         "Compact presenter station for classrooms, meeting rooms and presentation spaces that need controls and AV equipment in one place.",
@@ -677,18 +684,88 @@ export const products: Product[] = productFamilies.flatMap((family) =>
   }),
 );
 
+const huddleTableBase = products.find(({ slug }) => slug === "huddle");
+if (huddleTableBase) {
+  products.push({
+    ...huddleTableBase,
+    id: "product-huddle-table",
+    slug: "huddle-table",
+    title: "HUDDLE Collaboration Table",
+    name: "HUDDLE Collaboration Table",
+    series: "HUDDLE",
+    descriptor:
+      "A rounded meeting table with a shared display at one end and room for laptops on both sides.",
+    summary:
+      "HUDDLE pairs a rounded worktop with an upright display panel for small meetings, video calls and design reviews.",
+    overview:
+      "Teams can follow a presentation on the end panel while keeping notes and devices on the table.",
+    heroMedia: {
+      type: "image",
+      image: {
+        src: "/media/products/huddle-table/hero.webp",
+        alt: "HUDDLE collaboration table with a rounded white worktop and upright display panel",
+        width: 1800,
+        height: 1013,
+      },
+    },
+    keyFeatures: [
+      "End panel with a shared display",
+      "Rounded worktop with a central strip",
+      "Pedestal base with a wraparound foot rail",
+    ],
+    features: [
+      "End panel with a shared display",
+      "Rounded worktop with a central strip",
+      "Pedestal base with a wraparound foot rail",
+    ],
+    seo: {
+      title: "HUDDLE Collaboration Table | ONESPACE",
+      description:
+        "Explore the HUDDLE collaboration table with a rounded worktop, shared display panel and pedestal base.",
+      noIndex: true,
+    },
+  });
+}
+
+const accessoryCopy: Record<string, string> = {
+  "display-mounting":
+    "Position a screen at the right height for the room. Match the rails and arms to the display weight and mounting pattern.",
+  "camera-mounting":
+    "Place a camera above or below the screen. Check the lens position and field of view against the seating layout.",
+  "soundbar-mounting":
+    "Align the soundbar with the display. Allow space for the speakers, camera and rear connections when choosing brackets.",
+  "device-shelves":
+    "Keep a media player, mini PC or controller close to the display. Choose a shelf with room for cables and airflow.",
+  "rack-integration":
+    "Organise AV equipment inside the furniture. Plan rack depth, cable clearance and access for maintenance.",
+  power:
+    "Bring power within reach of desks and meeting tables. Choose outlet locations and socket types for the devices people use.",
+  connectivity:
+    "Give presenters an easy place to connect a laptop. Plan the video, data and USB connections around the room equipment.",
+  "cable-management":
+    "Route cables from the worktop to the floor with trays, clips and flexible spines. Leave enough slack for moving parts.",
+  mobility:
+    "Move shared displays between rooms. Consider castors, handles and stabilising feet alongside door widths and floor finishes.",
+  security:
+    "Limit access to equipment in shared spaces. Choose panel latches and device restraints that still allow authorised servicing.",
+  accessibility:
+    "Make controls and shelves easier to reach. Consider extended handles, tactile edges and clearance for seated users.",
+  "equipment-cooling":
+    "Plan a path for cool air to enter and warm air to escape. Match vents and fan positions to the equipment inside.",
+};
+
 export const accessories: Accessory[] = accessoryGroups.map((group) => ({
   id: `accessory-${group.slug}`,
   slug: group.slug,
   title: group.name,
   name: group.name,
-  summary: `${group.name} accessories help adapt ONESPACE products to the equipment, room layout and user workflow of each project.`,
+  summary: accessoryCopy[group.slug],
   group: group.slug,
   accessoryGroup: group.slug,
   series: null,
   model: null,
-  descriptor: `${group.name} accessory group`,
-  description: `${group.name} options help project teams solve practical integration needs such as mounting, access, routing, movement and serviceability. Final compatibility is confirmed during project review.`,
+  descriptor: accessoryCopy[group.slug].split(". ")[0] + ".",
+  description: accessoryCopy[group.slug],
   heroMedia: null,
   gallery: [],
   specifications: [],
@@ -698,7 +775,7 @@ export const accessories: Accessory[] = accessoryGroups.map((group) => ({
   requiredAccessories: [],
   excludedAccessories: [],
   downloads: [],
-  seo: draftSeo(group.name, `${group.name} accessories for ONESPACE products.`),
+  seo: draftSeo(group.name, accessoryCopy[group.slug]),
   dataStatus: "placeholder",
 }));
 

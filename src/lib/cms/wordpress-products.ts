@@ -1,5 +1,7 @@
+import { readWordPress } from "@/lib/cms/read-wordpress";
 import "server-only";
 
+import { publishedPrices } from "./catalogue-pricing";
 import { cache } from "react";
 import { z } from "zod";
 import { productFamilies, products } from "@/content";
@@ -32,7 +34,7 @@ const attachment = z.object({
     .nullish(),
 });
 // Assets (3D model, documents, related products) are read from every published
-// product. Editorial copy still requires `data_status: verified` (see above).
+// product. The verification status is preserved for indexing and specifications.
 const assetRecord = z.object({
   id: z.number(),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -51,9 +53,15 @@ const productRecord = z.object({
   title: z.object({ rendered: z.string().min(1) }),
   featured_media: z.number().optional(),
   acf: z.object({
-    data_status: z.literal("verified"),
+    data_status: z.enum(["placeholder", "verified"]),
     product_status: z
-      .enum(["concept", "coming-soon", "available", "discontinued"])
+      .enum([
+        "concept",
+        "coming-soon",
+        "available",
+        "discontinued",
+        "placeholder",
+      ])
       .nullish(),
     product_family: z.string(),
     summary: z.string().min(1),
@@ -65,6 +73,36 @@ const productRecord = z.object({
     intended_users: z.string().nullish(),
     technology_context: z.string().nullish(),
     problem_addressed: z.string().nullish(),
+    configurable: z.boolean().nullish(),
+    customisable: z.boolean().nullish(),
+    enquiry_only: z.boolean().nullish(),
+    finishes: z
+      .array(
+        z.object({
+          name: z.string().optional(),
+          value: z.string().optional(),
+          code: z.string().optional(),
+          description: z.string().optional(),
+        }),
+      )
+      .nullish()
+      .catch(null),
+    use_cases: strings,
+    seo: z
+      .object({
+        title: z.string().nullish(),
+        description: z.string().nullish(),
+        no_index: z.boolean().nullish(),
+      })
+      .nullish(),
+    cable_management: z.string().nullish(),
+    ventilation: z.string().nullish(),
+    cooling: z.string().nullish(),
+    service_access: z.string().nullish(),
+    accessibility: z.string().nullish(),
+    mobility: z.string().nullish(),
+    height_adjustment: z.string().nullish(),
+    power_and_data: z.string().nullish(),
     supported_spaces: strings,
     supported_sectors: strings,
     compatible_accessories: strings,
@@ -132,6 +170,8 @@ function mapProduct(record: Record): CatalogProduct | null {
   );
   if (!family) return null;
   const fallback = products.find((item) => item.slug === slug);
+  // A placeholder may supply an existing listing, never publish a new one.
+  if (!fallback && acf.data_status !== "verified") return null;
   const title = record.title.rendered.replace(/<[^>]*>/g, "").trim();
   if (!title) return null;
   const image = mediaImage(record._embedded?.["wp:featuredmedia"]?.[0]);
@@ -148,7 +188,7 @@ function mapProduct(record: Record): CatalogProduct | null {
     descriptor: acf.descriptor || acf.summary,
     summary: acf.summary,
     overview: acf.overview || acf.summary,
-    useCases: [],
+    useCases: values(acf.use_cases),
     heroMedia: image ? { type: "image", image } : null,
     gallery: [],
     featureStories: [],
@@ -157,7 +197,10 @@ function mapProduct(record: Record): CatalogProduct | null {
     technicalSpecifications: (acf.technical_specifications ?? []).map(
       ({ name, items }) => ({
         name,
-        items: (items ?? []).filter(({ verified, value }) => verified && value),
+        items: (items ?? []).filter(
+          ({ verified, value }) =>
+            acf.data_status === "verified" && verified && value,
+        ),
       }),
     ),
     dimensions: null,
@@ -168,15 +211,27 @@ function mapProduct(record: Record): CatalogProduct | null {
     deviceCompatibility: [],
     cameraCompatibility: [],
     soundbarCompatibility: [],
-    cableManagement: null,
-    ventilation: null,
-    cooling: null,
-    serviceAccess: null,
-    accessibility: null,
-    mobility: null,
-    heightAdjustment: null,
-    powerAndData: null,
-    finishes: [],
+    cableManagement: acf.cable_management || null,
+    ventilation: acf.ventilation || null,
+    cooling: acf.cooling || null,
+    serviceAccess: acf.service_access || null,
+    accessibility: acf.accessibility || null,
+    mobility: acf.mobility || null,
+    heightAdjustment: acf.height_adjustment || null,
+    powerAndData: acf.power_and_data || null,
+    finishes: (acf.finishes ?? []).flatMap((finish, index) => {
+      const name = finish.name || finish.value;
+      return name
+        ? [
+            {
+              id: slug + "-finish-" + index,
+              name,
+              code: finish.code,
+              description: finish.description,
+            },
+          ]
+        : [];
+    }),
     variants: values(acf.variants),
     compatibleAccessories: values(acf.compatible_accessories),
     supportedSpaces: values(acf.supported_spaces),
@@ -185,26 +240,31 @@ function mapProduct(record: Record): CatalogProduct | null {
     certifications: [],
     sustainability: [],
     downloads: [],
-    configurable: fallback?.configurable ?? false,
-    customisable: fallback?.customisable ?? false,
-    enquiryOnly: fallback?.enquiryOnly ?? true,
+    configurable: acf.configurable ?? fallback?.configurable ?? false,
+    customisable: acf.customisable ?? fallback?.customisable ?? false,
+    enquiryOnly: acf.enquiry_only ?? fallback?.enquiryOnly ?? true,
     productStatus: acf.product_status ?? "placeholder",
     seo: {
-      title,
-      description: acf.summary,
-      noIndex: record.yoast_head_json?.robots?.index === "noindex",
+      title: acf.seo?.title || title,
+      description: acf.seo?.description || acf.summary,
+      noIndex:
+        acf.seo?.no_index ||
+        record.yoast_head_json?.robots?.index === "noindex",
     },
-    dataStatus: "verified",
+    dataStatus: acf.data_status,
     wordpress: true,
   };
 }
 
 const productTag = "onespace-products";
 
-async function request(path: string, parameters: URLSearchParams) {
+export async function requestWordPressProductData(
+  path: string,
+  parameters: URLSearchParams,
+) {
   const url = new URL(path, wordpressOrigin);
   url.search = parameters.toString();
-  const response = await fetch(url, {
+  const response = await readWordPress(url, {
     next: { revalidate: 60, tags: [productTag] },
     signal: AbortSignal.timeout(5000),
   });
@@ -217,7 +277,7 @@ const getProductRows = cache(async () => {
   const rows: unknown[] = [];
   try {
     for (let page = 1, totalPages = 1; page <= totalPages; page++) {
-      const response = await request(
+      const response = await requestWordPressProductData(
         "/wp-json/wp/v2/onespace_product",
         new URLSearchParams({
           status: "publish",
@@ -225,7 +285,7 @@ const getProductRows = cache(async () => {
           page: String(page),
           _embed: "wp:featuredmedia",
           _fields:
-            "id,slug,status,title,content.protected,featured_media,acf,_links,_embedded,yoast_head_json",
+            "id,slug,status,title,content.protected,featured_media,acf,catalogue_pricing,_links,_embedded,yoast_head_json",
         }),
       );
       rows.push(...z.array(z.unknown()).parse(await response.json()));
@@ -261,25 +321,62 @@ const getProductAssetRows = cache(async () => {
   return bySlug;
 });
 
-export async function getStorefrontProducts(): Promise<CatalogProduct[]> {
+export const getStorefrontProducts = cache(
+  async (): Promise<CatalogProduct[]> => {
+    const prices = publishedPrices(await getProductRows());
+    const published = await getPublishedProducts();
+    // Load the selected WordPress posters once for cards, related links and social metadata.
+    const assets = await getProductAssetRows();
+    const posterIds = new Map<string, number>();
+    for (const [slug, row] of assets) {
+      const id = row.acf.product_3d_poster;
+      if (typeof id === "number" && id > 0) posterIds.set(slug, id);
+    }
+    const posters = await fetchMedia([...new Set(posterIds.values())]);
+    const existing = new Set(products.map(({ slug }) => slug));
+    return [
+      ...products.map(
+        (product) => published.get(product.slug)?.product ?? product,
+      ),
+      ...[...published.values()]
+        .map(({ product }) => product)
+        .filter(({ slug }) => !existing.has(slug)),
+    ].map((product) => {
+      const id = posterIds.get(product.slug);
+      const poster = id && mediaImage(posters.get(id));
+      return {
+        ...product,
+        heroMedia: poster
+          ? { type: "image" as const, image: poster }
+          : product.heroMedia,
+        price: prices.get(product.slug) ?? null,
+      };
+    });
+  },
+);
+
+/** Latest WordPress products first, followed by catalog fallbacks. */
+export async function getLatestStorefrontProducts(
+  limit = 20,
+  excludeSlugs: string[] = [],
+): Promise<CatalogProduct[]> {
   const published = await getPublishedProducts();
-  const existing = new Set(products.map(({ slug }) => slug));
+  const excluded = new Set(excludeSlugs);
+  const all = await getStorefrontProducts();
+  const bySlug = new Map(all.map((product) => [product.slug, product]));
   return [
-    ...products.map(
-      (product) => published.get(product.slug)?.product ?? product,
-    ),
-    ...[...published.values()]
-      .map(({ product }) => product)
-      .filter(({ slug }) => !existing.has(slug)),
-  ];
+    ...Array.from(published.keys(), (slug) => bySlug.get(slug)!),
+    ...all.filter((product) => !published.has(product.slug)).reverse(),
+  ]
+    .filter(({ slug }) => !excluded.has(slug))
+    .slice(0, Math.max(0, limit));
 }
 
 export async function getStorefrontProduct(
   slug: string,
 ): Promise<CatalogProduct | undefined> {
-  const published = (await getPublishedProducts()).get(slug);
-  return (
-    published?.product ?? products.find((product) => product.slug === slug)
+  return (await getStorefrontProducts()).find(
+    (product) => product.slug === slug,
   );
 }
 
@@ -293,7 +390,7 @@ async function fetchMedia(ids: number[]) {
     );
     const results = await Promise.all(
       chunks.map(async (chunk) => {
-        const response = await request(
+        const response = await requestWordPressProductData(
           "/wp-json/wp/v2/media",
           new URLSearchParams({
             include: chunk.join(","),
@@ -385,7 +482,8 @@ export async function getStorefrontProductDetail(product: Product) {
     ? await buildExperience(product, assets.acf, lookup)
     : emptyExperience;
 
-  if (!acf) return { detail: fallback, gallery: [], experience };
+  if (!acf)
+    return { detail: fallback, gallery: fallback.gallery ?? [], experience };
 
   const image = (id?: number | false | null) =>
     typeof id === "number" ? mediaImage(media.get(id)) : null;
@@ -404,17 +502,23 @@ export async function getStorefrontProductDetail(product: Product) {
             title: story.title,
             explanation: story.description,
             topic: story.topic || "Technology integration",
-            technicalNote: story.technical_note || undefined,
+            technicalNote:
+              acf.data_status === "verified"
+                ? story.technical_note || undefined
+                : undefined,
             media: image(story.media?.image)?.src ?? heroMedia,
           }))
         : [],
     },
-    gallery: (acf.gallery ?? []).flatMap((view) => {
-      const asset = image(view.image);
-      return asset
-        ? [{ src: asset.src, alt: asset.alt, label: view.title ?? undefined }]
-        : [];
-    }),
+    gallery: [
+      ...(acf.gallery ?? []).flatMap((view) => {
+        const asset = image(view.image);
+        return asset
+          ? [{ src: asset.src, alt: asset.alt, label: view.title ?? undefined }]
+          : [];
+      }),
+      ...(fallback.gallery ?? []),
+    ],
     experience,
   };
 }

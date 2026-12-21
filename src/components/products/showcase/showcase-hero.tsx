@@ -1,37 +1,42 @@
 "use client";
 
-import Image from "next/image";
+import { SaveButton } from "@/components/products/saved";
+import { formatPrice, type ProductPrice } from "@/lib/products/pricing";
 import Link from "next/link";
-import { ArrowRight, Download, Rotate3d } from "lucide-react";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
-import { useRef, type CSSProperties, type ReactNode } from "react";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { cn } from "@/lib/utils";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Download,
+  Expand,
+  X,
+  Rotate3d,
+} from "lucide-react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  HeroStudioImage,
+  InnerPageHero,
+} from "@/components/layout/inner-page-hero";
 import { QuoteRequestTrigger } from "@/components/products/quote-request-modal";
+import {
+  SecondaryButton,
+  ButtonControl,
+  PrimaryButton,
+} from "@/components/ui/button";
 import { useSelectedModel } from "./variant-store";
 
-export type HeroModel = {
+type HeroModel = {
   id: string;
   name: string;
   kind: string;
-  /** Tightly framed studio render shown in the hero. */
-  studio: string;
+  studio?: string;
+  crop?: [number, number, number, number, string?];
 };
-
-export type HeroStat = { value: string; label: string };
-
-const ease = [0.16, 1, 0.3, 1] as const;
-
-// Identical props on server and client; MotionConfig (reducedMotion="user")
-// drops the movement for people who ask for reduced motion.
-const enter = (delay: number) => ({
-  initial: { opacity: 0, y: 22 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.85, delay, ease },
-});
+type HeroStat = { value: string; label: string };
 
 export function ShowcaseHero({
   productSlug,
+  price,
+  accessory,
   productName,
   eyebrow,
   descriptor,
@@ -46,13 +51,15 @@ export function ShowcaseHero({
   stageStyle,
 }: {
   productSlug: string;
+  price?: ProductPrice | null;
+  accessory?: boolean;
   productName: string;
   eyebrow: string;
   descriptor: string;
   breadcrumbs: ReactNode;
   models: HeroModel[];
   defaultModelId: string | null;
-  image: { src: string; alt: string };
+  image?: { src: string; alt: string };
   stats: HeroStat[];
   configureHref?: string;
   brochureHref?: string;
@@ -61,267 +68,231 @@ export function ShowcaseHero({
   /** Shared-element (view transition) name, matching the product cards. */
   stageStyle?: CSSProperties;
 }) {
-  const reduced = useReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-
-  // Subtle Apple-style scroll parallax & scale on the product stage.
-  const stageY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -36]);
-  const stageScale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [1, reduced ? 1 : 1.045],
-  );
-
+  const hasProductView = Boolean(representative && image);
   const [selectedId, select] = useSelectedModel(
     productSlug,
-    defaultModelId ?? "",
+    hasProductView ? "" : (defaultModelId ?? ""),
   );
+  useEffect(() => {
+    if (!accessory) return;
+    const restore = () => {
+      const style = new URLSearchParams(window.location.search).get("style");
+      select(models.find((model) => model.id === style)?.id ?? "");
+    };
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [accessory, models, select]);
+  function chooseStyle(id: string) {
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("style", id);
+    else url.searchParams.delete("style");
+    window.history.replaceState(null, "", url);
+    select(id);
+  }
   const active =
-    models.find((item) => item.id === selectedId) ?? models[0] ?? null;
-  const shot = active
-    ? {
-        key: active.id,
-        src: active.studio,
-        alt: `${active.name} — ${active.kind.toLowerCase()}`,
-      }
-    : { key: "image", src: image.src, alt: image.alt };
+    models.find((model) => model.id === selectedId) ??
+    models.find((model) => model.id === defaultModelId) ??
+    models[0];
+  const showModel = Boolean(
+    active?.studio && (!hasProductView || (accessory && selectedId)),
+  );
+  const shot =
+    showModel && active?.studio
+      ? { src: active.studio, alt: `${active.name} studio render` }
+      : image;
 
+  const preview = useRef<HTMLDialogElement>(null);
+  const studioImage = shot && (
+    <HeroStudioImage
+      {...shot}
+      crop={showModel ? active?.crop : undefined}
+      style={stageStyle}
+    />
+  );
+  const step = (delta: number) => {
+    const views = ["", ...models.map((model) => model.id)];
+    chooseStyle(
+      views[(views.indexOf(selectedId) + delta + views.length) % views.length],
+    );
+  };
   return (
-    <section
-      ref={heroRef}
-      aria-labelledby="product-title"
-      className="relative isolate overflow-hidden bg-white text-[#111816]"
-    >
-      {/* Subtle architectural cyclorama studio wash */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[85%] bg-[radial-gradient(65%_50%_at_50%_58%,rgb(47_121_104/0.055),transparent_72%)]"
-      />
-
-      <div className="site-content relative pt-4 pb-14 [--text-muted:#6e6e73] [--text:#111816] md:pt-5 md:pb-20">
-        {breadcrumbs}
-
-        <div className="mx-auto mt-5 max-w-4xl text-center md:mt-7">
-          <motion.p
-            {...enter(0)}
-            className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#2f7968] uppercase"
-          >
-            <span
-              aria-hidden
-              className="inline-block size-1.5 rounded-full bg-[#2f7968]"
-            />
-            {eyebrow}
-          </motion.p>
-          <motion.h1
-            {...enter(0.06)}
-            id="product-title"
-            className="mt-3 text-[clamp(3rem,7.8vw,7.25rem)] leading-[0.92] font-semibold tracking-[-0.045em] text-balance"
-          >
-            {productName}
-          </motion.h1>
-          <motion.p
-            {...enter(0.12)}
-            className="mx-auto mt-4 max-w-2xl text-[clamp(1.02rem,1.4vw,1.25rem)] leading-relaxed text-[#5c6460]"
-          >
-            {descriptor}
-          </motion.p>
-          <motion.div
-            {...enter(0.18)}
-            className="mt-7 flex flex-wrap items-center justify-center gap-3"
-          >
-            <QuoteRequestTrigger
-              className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[#111816] px-7 text-[15px] font-semibold text-white transition-colors hover:bg-[#2f7968]"
-            >
-              Request a quote
-              <ArrowRight
-                aria-hidden
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-              />
+    <InnerPageHero
+      layout={shot ? "studio" : "text"}
+      mediaAfterTitle={accessory && Boolean(shot)}
+      headingId="product-title"
+      eyebrow={eyebrow}
+      title={productName}
+      description={descriptor}
+      breadcrumbs={breadcrumbs}
+      actions={
+        <>
+          <PrimaryButton asChild>
+            <QuoteRequestTrigger>
+              {accessory ? "Check compatibility" : "Request a quote"}{" "}
+              <ArrowRight aria-hidden className="size-4" />
             </QuoteRequestTrigger>
-            {configureHref && (
-              <Link
-                href={configureHref as never}
-                className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold text-[#111816] ring-1 ring-black/15 transition-colors ring-inset hover:border-[#2f7968] hover:bg-[#2f7968]/8 hover:text-[#2f7968] hover:ring-[#2f7968]/40"
-              >
-                Configure
-              </Link>
-            )}
-            {active && (
-              <a
-                href="#design"
-                className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[15px] font-semibold text-[#2f7968] transition-colors hover:bg-[#2f7968]/8"
-              >
-                <Rotate3d aria-hidden className="size-4" />
-                Explore in 3D
+          </PrimaryButton>
+          <SaveButton
+            accessory={accessory}
+            variant={accessory ? selectedId : undefined}
+            slug={productSlug}
+            title={productName}
+          />
+          {configureHref && (
+            <SecondaryButton asChild>
+              <Link href={configureHref as never}>Configure</Link>
+            </SecondaryButton>
+          )}
+          {active && !accessory && (
+            <SecondaryButton asChild>
+              <a href="#design">
+                <Rotate3d aria-hidden className="size-4" /> Explore in 3D
               </a>
-            )}
-          </motion.div>
-        </div>
-
-        {/* Large-scale product stage with scroll-linked depth */}
-        <motion.div
-          initial={{ opacity: 0, y: 36, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.1, delay: 0.22, ease }}
-          className="relative mx-auto mt-6 h-[clamp(240px,46vh,560px)] w-full max-w-[66rem] md:mt-5"
-        >
-          {/* Architectural studio floor contact shadow */}
-          {active && (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-[12%] bottom-[1%] h-[13%] rounded-[50%] bg-[radial-gradient(closest-side,rgb(17_24_22/0.14),rgb(47_121_104/0.04)_55%,transparent)] blur-2xl"
-            />
+            </SecondaryButton>
           )}
-
-          <motion.div
-            style={{ ...stageStyle, y: stageY, scale: stageScale }}
-            className="absolute inset-0 will-change-transform"
-          >
-            <AnimatePresence initial={false} mode="popLayout">
-              <motion.div
-                key={shot.key}
-                initial={{ opacity: 0, x: 32, scale: 0.985 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={{ opacity: 0, x: -32, scale: 0.985 }}
-                transition={{ duration: 0.55, ease }}
-                className="absolute inset-0"
-              >
-                <Image
-                  src={shot.src}
-                  alt={shot.alt}
-                  fill
-                  priority
-                  sizes="(min-width:1280px) 1056px, 100vw"
-                  className={cn(
-                    "object-contain",
-                    !active && "mix-blend-multiply brightness-[1.012]",
-                  )}
-                />
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Subtle floating 360° badge on desktop stage */}
-          {active && (
-            <a
-              href="#design"
-              className="group absolute right-2 bottom-2 z-10 hidden items-center gap-2 rounded-full border border-black/[0.08] bg-white/85 px-4 py-2 text-xs font-semibold text-[#111816] shadow-[0_8px_24px_rgb(17_24_22/0.08)] backdrop-blur-md transition-all hover:border-[#2f7968]/40 hover:bg-white hover:text-[#2f7968] sm:inline-flex"
-            >
-              <Rotate3d
-                aria-hidden
-                className="size-3.5 text-[#2f7968] transition-transform duration-500 group-hover:rotate-180"
-              />
-              <span>360° Interactive Studio</span>
-            </a>
-          )}
-        </motion.div>
-
-        {/* Interactive model switcher */}
-        {active && (
-          <div className="mt-5 flex flex-col items-center gap-3.5">
-            {models.length > 1 && (
-              <div
-                role="radiogroup"
-                aria-label="Choose a model"
-                className="inline-flex max-w-full flex-wrap justify-center gap-1 rounded-full border border-black/[0.06] bg-[#f4f5f4] p-1"
-              >
-                {models.map((item) => {
-                  const checked = item.id === active.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={checked}
-                      onClick={() => select(item.id)}
-                      className={cn(
-                        "relative min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold whitespace-nowrap transition-colors sm:px-5",
-                        checked
-                          ? "text-[#111816]"
-                          : "text-[#646d69] hover:text-[#111816]",
-                      )}
-                    >
-                      {checked && (
-                        <motion.span
-                          layoutId="hero-model-pill"
-                          transition={{
-                            type: "spring",
-                            stiffness: 420,
-                            damping: 34,
-                          }}
-                          className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_2px_8px_rgb(17_24_22/0.10)] ring-1 ring-black/[0.05]"
-                        />
-                      )}
-                      {item.name}
-                    </button>
-                  );
-                })}
+        </>
+      }
+      details={
+        <>
+          {accessory && image && models.length > 0 && (
+            <fieldset className="max-w-md min-w-0 scroll-mb-24">
+              <legend className="mb-3 text-sm font-semibold">
+                Choose a style
+              </legend>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                {models.map((model) => (
+                  <label
+                    key={model.id}
+                    className="border-line hover:border-accent has-checked:border-accent has-checked:ring-accent has-focus-visible:outline-accent flex cursor-pointer flex-col items-center rounded-xl border bg-white p-2 text-center transition-colors has-checked:ring-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-4"
+                  >
+                    <input
+                      className="sr-only"
+                      type="radio"
+                      name="accessory-style"
+                      value={model.id}
+                      checked={selectedId === model.id}
+                      onChange={() => chooseStyle(model.id)}
+                    />
+                    <HeroStudioImage
+                      thumbnail
+                      src={image.src}
+                      alt=""
+                      crop={model.crop}
+                    />
+                    <span className="mt-2 text-xs leading-snug font-medium sm:text-sm">
+                      {model.name}
+                    </span>
+                  </label>
+                ))}
               </div>
-            )}
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-sm">
-              <span className="text-[#5c6460]">
-                <span className="font-mono text-xs font-semibold tracking-wider text-[#111816] uppercase">
-                  {active.name}
+              <div className="text-ink-muted mt-2 flex min-h-10 items-center justify-between gap-3 text-xs">
+                <span aria-live="polite">
+                  {selectedId ||
+                    "Select a style or enquire about the full range."}
                 </span>
-                <span className="mx-2 text-black/20">/</span>
-                {active.kind}
-                {representative && (
-                  <span className="hidden text-[#7b837f] sm:inline">
-                    {" "}
-                    · Representative model
-                  </span>
+                {selectedId && (
+                  <ButtonControl
+                    type="button"
+                    className="text-accent min-h-10 font-semibold underline"
+                    onClick={() => chooseStyle("")}
+                  >
+                    View all styles
+                  </ButtonControl>
                 )}
+              </div>
+            </fieldset>
+          )}
+          {!accessory && (
+            <p className="mb-4 flex flex-wrap items-baseline gap-2">
+              <span className="text-accent text-xl font-semibold tracking-tight">
+                {formatPrice(price)}
               </span>
-            </div>
-          </div>
-        )}
-
-        {/* Key architecture metrics */}
-        {(stats.length > 0 || brochureHref) && (
-          <div className="mx-auto mt-12 max-w-5xl border-t border-black/[0.08] pt-9 md:mt-14">
-            <dl
-              className={cn(
-                "grid grid-cols-2 gap-y-7",
-                stats.length >= 4 ? "md:grid-cols-4" : "md:grid-cols-3",
+              {price && (
+                <span className="text-ink-muted text-sm">per unit</span>
               )}
-            >
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.6, delay: index * 0.06, ease }}
-                  className="flex flex-col items-center px-3 text-center md:border-l md:border-black/[0.08] md:first:border-l-0"
-                >
-                  <dt className="order-2 mt-2 text-[13px] font-medium text-[#646d69]">
-                    {stat.label}
-                  </dt>
-                  <dd className="order-1 font-sans text-[clamp(2rem,3.4vw,3.1rem)] leading-none font-semibold tracking-[-0.035em] text-[#111816] tabular-nums">
-                    {stat.value}
-                  </dd>
-                </motion.div>
+            </p>
+          )}
+          {stats.length > 0 && (
+            <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+              {stats.map(({ label, value }) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="text-ink-muted">{label}</dt>
+                  <dd className="font-semibold">{value}</dd>
+                </div>
               ))}
             </dl>
-            {brochureHref && (
-              <p className="mt-9 text-center">
-                <a
-                  href={brochureHref}
-                  download
-                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#2f7968] transition-colors hover:text-[#18302b] hover:underline"
+          )}
+          {brochureHref && (
+            <a
+              href={brochureHref}
+              download
+              className="text-accent mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"
+            >
+              <Download aria-hidden className="size-4" /> Download the brochure
+            </a>
+          )}
+        </>
+      }
+      media={
+        accessory && shot ? (
+          <div className="relative h-full max-lg:mx-auto max-lg:max-w-lg">
+            {studioImage}
+            <ButtonControl
+              type="button"
+              aria-label="Enlarge concept"
+              onClick={() => preview.current?.showModal()}
+              className="border-line absolute top-2 right-2 grid size-11 place-items-center rounded-full border bg-white shadow-sm"
+            >
+              <Expand aria-hidden className="size-4" />
+            </ButtonControl>
+            <dialog
+              ref={preview}
+              aria-label={productName + " concepts"}
+              className="m-auto w-[94vw] max-w-6xl bg-white p-4 backdrop:bg-black/70"
+              onKeyDown={(event) => {
+                if (event.key === "ArrowLeft") step(-1);
+                if (event.key === "ArrowRight") step(1);
+              }}
+            >
+              <div className="flex items-center justify-between">
+                <span aria-live="polite" className="font-semibold">
+                  {showModel ? active.name : productName}
+                </span>
+                <ButtonControl
+                  type="button"
+                  className="grid size-11 place-items-center"
+                  aria-label="Close preview"
+                  onClick={() => preview.current?.close()}
                 >
-                  <Download aria-hidden className="size-4" />
-                  Download the brochure
-                </a>
-              </p>
-            )}
+                  <X aria-hidden />
+                </ButtonControl>
+              </div>
+              <div className="lg:h-[65dvh]">{studioImage}</div>
+              <div className="flex justify-center gap-6">
+                <ButtonControl
+                  type="button"
+                  className="grid size-11 place-items-center"
+                  aria-label="Previous concept"
+                  onClick={() => step(-1)}
+                >
+                  <ArrowLeft aria-hidden />
+                </ButtonControl>
+                <ButtonControl
+                  type="button"
+                  className="grid size-11 place-items-center"
+                  aria-label="Next concept"
+                  onClick={() => step(1)}
+                >
+                  <ArrowRight aria-hidden />
+                </ButtonControl>
+              </div>
+            </dialog>
           </div>
-        )}
-      </div>
-    </section>
+        ) : (
+          studioImage
+        )
+      }
+    />
   );
 }

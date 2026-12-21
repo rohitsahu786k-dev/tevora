@@ -1,8 +1,10 @@
+import { ManagedHero } from "@/components/cms/managed-hero";
+import Image from "next/image";
+import { companyPhoto } from "@/config/brand";
 import Link from "next/link";
 import {
   ArrowUpRight,
   Building2,
-  Factory,
   Headphones,
   Mail,
   MapPin,
@@ -10,7 +12,7 @@ import {
   Phone,
 } from "lucide-react";
 import { QuickContactForm } from "@/components/contact/quick-contact-form";
-import { EditorialHero } from "@/components/layout/editorial-hero";
+
 import { Container, Eyebrow } from "@/components/ui/system";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";
@@ -41,15 +43,10 @@ const contacts = [
   },
   {
     label: "Email us",
-    value: "marketing@onesapce.com",
-    href: "mailto:marketing@onesapce.com",
+    value: "marketing@onepws.com",
+    href: "mailto:marketing@onepws.com",
     icon: Mail,
   },
-];
-
-const locations = [
-  { title: "Head Office", icon: Building2 },
-  { title: "Manufacturing Unit", icon: Factory },
 ];
 
 export function generateMetadata() {
@@ -64,7 +61,8 @@ export function generateMetadata() {
 export default function ContactPage() {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
-      <EditorialHero
+      <ManagedHero
+        path="/contact"
         eyebrow="Contact us / ONE SPACE LLP"
         headingId="contact-title"
         title={
@@ -94,11 +92,7 @@ export default function ContactPage() {
               <QuickContactForm />
             </div>
 
-            <aside className="bg-brand-950 relative overflow-hidden rounded-[20px] p-6 text-white md:p-9">
-              <div
-                aria-hidden
-                className="absolute -top-24 -right-20 size-80 rotate-[-24deg] [background-image:linear-gradient(rgba(110,231,183,.9)_1px,transparent_1px),linear-gradient(90deg,rgba(110,231,183,.9)_1px,transparent_1px)] [mask-image:radial-gradient(black,transparent_70%)] [background-size:25px_25px] opacity-10"
-              />
+            <aside className="bg-brand-950 overflow-hidden rounded-[20px] p-6 text-white md:p-9">
               <div className="relative flex h-full flex-col">
                 <Eyebrow className="text-emerald-300">Direct contact</Eyebrow>
                 <h2 className="mt-5 text-4xl leading-[1.05] font-semibold tracking-[-.045em]">
@@ -154,37 +148,39 @@ export default function ContactPage() {
                 Find us in Udaipur.
               </h2>
             </div>
-            <p className="type-body-sm text-ink-muted">
-              Head office &amp; manufacturing unit
-            </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1.12fr]">
-            {locations.map(({ title, icon: Icon }) => (
-              <article
-                key={title}
-                className="border-line bg-surface flex min-h-64 flex-col items-start rounded-[20px] border p-7"
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr]">
+            <div className="relative aspect-video overflow-hidden rounded-[20px] md:col-span-2 xl:col-span-1 xl:aspect-auto">
+              <Image
+                src={companyPhoto.src}
+                alt={companyPhoto.alt}
+                fill
+                sizes="(min-width:1280px) 38vw,90vw"
+                className="object-cover"
+              />
+            </div>
+            <article className="border-line bg-surface flex min-h-64 flex-col items-start rounded-[20px] border p-7">
+              <span className="border-line bg-accent-light text-brand-900 grid size-10 place-items-center rounded-[10px] border">
+                <Building2 aria-hidden className="size-[18px]" />
+              </span>
+              <h3 className="type-h4 mt-5">
+                Head office &amp; manufacturing unit
+              </h3>
+              <p className="type-body-sm text-ink-muted mt-2 max-w-xs">
+                {address}
+              </p>
+              <Link
+                href={mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="motion-link mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-bold"
               >
-                <span className="border-line bg-accent-light text-brand-900 grid size-10 place-items-center rounded-[10px] border">
-                  <Icon aria-hidden className="size-[18px]" />
-                </span>
-                <h3 className="type-h4 mt-5">{title}</h3>
-                <p className="type-body-sm text-ink-muted mt-2 max-w-xs">
-                  {address}
-                </p>
-                <Link
-                  href={mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="motion-link mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-bold"
-                >
-                  Get directions{" "}
-                  <ArrowUpRight aria-hidden className="size-3.5" />
-                </Link>
-              </article>
-            ))}
+                Get directions <ArrowUpRight aria-hidden className="size-3.5" />
+              </Link>
+            </article>
 
-            <div className="border-line relative min-h-72 overflow-hidden rounded-[20px] border md:col-span-2 xl:col-span-1 xl:min-h-0">
+            <div className="border-line relative min-h-72 overflow-hidden rounded-[20px] border md:min-h-0">
               <iframe
                 title="Map of BIA Kaladwas, Udaipur"
                 loading="lazy"

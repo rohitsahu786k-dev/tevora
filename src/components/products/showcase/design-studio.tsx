@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonControl } from "@/components/ui/button";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { Crosshair, Expand, RotateCcw, X } from "lucide-react";
@@ -121,6 +122,7 @@ export function DesignStudio({
 
   const choices = managedModels.length ? managedModels : models;
   const activeChoiceId = managed?.id ?? local?.id;
+  const representative = local && local.id !== productSlug;
   const activeChoiceName = managed?.name ?? local?.name ?? productName;
 
   if (!managedModels.length && !models.length && !images.length) return null;
@@ -148,7 +150,7 @@ export function DesignStudio({
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-[#56605c]">
               {viewerModel
-                ? `Rotate, zoom, or select any component below to focus the camera on ${activeChoiceName}.`
+                ? `${representative ? `${activeChoiceName} represents this product range. ` : ""}Rotate, zoom or select a component to inspect it.`
                 : `Views of ${productName} that show the intended form and how it integrates with the room.`}
             </p>
           </div>
@@ -162,7 +164,7 @@ export function DesignStudio({
               {choices.map((item) => {
                 const checked = item.id === activeChoiceId;
                 return (
-                  <button
+                  <ButtonControl
                     key={item.id}
                     type="button"
                     role="radio"
@@ -187,7 +189,7 @@ export function DesignStudio({
                       />
                     )}
                     {item.name}
-                  </button>
+                  </ButtonControl>
                 );
               })}
             </div>
@@ -216,7 +218,7 @@ export function DesignStudio({
                   className="aspect-[4/3] lg:aspect-auto lg:h-[min(74vh,720px)]"
                 />
               </div>
-              {local && (
+              {local && local.views.length > 0 && (
                 <div className="mt-4">
                   <p className="sr-only" id="angle-help">
                     Choose a view to move the 3D camera.
@@ -235,7 +237,7 @@ export function DesignStudio({
                           key={view.key}
                           className="w-32 shrink-0 snap-start lg:w-auto"
                         >
-                          <button
+                          <ButtonControl
                             type="button"
                             aria-pressed={current}
                             onClick={() => {
@@ -260,13 +262,13 @@ export function DesignStudio({
                                 alt=""
                                 fill
                                 sizes="160px"
-                                className="object-contain p-1 transition-transform duration-300 group-hover:scale-105"
+                                className="object-contain p-1 drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
                               />
                             </span>
                             <span className="mt-1 flex items-center justify-between px-1 text-xs font-semibold text-[#111816]">
                               <span>{view.label}</span>
                             </span>
-                          </button>
+                          </ButtonControl>
                         </li>
                       );
                     })}
@@ -290,7 +292,7 @@ export function DesignStudio({
                   </h3>
                 </div>
                 {activeHotspotId && (
-                  <button
+                  <ButtonControl
                     type="button"
                     onClick={() => {
                       setActiveHotspotId(null);
@@ -307,7 +309,7 @@ export function DesignStudio({
                   >
                     <RotateCcw aria-hidden className="size-3" />
                     Reset
-                  </button>
+                  </ButtonControl>
                 )}
               </div>
 
@@ -321,7 +323,7 @@ export function DesignStudio({
                       const isSelected = activeHotspotId === item.id;
                       return (
                         <li key={item.id} className="py-1.5">
-                          <button
+                          <ButtonControl
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => {
@@ -377,7 +379,7 @@ export function DesignStudio({
                                 </span>
                               )}
                             </span>
-                          </button>
+                          </ButtonControl>
                         </li>
                       );
                     })}
@@ -391,9 +393,8 @@ export function DesignStudio({
               )}
 
               <p className="mt-5 border-t border-black/[0.07] pt-4 text-xs leading-relaxed text-[#68706c]">
-                {local
-                  ? "Representative 3D model. Sizes, finishes and equipment are confirmed with the ONESPACE project team."
-                  : "Sizes, finishes and equipment are confirmed with the ONESPACE project team."}
+                Sizes, finishes and equipment are confirmed with the ONESPACE
+                project team.
               </p>
             </aside>
           </div>
@@ -421,7 +422,7 @@ export function DesignStudio({
                 )}
                 style={index === 0 ? stageStyle : undefined}
               >
-                <button
+                <ButtonControl
                   type="button"
                   onClick={() => setLightboxImage(item)}
                   aria-label={`Inspect ${item.label ?? productName} full screen`}
@@ -446,7 +447,7 @@ export function DesignStudio({
                   <span className="absolute right-4 bottom-4 grid size-9 place-items-center rounded-full bg-white/90 text-[#111816] opacity-0 shadow-sm backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                     <Expand aria-hidden className="size-4" />
                   </span>
-                </button>
+                </ButtonControl>
               </li>
             ))}
           </ul>
@@ -466,14 +467,14 @@ export function DesignStudio({
             onClick={() => setLightboxImage(null)}
             className="fixed inset-0 z-[130] grid place-items-center bg-[#0a0f0e]/90 p-6 backdrop-blur-xl"
           >
-            <button
+            <ButtonControl
               type="button"
               onClick={() => setLightboxImage(null)}
               aria-label="Close fullscreen view"
               className="absolute top-6 right-6 grid size-11 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
             >
               <X aria-hidden className="size-5" />
-            </button>
+            </ButtonControl>
             <div
               onClick={(e) => e.stopPropagation()}
               className="relative h-[78vh] w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white p-8"

@@ -357,7 +357,7 @@ export default function DesignSystemPage() {
                 unit="mm"
               />
             </dl>
-            <div className="lg:col-span-2">
+            <div className="min-w-0 lg:col-span-2">
               <TechnicalTable
                 rows={[
                   {
@@ -433,7 +433,10 @@ export default function DesignSystemPage() {
             items={[
               { label: "Home", href: "/" },
               { label: "Products", href: "/products" },
-              { label: "Presentation", href: "/products/presentation" },
+              {
+                label: "Presentation",
+                href: "/products/presentation-stations",
+              },
               { label: "Presentation Console" },
             ]}
           />

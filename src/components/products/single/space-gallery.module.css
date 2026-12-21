@@ -1,0 +1,132 @@
+.gallery {
+  --gap: clamp(12px, 1vw, 20px);
+  --fade: clamp(30px, 9%, 84px);
+  position: relative;
+  isolation: isolate;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--fade),
+    black calc(100% - var(--fade)),
+    transparent
+  );
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  overflow: hidden;
+  align-items: start;
+  /* Two square tiles plus one gap across four columns. */
+  height: calc((100cqw - var(--gap)) / 2);
+}
+
+.gallery::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(13 38 33 / 28%),
+    transparent var(--fade),
+    transparent calc(100% - var(--fade)),
+    rgb(13 38 33 / 28%)
+  );
+}
+
+.track > div {
+  box-shadow:
+    0 3px 6px rgb(13 38 33 / 10%),
+    0 8px 16px -5px rgb(13 38 33 / 28%);
+}
+
+.track {
+  display: grid;
+  gap: var(--gap);
+  padding-bottom: var(--gap);
+  animation: upward var(--cycle) linear infinite;
+  animation-delay: -2s;
+}
+
+.track:nth-child(odd) {
+  animation-name: downward;
+  animation-delay: -4s;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 28% 5% 6%;
+  color: white;
+  background: linear-gradient(
+    transparent,
+    rgb(16 32 29 / 0.42) 42%,
+    rgb(16 32 29 / 0.95)
+  );
+  text-shadow: 0 1px 5px rgb(0 0 0 / 0.55);
+  font-size: clamp(0.8125rem, 1.12vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: capitalize;
+  text-wrap: balance;
+}
+
+.caption svg {
+  width: 1.3em;
+  height: 1.3em;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 40%));
+}
+
+@keyframes upward {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes downward {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.gallery[data-columns="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gallery[data-columns="1"] {
+  grid-template-columns: 1fr;
+  max-width: 36rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+@media (width < 40rem) {
+  .gallery:not([data-columns="1"]) {
+    --gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: 100cqw;
+  }
+
+  .gallery[data-columns="4"] .track {
+    --mobile-cycle: 32s;
+    animation-duration: var(--mobile-cycle);
+  }
+
+  .track:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep this carousel looping more slowly despite the global animation reset. */
+  .gallery .track {
+    animation-duration: calc(var(--mobile-cycle, var(--cycle)) * 1.6) !important;
+    animation-iteration-count: infinite !important;
+  }
+}

@@ -6,10 +6,11 @@ import {
 } from "@/content/product-detail-content";
 
 describe("product detail content", () => {
-  it("provides the six representative product stories", () =>
+  it("provides the seven representative product stories", () =>
     expect(representativeProductSlugs.sort()).toEqual([
       "arc",
       "forum",
+      "huddle-table",
       "move-pro",
       "nexus",
       "techdesk-pro",

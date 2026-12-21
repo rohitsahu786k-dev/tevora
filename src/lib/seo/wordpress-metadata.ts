@@ -1,4 +1,7 @@
+import { readWordPress } from "@/lib/cms/read-wordpress";
 import "server-only";
+import { getPageSettings } from "@/lib/cms/page-settings";
+import { searchDefaults } from "./search-defaults";
 
 import type { Metadata } from "next";
 import {
@@ -45,6 +48,14 @@ export async function createWordPressMetadata(
     slug: string;
   },
 ): Promise<Metadata> {
+  const defaults = searchDefaults(input);
+  const settings = await getPageSettings(input.path ?? "/");
+  input = {
+    ...defaults,
+    title: settings.seoTitle ?? defaults.title,
+    description: settings.seoDescription ?? defaults.description,
+    keywords: settings.keywords ?? defaults.keywords,
+  };
   const fallback = createPageMetadata(input);
   const type = entry?.type ?? "pages";
   const url = new URL(`/wp-json/wp/v2/${type}`, wordpressOrigin);
@@ -55,7 +66,7 @@ export async function createWordPressMetadata(
   }).toString();
 
   try {
-    const response = await fetch(url, {
+    const response = await readWordPress(url, {
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(5000),
     });
@@ -68,8 +79,23 @@ export async function createWordPressMetadata(
     const yoast = record?.yoast_head_json;
     if (!yoast) return fallback;
 
-    const title = yoast.title || input.title;
-    const description = yoast.description || input.description;
+    const customTitle = yoast.title
+      ?.replace(/\s+[-|\u2013]\s+onespace\.onepws\.com$/i, "")
+      .trim();
+    const productTemplate =
+      entry?.type === "onespace_product" &&
+      yoast.description?.endsWith(" series.") &&
+      yoast.description.length < 70;
+    const useCustom =
+      !settings.seoTitle &&
+      !productTemplate &&
+      customTitle &&
+      customTitle === yoast.title;
+    const title = useCustom ? customTitle : input.title;
+    const description =
+      settings.seoDescription ||
+      (!productTemplate && yoast.description) ||
+      input.description;
     const image = yoast.og_image?.[0];
     const imageUrl = wordpressMediaUrl(image?.url);
     const canonical = safeCanonical(yoast.canonical);
@@ -95,7 +121,7 @@ export async function createWordPressMetadata(
         : getCanonicalUrl(input.path ?? "/");
     return {
       ...metadata,
-      title: yoast.title ? { absolute: yoast.title } : metadata.title,
+      title: useCustom ? { absolute: customTitle } : metadata.title,
       alternates: { ...metadata.alternates, canonical: canonicalUrl },
       robots: {
         index: !input.noIndex && yoast.robots?.index !== "noindex",
@@ -103,8 +129,14 @@ export async function createWordPressMetadata(
       },
       openGraph: {
         ...metadata.openGraph,
-        title: yoast.og_title || title,
-        description: yoast.og_description || description,
+        title:
+          settings.seoTitle ||
+          (yoast.og_title !== yoast.title && yoast.og_title) ||
+          title,
+        description:
+          settings.seoDescription ||
+          (!productTemplate && yoast.og_description) ||
+          description,
         url: canonicalUrl,
       },
       twitter: {
@@ -113,8 +145,14 @@ export async function createWordPressMetadata(
           yoast.twitter_card === "summary_large_image"
             ? "summary_large_image"
             : "summary",
-        title: yoast.twitter_title || title,
-        description: yoast.twitter_description || description,
+        title:
+          settings.seoTitle ||
+          (yoast.twitter_title !== yoast.title && yoast.twitter_title) ||
+          title,
+        description:
+          settings.seoDescription ||
+          (!productTemplate && yoast.twitter_description) ||
+          description,
         images:
           wordpressMediaUrl(yoast.twitter_image) ?? metadata.twitter?.images,
       },

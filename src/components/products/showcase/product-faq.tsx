@@ -1,8 +1,9 @@
 "use client";
 
+import { ButtonControl } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./reveal";
 
@@ -14,9 +15,15 @@ export type ProductFaqItem = {
 export function ProductFaqSection({
   productName,
   items,
+  eyebrow = "Questions & Specification",
+  title = `Common questions about ${productName}.`,
+  description = "How project sizing, equipment integration, finishes and technical documentation work with the ONESPACE team.",
 }: {
   productName: string;
   items: ProductFaqItem[];
+  eyebrow?: string;
+  title?: string;
+  description?: ReactNode;
 }) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
@@ -31,17 +38,16 @@ export function ProductFaqSection({
       <div className="site-content grid gap-12 lg:grid-cols-12 lg:gap-16">
         <Reveal className="lg:col-span-4">
           <p className="text-xs font-semibold tracking-[0.14em] text-[#2f7968] uppercase">
-            Questions & Specification
+            {eyebrow}
           </p>
           <h2
             id="faq-title"
             className="mt-3 text-[clamp(2rem,4vw,3.25rem)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance"
           >
-            Common questions about {productName}.
+            {title}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-[#56605c]">
-            How project sizing, equipment integration, finishes and technical
-            documentation work with the ONESPACE team.
+            {description}
           </p>
         </Reveal>
 
@@ -53,7 +59,7 @@ export function ProductFaqSection({
               return (
                 <div key={item.question} className="py-1">
                   <dt>
-                    <button
+                    <ButtonControl
                       type="button"
                       aria-expanded={isOpen}
                       aria-controls={panelId}
@@ -79,7 +85,7 @@ export function ProductFaqSection({
                           )}
                         />
                       </span>
-                    </button>
+                    </ButtonControl>
                   </dt>
                   <AnimatePresence initial={false}>
                     {isOpen && (

@@ -11,31 +11,15 @@ export function BrandLogo({
   className?: string;
   priority?: boolean;
 }) {
-  if (variant === "dark") {
-    return (
-      <picture>
-        <source
-          media="(prefers-color-scheme: dark)"
-          srcSet={brandSettings.logoLight}
-        />
-        <Image
-          src={brandSettings.logoDark}
-          alt={brandSettings.brandName}
-          width={620}
-          height={96}
-          priority={priority}
-          className={cn("h-auto w-48", className)}
-        />
-      </picture>
-    );
-  }
-
   return (
     <Image
-      src={brandSettings.logoLight}
-      alt={brandSettings.brandName}
-      width={620}
-      height={96}
+      src={
+        variant === "dark" ? brandSettings.logoDark : brandSettings.logoLight
+      }
+      alt={`${brandSettings.brandName}, a subsidiary of OnePWS Pvt. Ltd.`}
+      width={2112}
+      height={384}
+      unoptimized
       priority={priority}
       className={cn("h-auto w-48", className)}
     />

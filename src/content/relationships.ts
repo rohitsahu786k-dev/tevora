@@ -163,7 +163,11 @@ function orderProductsForSpace(spaceSlug: string, familySlugs: string[]) {
   );
   const familyQueues = orderedFamilies.map((familySlug) =>
     rotate(
-      products.filter((product) => product.family === familySlug),
+      // Preserve the ordering used by the existing room and sector image markers.
+      products.filter(
+        (product) =>
+          product.family === familySlug && product.slug !== "arc-lite",
+      ),
       stableHash(`${spaceSlug}:${familySlug}`),
     ),
   );
@@ -177,6 +181,8 @@ function orderProductsForSpace(spaceSlug: string, familySlugs: string[]) {
     });
   }
 
+  if (familySlugs.includes("presentation-stations"))
+    orderedProducts.push("arc-lite");
   return orderedProducts;
 }
 

@@ -12,6 +12,9 @@ import {
 import { cn } from "@/lib/utils";
 import { motionTokens } from "@/lib/motion/tokens";
 import { OnespaceMotionProvider } from "@/components/motion/motion-provider";
+import { ButtonControl } from "@/components/ui/button";
+
+const AccessoryOption = motion.create(ButtonControl);
 
 export function CompatibilityConfigurator() {
   const searchParams = useSearchParams();
@@ -100,7 +103,7 @@ export function CompatibilityConfigurator() {
             const result = results[accessory.id];
             const active = selected.includes(accessory.id);
             return (
-              <motion.button
+              <AccessoryOption
                 key={accessory.id}
                 type="button"
                 disabled={!result?.canSelect}
@@ -141,7 +144,7 @@ export function CompatibilityConfigurator() {
                     available
                   </p>
                 ) : null}
-              </motion.button>
+              </AccessoryOption>
             );
           })}
         </div>

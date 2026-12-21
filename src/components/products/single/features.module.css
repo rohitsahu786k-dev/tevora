@@ -1,0 +1,116 @@
+﻿.features {
+  display: grid;
+  isolation: isolate;
+  background: white;
+  color: var(--brand-primary);
+  scroll-margin-top: 80px;
+}
+.features > div {
+  grid-area: 1/1;
+}
+.stage {
+  position: sticky;
+  top: var(--preview-offset);
+  height: calc(100vh - var(--preview-offset));
+  align-self: start;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.product {
+  position: relative;
+  width: 48vw;
+  height: 78vh;
+}
+.product::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(43vw, 70vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, white 50%, #f3f8f6 70%);
+  outline: 1px solid #eaf2ef;
+  outline-offset: 1.4vw;
+}
+.product img {
+  mix-blend-mode: multiply;
+}
+.list {
+  padding-block: 27vh 19vh;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  height: 54vh;
+}
+.list li:nth-child(even) {
+  justify-content: flex-end;
+}
+.copy {
+  width: 23%;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  color: var(--brand-accent);
+  font:
+    600 clamp(12px, 0.9vw, 18px) var(--font-teg-mono),
+    monospace;
+  letter-spacing: 0.08em;
+}
+.label span {
+  width: 2em;
+  height: 1px;
+  background: currentColor;
+}
+.copy h2 {
+  font-size: min(4.35vw, 9vh);
+  overflow-wrap: anywhere;
+  line-height: 0.93;
+  margin: 0.17em 0;
+  font-weight: 400;
+  text-wrap: balance;
+}
+.copy p {
+  font-size: clamp(14px, 1vw, 21px);
+  line-height: 1.5;
+  color: var(--brand-secondary);
+  max-width: 32ch;
+}
+@media (max-width: 767px) {
+  .stage {
+    height: 40svh;
+    z-index: 1;
+    background: linear-gradient(white 94%, transparent);
+  }
+  .product {
+    width: 94vw;
+    height: 36svh;
+  }
+  .product::before {
+    width: min(76vw, 32svh);
+  }
+  .list {
+    padding-block: 48svh 10svh;
+  }
+  .list li {
+    height: 46svh;
+    text-align: center;
+    justify-content: center !important;
+  }
+  .copy {
+    width: 100%;
+  }
+  .label {
+    justify-content: center;
+  }
+  .copy h2 {
+    font-size: clamp(38px, 11vw, 64px);
+  }
+  .copy p {
+    margin-inline: auto;
+  }
+}

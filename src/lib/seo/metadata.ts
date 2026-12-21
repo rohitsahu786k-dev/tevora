@@ -4,6 +4,7 @@ import { getCanonicalUrl } from "@/lib/navigation/content-navigation";
 
 export interface PageMetadataInput {
   title?: string;
+  keywords?: string[];
   description?: string;
   path?: string;
   image?: { url: string; alt: string; width?: number; height?: number };
@@ -21,7 +22,11 @@ export function createPageMetadata({
   title = brandSettings.seoDefaults.title,
   description = brandSettings.seoDefaults.description,
   path = "/",
-  image,
+  keywords,
+  image = {
+    url: "/media/hero/sectors-main-hero.png",
+    alt: "ONESPACE technology furniture",
+  },
   noIndex = false,
   type = "website",
 }: PageMetadataInput): Metadata {
@@ -39,6 +44,7 @@ export function createPageMetadata({
   return {
     title,
     description,
+    keywords,
     alternates: { canonical },
     robots: noIndex
       ? { index: false, follow: false, nocache: true }

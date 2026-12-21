@@ -1,3 +1,6 @@
+import { RelatedCarousel } from "@/components/products/single/related-carousel";
+import { productFamilies } from "@/content";
+import { routes } from "@/lib/routes";
 import { Fragment, type ComponentProps, type ReactNode } from "react";
 import { ProductActionBar } from "@/components/products/product-action-bar";
 import { DesignStudio } from "./design-studio";
@@ -17,6 +20,7 @@ import { SpecsSection } from "./sections/specs-section";
 
 type DynamicProductSectionsProps = {
   productSlug: string;
+  accessory?: boolean;
   productName: string;
   configurable?: boolean;
   modelNames?: Record<string, string>;
@@ -47,6 +51,7 @@ type SectionDefinition = {
  */
 export function DynamicProductSections({
   productSlug,
+  accessory,
   productName,
   configurable,
   modelNames,
@@ -68,7 +73,7 @@ export function DynamicProductSections({
   if (overview)
     sections.push({
       key: "overview",
-      nav: { id: "overview", label: "Overview" },
+      nav: { id: "overview", label: accessory ? "Compatibility" : "Overview" },
       node: <OverviewSection {...overview} />,
     });
   if (design)
@@ -106,16 +111,19 @@ export function DynamicProductSections({
       nav: { id: "specs", label: "Specs" },
       node: <SpecsSection {...specs} />,
     });
-  if (accessories)
-    sections.push({
-      key: "accessories",
-      nav: { id: "accessories", label: "Accessories" },
-      node: <AccessoryRail {...accessories} />,
-    });
+  const accessorySection: SectionDefinition = {
+    key: "accessories",
+    nav: {
+      id: "accessories",
+      label: accessory ? "Related accessories" : "Accessories",
+    },
+    node: accessories && <AccessoryRail {...accessories} />,
+  };
+  if (accessories && !accessory) sections.push(accessorySection);
   if (faq)
     sections.push({
       key: "faq",
-      nav: { id: "faq", label: "FAQ" },
+      nav: { id: "faq", label: accessory ? "Installation & resources" : "FAQ" },
       node: <ProductFaqSection {...faq} />,
     });
   if (downloads)
@@ -124,8 +132,45 @@ export function DynamicProductSections({
       nav: { id: "resources", label: "Downloads" },
       node: <DownloadsSection {...downloads} />,
     });
-  if (related)
+  if (productSlug === "huddle-table")
+    sections.push({
+      key: "furniture",
+      node: (
+        <RelatedCarousel
+          id="furniture"
+          title="More ONESPACE furniture"
+          noun="family"
+          nounPlural="families"
+          items={[
+            ["Display frame with shelves", "display-stands"],
+            ["Kiosk with front panel openings", "interactive-kiosks"],
+            ["Kiosk with a wood accent", "interactive-kiosks"],
+            ["Display cart with storage", "mobile-av-carts"],
+            ["Display cart with open equipment bay", "mobile-av-carts"],
+            ["Media wall with low cabinets", "media-walls-space-dividers"],
+            ["Freestanding black kiosk", "interactive-kiosks"],
+            ["Dual display cart", "mobile-av-carts"],
+          ].flatMap(([label, slug], index) => {
+            const family = productFamilies.find((f) => f.slug === slug);
+            if (!family) return [];
+            return [
+              {
+                slug: `${family.slug}-${index}`,
+                name: label,
+                src: `/media/products/huddle-table/${10002 + index}.webp`,
+                alt: label,
+                use: family.name,
+                detail: family.shortDescription,
+                href: routes.productFamily(family.slug),
+              },
+            ];
+          })}
+        />
+      ),
+    });
+  if (related && !accessory)
     sections.push({ key: "related", node: <RelatedRange {...related} /> });
+  if (accessory && accessories) sections.push(accessorySection);
   if (cta) sections.push({ key: "cta", node: <FinalCta {...cta} /> });
 
   const links = sections.flatMap(({ nav }) => (nav ? [nav] : []));
@@ -134,6 +179,7 @@ export function DynamicProductSections({
     <>
       {links.length > 0 && (
         <ProductSubnav
+          accessory={accessory}
           productSlug={productSlug}
           productName={productName}
           links={links}
@@ -145,6 +191,7 @@ export function DynamicProductSections({
         <Fragment key={key}>{node}</Fragment>
       ))}
       <ProductActionBar
+        accessory={accessory}
         productName={productName}
         productSlug={productSlug}
         configurable={configurable}

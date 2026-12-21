@@ -15,7 +15,6 @@ export const routes = {
   resources: "/resources",
   posts: "/posts",
   post: (slug: string) => `/posts/${slug}` as const,
-  login: "/login",
   designSupport: "/design-support",
   partners: "/partners",
   partnerApply: "/partners/apply",

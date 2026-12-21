@@ -47,6 +47,7 @@ export async function submitResourceAccessRequest(
       name: result.data.name,
       company: result.data.company,
       workEmail: result.data.workEmail.toLowerCase(),
+      phone: result.data.phone || null,
       country: result.data.country,
       role: result.data.role,
       projectType: result.data.projectType,

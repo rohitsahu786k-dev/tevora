@@ -1,7 +1,9 @@
 "use client";
 
+import { ButtonControl } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import {
+  Children,
   useCallback,
   useEffect,
   useRef,
@@ -20,22 +22,31 @@ import { cn } from "@/lib/utils";
  */
 export function CardRail({
   label,
+  groups,
   children,
   className,
   autoScroll = false,
   autoScrollInterval = 3600,
+  offsetControls = false,
+  showPlaybackControl = true,
 }: {
   label: string;
+  groups?: string[];
   children: ReactNode;
   className?: string;
   autoScroll?: boolean;
   autoScrollInterval?: number;
+  offsetControls?: boolean;
+  showPlaybackControl?: boolean;
 }) {
+  const [group, setGroup] = useState("");
+  const filters = [...new Set(groups)];
   const ref = useRef<HTMLUListElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
   const [progress, setProgress] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [interactionPaused, setInteractionPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const autoDirection = useRef<1 | -1>(1);
 
@@ -85,7 +96,7 @@ export function CardRail({
           return;
         }
         const diff = target - el.scrollLeft;
-        if (Math.abs(diff) < 0.75) {
+        if (Math.abs(diff) <= 4) {
           el.scrollLeft = target;
           smoothScroll.current.frame = null;
           smoothScroll.current.target = null;
@@ -125,7 +136,7 @@ export function CardRail({
     // Once at the start/end edge, release scroll back to the page naturally.
     const onWheel = (event: WheelEvent) => {
       const max = element.scrollWidth - element.clientWidth;
-      if (max <= 4) return;
+      if (max <= 4 || event.ctrlKey || event.metaKey) return;
 
       // Normalize delta across mouse wheels (lines vs pixels).
       const multiplier =
@@ -159,7 +170,7 @@ export function CardRail({
       element.removeEventListener("wheel", onWheel);
       observer.disconnect();
     };
-  }, [animateToTarget, stopSmoothScroll, update]);
+  }, [animateToTarget, stopSmoothScroll, update, group]);
 
   const onMouseDown = (event: MouseEvent<HTMLUListElement>) => {
     if (event.button !== 0) return;
@@ -215,28 +226,39 @@ export function CardRail({
       const card = element.querySelector<HTMLElement>(":scope > li");
       const gap = parseFloat(getComputedStyle(element).columnGap) || 16;
       const step = card ? card.offsetWidth + gap : element.clientWidth * 0.75;
-      const cards = Math.max(1, Math.floor(element.clientWidth / step));
+      const cards = offsetControls
+        ? 1
+        : Math.max(1, Math.floor(element.clientWidth / step));
       const base = smoothScroll.current.target ?? element.scrollLeft;
       animateToTarget(base + direction * step * cards);
     },
-    [animateToTarget],
+    [animateToTarget, offsetControls],
   );
 
+  const { start, end } = edges;
   useEffect(() => {
     if (
       !autoScroll ||
-      interactionPaused ||
+      hovered ||
+      focused ||
       autoPaused ||
       dragging ||
-      (edges.start && edges.end) ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      (start && end)
     )
       return;
     const timer = window.setInterval(
       () => {
-        if (document.hidden) return;
-        if (edges.end) autoDirection.current = -1;
-        else if (edges.start) autoDirection.current = 1;
+        const bounds = ref.current?.getBoundingClientRect();
+        if (
+          document.hidden ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          !bounds ||
+          bounds.bottom <= 0 ||
+          bounds.top >= window.innerHeight
+        )
+          return;
+        if (end) autoDirection.current = -1;
+        else if (start) autoDirection.current = 1;
         move(autoDirection.current);
       },
       Math.max(1800, autoScrollInterval),
@@ -247,9 +269,11 @@ export function CardRail({
     autoScroll,
     autoScrollInterval,
     dragging,
-    edges,
-    interactionPaused,
+    end,
+    focused,
+    hovered,
     move,
+    start,
   ]);
 
   const arrow =
@@ -260,15 +284,38 @@ export function CardRail({
       role="region"
       aria-roledescription="carousel"
       aria-label={label}
-      onMouseEnter={() => setInteractionPaused(true)}
-      onMouseLeave={() => setInteractionPaused(false)}
-      onFocusCapture={() => setInteractionPaused(true)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setFocused(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget))
-          setInteractionPaused(false);
+          setFocused(false);
       }}
       className={cn("relative", className)}
     >
+      {filters.length > 1 && (
+        <div
+          className="mb-6 flex gap-2 max-md:overflow-x-auto max-md:pb-2 md:flex-wrap max-md:[&>button]:shrink-0"
+          role="group"
+          aria-label="Filter by product family"
+        >
+          {["", ...filters].map((name) => (
+            <ButtonControl
+              key={name}
+              type="button"
+              aria-pressed={name === group}
+              onClick={() => {
+                stopSmoothScroll();
+                setGroup(name);
+                if (ref.current) ref.current.scrollLeft = 0;
+              }}
+              className="border-line min-h-11 rounded-full border px-4 text-sm aria-pressed:bg-[#111816] aria-pressed:text-white"
+            >
+              {name || "All models"}
+            </ButtonControl>
+          ))}
+        </div>
+      )}
       <ul
         ref={ref}
         onMouseDown={onMouseDown}
@@ -278,55 +325,63 @@ export function CardRail({
           dragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >
-        {children}
+        {group && groups
+          ? Children.toArray(children).filter(
+              (_, index) => groups[index] === group,
+            )
+          : children}
       </ul>
-      <button
+      <ButtonControl
         type="button"
         onClick={() => move(-1)}
         aria-label="Previous"
         disabled={edges.start}
         className={cn(
           arrow,
-          "-left-3 md:-left-5",
-          edges.start && "pointer-events-none opacity-0",
+          "-left-2 md:-left-5",
+          offsetControls && "grid",
+          edges.start &&
+            (offsetControls ? "opacity-45" : "pointer-events-none opacity-0"),
         )}
       >
         <ChevronLeft aria-hidden className="size-5" />
-      </button>
-      <button
+      </ButtonControl>
+      <ButtonControl
         type="button"
         onClick={() => move(1)}
         aria-label="Next"
         disabled={edges.end}
         className={cn(
           arrow,
-          "-right-3 md:-right-5",
-          edges.end && "pointer-events-none opacity-0",
+          "-right-2 md:-right-5",
+          offsetControls && "grid",
+          edges.end &&
+            (offsetControls ? "opacity-45" : "pointer-events-none opacity-0"),
         )}
       >
         <ChevronRight aria-hidden className="size-5" />
-      </button>
+      </ButtonControl>
 
       {/* Subtle architectural scroll progress track */}
       {!(edges.start && edges.end) && (
-        <div
-          aria-hidden
-          className="mt-5 flex items-center justify-between gap-4"
-        >
-          <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-black/[0.07]">
+        <div className="mt-5 flex items-center justify-between gap-4">
+          <div
+            aria-hidden
+            className="h-[2px] flex-1 overflow-hidden rounded-full bg-current/20"
+          >
             <div
-              className="h-full rounded-full bg-[#2f7968] transition-[width] duration-150 ease-out"
+              className="h-full rounded-full bg-current transition-[width] duration-150 ease-out motion-reduce:transition-none"
               style={{ width: `${Math.max(12, Math.round(progress * 100))}%` }}
             />
           </div>
-          <span className="hidden font-mono text-[11px] tracking-wider text-[#7a827e] uppercase sm:inline">
+          <span className="hidden font-mono text-[11px] tracking-wider uppercase opacity-75 sm:inline">
             Scroll or drag to browse
           </span>
-          {autoScroll && (
-            <button
+          {autoScroll && showPlaybackControl && (
+            <ButtonControl
               type="button"
               onClick={() => setAutoPaused((current) => !current)}
-              className="inline-flex min-h-9 items-center gap-2 rounded-full border border-black/10 px-3 text-xs font-semibold text-[#4e5854] transition-colors hover:border-[#2f7968] hover:text-[#2f7968]"
+              className="inline-flex min-h-9 items-center gap-2 rounded-full border border-current/25 px-3 text-xs font-semibold transition-colors hover:border-current"
               aria-label={autoPaused ? "Resume carousel" : "Pause carousel"}
             >
               {autoPaused ? (
@@ -335,7 +390,7 @@ export function CardRail({
                 <Pause aria-hidden className="size-3.5" />
               )}
               {autoPaused ? "Resume" : "Pause"}
-            </button>
+            </ButtonControl>
           )}
         </div>
       )}

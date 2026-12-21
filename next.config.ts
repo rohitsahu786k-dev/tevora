@@ -4,9 +4,14 @@ import wordpressAssets from "./src/content/wordpress-assets.json";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Keep concurrent page reads within the WordPress host capacity.
+  experimental: {
+    staticGenerationMaxConcurrency: 2,
+    staticGenerationMinPagesPerWorker: 80,
+  },
   typedRoutes: true,
   images: {
-    qualities: [68, 75],
+    qualities: [68, 75, 78],
     remotePatterns: [
       {
         protocol: "https",
@@ -44,12 +49,15 @@ const nextConfig: NextConfig = {
           source: "/model-assets/:path(.+\\.(?:glb|usdz))",
           destination: "https://onespace.onepws.com/wp-content/uploads/:path",
         },
+      ],
+      // Use bundled copies of static assets before requesting the remote mirror.
+      afterFiles: [
         ...Object.entries({
           ...cloudinaryAssets,
           ...wordpressAssets,
         }).map(([source, destination]) => ({ source, destination })),
       ],
-      afterFiles: [],
+
       fallback: [],
     };
   },

@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonControl, SecondaryButton } from "@/components/ui/button";
 import Image from "next/image";
 import {
   Box,
@@ -61,7 +62,8 @@ function orbitForHotspot(hotspot: ProductHotspot): string {
     .map((n) => parseFloat(n) || 0);
   const [nx = 0, ny = 0, nz = 1] = parts;
   if (Math.abs(ny) > 0.7) return "22deg 46deg 72%";
-  if (Math.abs(nx) > 0.7) return nx > 0 ? "76deg 76deg 70%" : "-76deg 76deg 70%";
+  if (Math.abs(nx) > 0.7)
+    return nx > 0 ? "76deg 76deg 70%" : "-76deg 76deg 70%";
   return nz < 0 ? "195deg 72deg 70%" : "18deg 74deg 70%";
 }
 
@@ -207,7 +209,13 @@ export function ProductModelViewer({
         setHotspot(null);
         setAnnounce("Camera reset");
       }),
-    [model.cameraOrbit, model.cameraTarget, model.fieldOfView, setHotspot, withViewer],
+    [
+      model.cameraOrbit,
+      model.cameraTarget,
+      model.fieldOfView,
+      setHotspot,
+      withViewer,
+    ],
   );
 
   // Camera presets ("Front", "Side", ...) chosen outside the viewer.
@@ -329,7 +337,7 @@ export function ProductModelViewer({
           {model.hotspots.map((item) => {
             const isSelected = activeHotspot === item.id;
             return (
-              <button
+              <ButtonControl
                 key={item.id}
                 type="button"
                 slot={`hotspot-${item.id}`}
@@ -366,7 +374,7 @@ export function ProductModelViewer({
                     isSelected && "rotate-45",
                   )}
                 />
-              </button>
+              </ButtonControl>
             );
           })}
         </model-viewer>
@@ -426,17 +434,16 @@ export function ProductModelViewer({
               : "The 3D model could not be loaded."}
           </span>
           {supported !== false && (
-            <button
+            <SecondaryButton
               type="button"
               onClick={() => {
                 setSupported(true);
                 retry();
               }}
-              className="border-graphite inline-flex min-h-10 items-center gap-2 rounded-full border px-4 font-semibold"
             >
               <RefreshCw aria-hidden className="size-4" />
               Retry
-            </button>
+            </SecondaryButton>
           )}
         </div>
       )}
@@ -499,7 +506,11 @@ export function ProductModelViewer({
             >
               <ZoomOut aria-hidden className="size-4" />
             </ControlButton>
-            <ControlButton dark={isDark} label="Reset camera" onClick={resetCamera}>
+            <ControlButton
+              dark={isDark}
+              label="Reset camera"
+              onClick={resetCamera}
+            >
               <RotateCcw aria-hidden className="size-4" />
             </ControlButton>
             {arReady && (
@@ -538,7 +549,10 @@ export function ProductModelViewer({
           >
             <Box
               aria-hidden
-              className={cn("size-3.5", isDark ? "text-[#6ee7b7]" : "text-[#2f7968]")}
+              className={cn(
+                "size-3.5",
+                isDark ? "text-[#6ee7b7]" : "text-[#2f7968]",
+              )}
             />
             <span>360° Interactive</span>
             {modelLabel && (
@@ -563,7 +577,7 @@ export function ProductModelViewer({
           )}
           aria-label={`${hotspot.title} details`}
         >
-          <button
+          <ButtonControl
             type="button"
             onClick={resetCamera}
             aria-label="Close hotspot details and reset camera"
@@ -573,7 +587,7 @@ export function ProductModelViewer({
             )}
           >
             <X aria-hidden className="size-4" />
-          </button>
+          </ButtonControl>
           {hotspot.image && (
             <div className="bg-surface-muted relative mb-3 aspect-[16/9] overflow-hidden rounded-xl">
               <Image
@@ -631,7 +645,7 @@ function ControlButton({
   children: ReactNode;
 }) {
   return (
-    <button
+    <ButtonControl
       ref={ref}
       type="button"
       onClick={onClick}
@@ -646,7 +660,7 @@ function ControlButton({
       )}
     >
       {children}
-    </button>
+    </ButtonControl>
   );
 }
 

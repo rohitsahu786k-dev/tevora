@@ -251,7 +251,7 @@ describe("partner review architecture", () => {
     data.set("payload", JSON.stringify(validApplication()));
     const result = await submitPartnerApplication(data);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.message).toContain("not yet configured");
+    if (!result.ok) expect(result.message).toContain("has not been submitted");
   });
 
   it("retains a securely stored submission when CRM and email adapters fail", async () => {

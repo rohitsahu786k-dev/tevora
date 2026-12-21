@@ -1,4 +1,9 @@
 public/brand/
-public/media/
+public/media/*
+!public/media/product-views/
+!public/media/products/
+public/media/products/*
+!public/media/products/3d/
+!public/media/products/huddle-table/
 docs/
 __MACOSX/

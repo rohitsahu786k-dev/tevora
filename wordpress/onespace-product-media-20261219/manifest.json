@@ -1,0 +1,273 @@
+{
+  "huddle": {
+    "model": {
+      "file": "onespace-huddle-model.glb",
+      "title": "HUDDLE interactive 3D model",
+      "sha256": "f815f5f0f19401845d4dff301d132918136ab04db3b3fd681be9a5d4e0079618"
+    },
+    "original": {
+      "file": "onespace-huddle-original.png",
+      "title": "HUDDLE product render 10001",
+      "sha256": "5dbead1224ab1aa9f296fa7015dddf5e8a6445a512d53fd81d8df2704244c842"
+    },
+    "poster": {
+      "file": "onespace-huddle-poster.webp",
+      "title": "HUDDLE product view",
+      "sha256": "7d6c879f7e7874a1cd02780157e3215c83ba5a5fd87b5ff7408162c8c9bece7f"
+    },
+    "original-alt": {
+      "file": "onespace-huddle-original-alt.png",
+      "title": "HUDDLE product render 10010",
+      "sha256": "e4b2c47e4c3f5ab8652d751dc5bad74b41b2ba435a52801eb4159c063b9d825f"
+    },
+    "alternate": {
+      "file": "onespace-huddle-alternate.webp",
+      "title": "HUDDLE alternate view",
+      "sha256": "b7c2891b2b06a453e5cbcda4e338e6d7bb85d73d51d5fda48ca5ca0e49a379de"
+    }
+  },
+  "vista-duo": {
+    "model": {
+      "file": "onespace-vista-duo-model.glb",
+      "title": "VISTA Duo interactive 3D model",
+      "sha256": "c8de710872e06118cd8fef31005d40c263dcb8f9c230ae998fc28207e74f1986"
+    },
+    "original": {
+      "file": "onespace-vista-duo-original.png",
+      "title": "VISTA Duo product render 10009",
+      "sha256": "44f053d9323bf542f634ccc719719b124835c032bc37892eb53d2813411553b5"
+    },
+    "poster": {
+      "file": "onespace-vista-duo-poster.webp",
+      "title": "VISTA Duo product view",
+      "sha256": "a59e4225a73f448a738d381019f620341ab1368e9d344495982ed1eaba445f52"
+    }
+  },
+  "edu-station": {
+    "model": {
+      "file": "onespace-edu-station-model.glb",
+      "title": "EDU Station interactive 3D model",
+      "sha256": "9876a3ad239bdf0d06746ac12949b6a855b8fe05ce67524576b80189eed7447f"
+    },
+    "poster": {
+      "file": "onespace-edu-station-poster.webp",
+      "title": "EDU Station studio view",
+      "sha256": "b79b1be7c001eabc3ab5eec7497d007aa01d8ac70ad3e88626647de5bf1a33fb"
+    }
+  },
+  "frame": {
+    "model": {
+      "file": "onespace-frame-model.glb",
+      "title": "FRAME interactive 3D model",
+      "sha256": "bb2d87db2ebe3787a122854f1eba4b7366d6353dfc4afeeafaf63e90d8d6dbd2"
+    },
+    "original": {
+      "file": "onespace-frame-original.png",
+      "title": "FRAME product render 10002",
+      "sha256": "51e5d3f95629d415809c307ac73c5a6a99e5ef8210507ce4ff188e12bfa3c4d7"
+    },
+    "poster": {
+      "file": "onespace-frame-poster.webp",
+      "title": "FRAME product view",
+      "sha256": "1f1ab5f458fb24715a59d8df35d0e127a596de87e31fc0370caae707a5b4f876"
+    }
+  },
+  "check": {
+    "model": {
+      "file": "onespace-check-model.glb",
+      "title": "CHECK interactive 3D model",
+      "sha256": "b1253f1c00363bfa93690a8da64c16ac89cfc2e8f97c4d7bf1af742b18c19625"
+    },
+    "original": {
+      "file": "onespace-check-original.png",
+      "title": "CHECK product render 10003",
+      "sha256": "cae53feca123ecd19eb71bb38c6a23688f7c3235f1ba94c15cfd628d4fe09f13"
+    },
+    "poster": {
+      "file": "onespace-check-poster.webp",
+      "title": "CHECK product view",
+      "sha256": "602fd31181d1f94d14172c0c04ad4d139ecae5d7f45045a506474b9ff16c0dd9"
+    }
+  },
+  "touch": {
+    "model": {
+      "file": "onespace-touch-model.glb",
+      "title": "TOUCH interactive 3D model",
+      "sha256": "73a41661e8b61288bf4c4c5ec7f66c8e986103b8d259ce6f150d2ee4631b4cae"
+    },
+    "original": {
+      "file": "onespace-touch-original.png",
+      "title": "TOUCH product render 10008",
+      "sha256": "6a6277ab9348486a97edb6b8832793bf528fcb6bc916693432caa945f4e6a8a8"
+    },
+    "poster": {
+      "file": "onespace-touch-poster.webp",
+      "title": "TOUCH product view",
+      "sha256": "0a227f2f2a561a30856b8497262ade1a672217b20282a84a10e577e65ede6b7c"
+    }
+  },
+  "way": {
+    "model": {
+      "file": "onespace-way-model.glb",
+      "title": "WAY interactive 3D model",
+      "sha256": "4e2ddc5f6534c6538024be31f3e47f0f50652f082f063ce860c4948597283556"
+    },
+    "original": {
+      "file": "onespace-way-original.png",
+      "title": "WAY product render 10004",
+      "sha256": "cbfdaa98725bdd5ca3ddd127d0607d0a689d8333a5e59aee7ca5688828edc827"
+    },
+    "poster": {
+      "file": "onespace-way-poster.webp",
+      "title": "WAY product view",
+      "sha256": "c2e5831c88e3bceafd3b74c3cd2196be65ad6ae69d965ae4d8a1cf73af313847"
+    }
+  },
+  "mediawall-mobile": {
+    "model": {
+      "file": "onespace-mediawall-mobile-model.glb",
+      "title": "MEDIAWALL Mobile interactive 3D model",
+      "sha256": "52e78209064779c88f77f680da66f7ae63ac5a65ea9d34dc9c5cc6d367de4513"
+    },
+    "original": {
+      "file": "onespace-mediawall-mobile-original.png",
+      "title": "MEDIAWALL Mobile product render 10007",
+      "sha256": "693f755bdf2880656fecfacdaba03d5f856e31d5725db0dda6c0f91a5288ad77"
+    },
+    "poster": {
+      "file": "onespace-mediawall-mobile-poster.webp",
+      "title": "MEDIAWALL Mobile product view",
+      "sha256": "cb40cbd9bb0bbc92f65133b69fa8bfa42d2daa215a41aa530b72bda38461da9e"
+    }
+  },
+  "move-edu": {
+    "model": {
+      "file": "onespace-move-edu-model.glb",
+      "title": "MOVE Edu interactive 3D model",
+      "sha256": "8ebf07b7c04d5880234da8b74dac4329dcf0c3fa10f2fe5f8f2e85d478b53499"
+    },
+    "original": {
+      "file": "onespace-move-edu-original.png",
+      "title": "MOVE Edu product render 10006",
+      "sha256": "ee2f6e2d9bb5d93982472c0c2564989b56c902321076319d8358c5143c6d74da"
+    },
+    "poster": {
+      "file": "onespace-move-edu-poster.webp",
+      "title": "MOVE Edu product view",
+      "sha256": "092ce2b2bcdf39fe906d32051c6aa815f9d73c87890215cfb4c5985e53c3192c"
+    }
+  },
+  "move": {
+    "model": {
+      "file": "onespace-move-model.glb",
+      "title": "MOVE interactive 3D model",
+      "sha256": "decb565fe9218261da91286f381ac902e14e02278fde2a813b45e1ad19103d3f"
+    },
+    "original": {
+      "file": "onespace-move-original.png",
+      "title": "MOVE product render 10005",
+      "sha256": "be6bed4afb43f169795aae21ca273a8039e5a7bf14b0c2b9b871e149942ac7c9"
+    },
+    "poster": {
+      "file": "onespace-move-poster.webp",
+      "title": "MOVE product view",
+      "sha256": "935910f5be3a13098780cdc2fbc0a78840055fe364a1f6c35b77279e361020c6"
+    }
+  },
+  "move-duo": {
+    "model": {
+      "file": "onespace-move-duo-model.glb",
+      "title": "MOVE Duo interactive 3D model",
+      "sha256": "cb0d7a301530db39177d92ac5c9039f86061518e8e8c4517d5f4b5b621123938"
+    },
+    "poster": {
+      "file": "onespace-move-duo-poster.webp",
+      "title": "MOVE Duo studio view",
+      "sha256": "b202ba22c4964ff4c02b9cf04da431248d385d44b1d41647c8edb333534bd510"
+    }
+  },
+  "nexus-compact": {
+    "model": {
+      "file": "onespace-nexus-compact-model.glb",
+      "title": "NEXUS Compact interactive 3D model",
+      "sha256": "b5f56dca0f96124918c9cef85fc26127be9f3049e36a18c7e25baae48f0c7559"
+    },
+    "poster": {
+      "file": "onespace-nexus-compact-poster.webp",
+      "title": "NEXUS Compact studio view",
+      "sha256": "da4af1064e700d1a12593568cf9b85bf17b5443424854e1a51d9af66b1d27fbd"
+    }
+  },
+  "nexus-edu": {
+    "model": {
+      "file": "onespace-nexus-edu-model.glb",
+      "title": "NEXUS Edu interactive 3D model",
+      "sha256": "8a455426d35a4648a7831b4e22be68df49f8ef3838fb595e1bb5858bf8b9d524"
+    },
+    "poster": {
+      "file": "onespace-nexus-edu-poster.webp",
+      "title": "NEXUS Edu studio view",
+      "sha256": "e18b0ad5eabeed930f0c6cb2d0a8c498449002c5412aa3804b2e3b1e8b27e4a7"
+    }
+  },
+  "nexus-wall": {
+    "model": {
+      "file": "onespace-nexus-wall-model.glb",
+      "title": "NEXUS Wall interactive 3D model",
+      "sha256": "4874e9891475958db010a0d84cd63a2bd046139d3e10ede2e4bbe83f189e379d"
+    },
+    "poster": {
+      "file": "onespace-nexus-wall-poster.webp",
+      "title": "NEXUS Wall studio view",
+      "sha256": "6964372e2f6ed2801f6773a7e373e84e923621fc71212389d0fc8f088880e1c2"
+    }
+  },
+  "pivot": {
+    "model": {
+      "file": "onespace-pivot-model.glb",
+      "title": "PIVOT interactive 3D model",
+      "sha256": "7646c182d943d0731b8966b762bd44d4b778f7e272cbc532a6d6532ca29e1a74"
+    },
+    "poster": {
+      "file": "onespace-pivot-poster.webp",
+      "title": "PIVOT studio view",
+      "sha256": "138773e4effd8faa8d97b109198503c0b2a06e5cc18113c2d4125f41e635a57a"
+    }
+  },
+  "arc-lite": {
+    "model": {
+      "file": "onespace-arc-lite-model.glb",
+      "title": "ARC Lite interactive 3D model",
+      "sha256": "b975d7711eb724579ecf505d1ee0c01b18e2e57a38c31c28c168d9dfd15dac56"
+    },
+    "poster": {
+      "file": "onespace-arc-lite-poster.webp",
+      "title": "ARC Lite studio view",
+      "sha256": "0d45ed38525a5dc8e3959eb6741054876509e8ce52f751b572750136de96a2dd"
+    }
+  },
+  "arc": {
+    "model": {
+      "file": "onespace-arc-model.glb",
+      "title": "ARC interactive 3D model",
+      "sha256": "29d910b334549edb4a3e3f90f3440367cdd5518907a6191d2734e9143b175aa1"
+    },
+    "poster": {
+      "file": "onespace-arc-poster.webp",
+      "title": "ARC studio view",
+      "sha256": "ba1ba70f3d7fa4787f7b382400ea905e1b1604c0abac25f447eb6c817566f696"
+    }
+  },
+  "vista": {
+    "model": {
+      "file": "onespace-vista-model.glb",
+      "title": "VISTA interactive 3D model",
+      "sha256": "a929f1d386ad77df3a06164af42d25ef2d92fdd1b4a7bb203df781d43b575804"
+    },
+    "poster": {
+      "file": "onespace-vista-poster.webp",
+      "title": "VISTA studio view",
+      "sha256": "af9e9bca2b2642e934d55c6052ead45deb52f2b8b5400a10f47c01da5dcb5846"
+    }
+  }
+}

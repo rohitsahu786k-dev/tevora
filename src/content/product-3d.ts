@@ -32,6 +32,7 @@ export type ShowcaseModel = {
   /** High-resolution, tightly framed studio render for hero use. */
   studio: string;
   views: ModelView[];
+  details: { hotspotId: string; src: string }[];
   hotspots: ProductHotspot[];
 };
 
@@ -100,6 +101,14 @@ const workstationHotspots = (
   ),
 ];
 
+// Each detail render uses a camera aimed at the corresponding model hotspot.
+const detailHotspots: Record<string, string[]> = {
+  "huddle-table": ["screen", "modules", "rail"],
+  "center-hub": ["display", "controls", "housing"],
+  "dynamic-xe": ["displays", "screen", "light"],
+};
+const consoleDetails = ["displays", "rail", "worktop"];
+
 const model = (
   id: string,
   name: string,
@@ -117,6 +126,10 @@ const model = (
     src: `/media/products/3d/${id}/${view.key}.webp`,
   })),
   hotspots,
+  details: (detailHotspots[id] ?? consoleDetails).map((hotspotId) => ({
+    hotspotId,
+    src: `/media/products/3d/${id}/detail-${hotspotId}.webp`,
+  })),
 });
 
 export const showcaseModels: Record<string, ShowcaseModel> = {
@@ -258,6 +271,57 @@ export const showcaseModels: Record<string, ShowcaseModel> = {
       ),
     ],
   ),
+  "huddle-table": {
+    ...model(
+      "huddle-table",
+      "HUDDLE Collaboration Table",
+      "Rounded meeting table with an upright display panel",
+      [
+        hotspot(
+          "screen",
+          1,
+          "Shared display",
+          "The screen faces down the length of the table, keeping the presentation visible from either side.",
+          "0.014m 1.34m -0.738m",
+          "0 0 1",
+        ),
+        hotspot(
+          "camera",
+          2,
+          "Camera position",
+          "The camera sits above the centre of the display, facing the meeting area.",
+          "0.014m 1.71m -0.748m",
+          "0 0 1",
+        ),
+        hotspot(
+          "surface",
+          3,
+          "Rounded worktop",
+          "The top extends from the display panel and curves around the far end.",
+          "0.18m 0.75m 0.55m",
+          "0 1 0",
+        ),
+        hotspot(
+          "modules",
+          4,
+          "Tabletop modules",
+          "Five circular modules run down the centre of the worktop, leaving space for laptops and notes on both sides.",
+          "0.014m 0.77m -0.16m",
+          "0 1 0",
+        ),
+        hotspot(
+          "rail",
+          5,
+          "Wraparound foot rail",
+          "A low metal rail follows the curve of the pedestal beneath the rounded end of the table.",
+          "0.014m 0.17m 0.75m",
+          "0 0 1",
+        ),
+      ],
+    ),
+    poster: "/media/products/huddle-table/hero.webp",
+    studio: "/media/products/3d/huddle-table/hero.webp",
+  },
 };
 
 type ModelSet = { models: string[]; defaults?: Record<string, string> };
@@ -274,7 +338,9 @@ export const productModelSets: Record<string, ModelSet> = {
       "techdesk-pro": "xlat-ze",
     },
   },
-  "collaboration-tables": { models: ["center-hub"] },
+  "collaboration-tables": {
+    models: ["center-hub"],
+  },
 };
 
 export const allShowcaseModelIds = Object.keys(showcaseModels);
@@ -284,16 +350,26 @@ export type ProductShowcase = {
   defaultId: string;
 };
 
-export function getProductShowcase(product: {
-  slug: string;
-  family: string;
-}): ProductShowcase | null {
+export function getProductShowcase(
+  product: {
+    slug: string;
+    family: string;
+  },
+  scope: "all" | "family" = "all",
+): ProductShowcase | null {
   const set = productModelSets[product.family];
-  const models = allShowcaseModelIds
+  const modelIds =
+    product.slug === "huddle-table"
+      ? ["huddle-table"]
+      : (set?.models ?? (scope === "all" ? allShowcaseModelIds : []));
+  const models = modelIds
     .map((id) => showcaseModels[id])
     .filter((item): item is ShowcaseModel => Boolean(item));
   if (!models.length) return null;
-  const preferred = set?.defaults?.[product.slug] ?? set?.models[0];
+  const preferred =
+    product.slug === "huddle-table"
+      ? product.slug
+      : (set?.defaults?.[product.slug] ?? set?.models[0]);
   const defaultId =
     preferred && models.some((item) => item.id === preferred)
       ? preferred

@@ -1,9 +1,6 @@
 export default function Loading() {
   return (
-    <main
-      id="main-content"
-      className="site-content min-h-screen py-20"
-    >
+    <main id="main-content" className="site-content min-h-screen py-20">
       <div className="grid animate-pulse gap-10 motion-reduce:animate-none lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="bg-surface-muted h-4 w-32" />

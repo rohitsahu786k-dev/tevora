@@ -1,3 +1,4 @@
+import { ButtonControl } from "@/components/ui/button";
 import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { ArrowRight, Download, ImageIcon, type LucideIcon } from "lucide-react";
@@ -8,12 +9,7 @@ export function Container({
   className,
   ...props
 }: ComponentPropsWithoutRef<"div">) {
-  return (
-    <div
-      className={cn("site-content", className)}
-      {...props}
-    />
-  );
+  return <div className={cn("site-content", className)} {...props} />;
 }
 export function Section({
   className,
@@ -282,7 +278,7 @@ export function IconButton({
   ...props
 }: ComponentPropsWithoutRef<"button"> & { label: string; icon: LucideIcon }) {
   return (
-    <button
+    <ButtonControl
       aria-label={label}
       className={cn(
         "border-line bg-surface hover:border-graphite hover:bg-surface-muted inline-flex size-11 items-center justify-center border transition-colors",
@@ -291,6 +287,6 @@ export function IconButton({
       {...props}
     >
       <Icon aria-hidden className="size-4" />
-    </button>
+    </ButtonControl>
   );
 }

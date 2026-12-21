@@ -17,8 +17,26 @@ describe("local 3D showcase models", () => {
       expect(existsSync(publicPath(model.src)), model.src).toBe(true);
       expect(existsSync(publicPath(model.poster)), model.poster).toBe(true);
       expect(existsSync(publicPath(model.studio)), model.studio).toBe(true);
+      expect(model.views.map((view) => view.key)).toEqual([
+        "hero",
+        "front",
+        "side",
+        "left",
+        "rear",
+        "top",
+      ]);
       for (const view of model.views)
         expect(existsSync(publicPath(view.src)), view.src).toBe(true);
+    }
+  });
+
+  it("pairs each engineering card with its own render and hotspot", () => {
+    for (const model of Object.values(showcaseModels)) {
+      expect(new Set(model.details.map((item) => item.src)).size).toBe(3);
+      for (const { hotspotId, src } of model.details) {
+        expect(model.hotspots.some((spot) => spot.id === hotspotId)).toBe(true);
+        expect(existsSync(publicPath(src)), src).toBe(true);
+      }
     }
   });
 

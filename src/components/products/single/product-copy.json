@@ -1,0 +1,344 @@
+{
+  "techdesk-pro": {
+    "title": "Multi-Display Technical Workstation",
+    "intro": "Arrange the screens you check most often directly ahead and leave the side positions for reference feeds. Plan a separate reach zone for specialist controls.",
+    "question": "Which devices need space beside the keyboard?",
+    "answer": "List any switchers, control pads, audio interfaces or test instruments you operate during a shift. Measure them with their connectors in place and leave room for your mouse hand."
+  },
+  "techdesk": {
+    "title": "Technical Desk for Specialist Equipment",
+    "intro": "Give test equipment and everyday computer work separate places on one desk. Trace the leads from each instrument to its power and data connections before fixing the layout.",
+    "question": "Where will I connect test equipment?",
+    "answer": "Mark the port location on each instrument and the destination of each lead. Keep frequently changed leads accessible from the seated position and permanent connections clear of the work area."
+  },
+  "monitor": {
+    "title": "Monitoring Workstation for Operations Teams",
+    "intro": "Keep live feeds visible while an operator reviews an alert or records an incident. Prioritise the screens that need an immediate response.",
+    "question": "How should I arrange live feeds?",
+    "answer": "Put the feed that triggers action in the primary viewing position. Group related cameras together and keep a separate area for incident logs."
+  },
+  "studio": {
+    "title": "Editing and Media Production Workstation",
+    "intro": "Keep the timeline and preview in view together. Reserve space beside the keyboard for a control surface and check that the speakers have a clear path to the listening position.",
+    "question": "Where should I put the editing controls?",
+    "answer": "Keep the transport controls on the side of your dominant hand. Check the reach to the outermost dial without moving the keyboard out of its normal position."
+  },
+  "analyst": {
+    "title": "Multi-Screen Analyst Workstation",
+    "intro": "Compare a live dashboard with source data without switching windows. Place the main screen straight ahead and angle the reference screens around it.",
+    "question": "How should I position reference screens?",
+    "answer": "Use the screen you read most as the starting point. Place reference displays on either side and check that each can be read from your normal sitting position."
+  },
+  "focus": {
+    "title": "Collaboration Wall for Team Workspaces",
+    "intro": "Give a project team a visible place to review work together. Position the shared screen so people can gather around it without blocking a route through the office.",
+    "question": "Where should a team gather around the display?",
+    "answer": "Choose a spot where the team can stand back far enough to see the whole display. Leave a separate path for colleagues passing behind the group."
+  },
+  "shift": {
+    "title": "Mobile Room Divider for Flexible Spaces",
+    "intro": "Divide a workshop into smaller groups, then open the room for a presentation. Mark where the divider will park when the whole floor is in use.",
+    "question": "Where can the divider park between sessions?",
+    "answer": "Mark a parking area outside door swings and circulation paths. Compare the folded or stored dimensions of your chosen configuration with that area."
+  },
+  "boundary": {
+    "title": "Space Divider for Open Work Areas",
+    "intro": "Separate a discussion area from nearby desks. Check seated sightlines across the proposed boundary and leave a clear entrance to each zone.",
+    "question": "How much room should I leave around the divider?",
+    "answer": "Measure the space people need to enter each zone carrying their usual equipment. Include the depth of the divider base and nearby chairs in the floor plan."
+  },
+  "mediawall-mobile": {
+    "title": "Mobile Media Wall for Training Rooms",
+    "intro": "Move a shared display between a breakout area and a presentation space. Measure the narrowest doorway and plan a power connection at each stopping point.",
+    "question": "Can the wall move between rooms?",
+    "answer": "Measure the assembled unit against the narrowest doorway, lift and corner along the route. Ask for the transport dimensions before assuming it can pass through."
+  },
+  "mediawall": {
+    "title": "Integrated Display Wall for Meeting Spaces",
+    "intro": "Plan the screen, supporting equipment and adjacent furniture as a single wall elevation. Leave a route for technicians to reach the display connections.",
+    "question": "What belongs on the wall elevation?",
+    "answer": "Show the screen edges, viewing height, power outlets, cable entries and adjacent doors. Include the access area required for equipment servicing."
+  },
+  "core-rack": {
+    "title": "Rack Equipment Enclosure for AV Systems",
+    "intro": "Group rack equipment in installation order. Allow for connector depth, airflow and a way to remove a unit without disturbing neighbouring cables.",
+    "question": "How do I size a rack enclosure?",
+    "answer": "Add the rack units used by the equipment, cable organisers and ventilation gaps. Check the deepest device with its rear connectors attached."
+  },
+  "core-mobile": {
+    "title": "Mobile AV Equipment Enclosure",
+    "intro": "Keep shared hardware together as it moves between training rooms. Identify which leads stay connected in transit and which reconnect at the destination.",
+    "question": "What needs to travel with the equipment?",
+    "answer": "List the hardware that stays with the enclosure, any removable accessories and the leads needed at each destination. Confirm how each component will be secured for transport."
+  },
+  "core-wall": {
+    "title": "Wall-Mounted AV Equipment Enclosure",
+    "intro": "Move local hardware off the floor and closer to the display. Check wall construction and leave enough room for service access beside the enclosure.",
+    "question": "What should I check on the mounting wall?",
+    "answer": "Share the wall material, fixing locations and position of concealed services with the installation team. Ask them to confirm the loaded enclosure can be supported."
+  },
+  "core-compact": {
+    "title": "Compact Enclosure for Codecs and Mini PCs",
+    "intro": "Place a codec or small computer close to the screen it supports. Include the power adapter and connected cables when checking the space required.",
+    "question": "Will a mini PC and its adapter fit?",
+    "answer": "Measure the computer and power supply together with the cables fitted. Compare those dimensions and the specified ventilation gaps with the internal drawing."
+  },
+  "core": {
+    "title": "AV and IT Equipment Enclosure",
+    "intro": "Bring room hardware and its connections into one accessible location. Decide which controls users need every day and which should stay behind a door.",
+    "question": "How will technicians reach the hardware?",
+    "answer": "Mark which ports need regular access and where covers or doors must open. Review the removal path for the largest device before agreeing on placement."
+  },
+  "dock": {
+    "title": "Tabletop Tablet Dock for Shared Controls",
+    "intro": "Give a shared tablet a consistent home on a counter or meeting table. Check viewing angle, case thickness and access to the charging port.",
+    "question": "Will a tablet fit with its case on?",
+    "answer": "Send the tablet model and its dimensions with the case fitted. Check the charging connector, corner profile and any buttons covered by the case."
+  },
+  "schedule": {
+    "title": "Room Booking Panel Enclosure",
+    "intro": "Show room availability where people approach the door. Check that the open door leaves the panel visible and that the network cable can reach the mounting point.",
+    "question": "Which side of the door should the panel go on?",
+    "answer": "Choose the side visible as people approach the room. Test the position with the door open and closed and check that people using the panel can stand clear of traffic."
+  },
+  "panel-wall": {
+    "title": "Wall-Mounted Touch Panel Enclosure",
+    "intro": "Place lighting and display controls where someone can reach them on entering the room. Confirm the panel cutout and the wall depth behind it.",
+    "question": "What wall depth does my touch panel need?",
+    "answer": "Use the manufacturer’s drawing for the recessed body and allow space for the connected plug and cable bend. Confirm the available depth before cutting the wall."
+  },
+  "panel-desk": {
+    "title": "Desktop Touch Panel Housing",
+    "intro": "Keep call and presentation controls within reach of the meeting host. Check the viewing angle from a seated position and trace the cable below the worktop.",
+    "question": "Where should the controller sit on the table?",
+    "answer": "Place it within reach of the usual host without blocking the laptop or shared notes. Test glare and viewing angle from both adjacent chairs."
+  },
+  "panel": {
+    "title": "Freestanding Touch Panel Stand",
+    "intro": "Put room controls beside a presenter or near the entrance without using the meeting table. Plan the approach from both sides and a protected cable route to the base.",
+    "question": "Where can a freestanding controller go?",
+    "answer": "Choose a position near the entrance or meeting host with a clear approach. Identify a nearby service point so the power lead stays out of the walking route."
+  },
+  "check": {
+    "title": "Visitor Check-In Kiosk",
+    "intro": "Give visitors a dedicated place to register before they reach reception. Allow space to step forward, use the screen and move aside after check-in.",
+    "question": "How should I plan a check-in queue?",
+    "answer": "Separate the waiting line from the area where one visitor enters details. Leave a clear route from the kiosk to reception and space for someone to ask for assistance."
+  },
+  "way": {
+    "title": "Wayfinding Kiosk for Maps and Directories",
+    "intro": "Place a portrait directory at the point where visitors choose a route. Check the map from the entrance and allow room to stop without interrupting through traffic.",
+    "question": "Where should I position a digital directory?",
+    "answer": "Place it before a route branches, facing people arriving from the entrance. Check that the map is readable under the lighting at that location."
+  },
+  "touch-mini": {
+    "title": "Compact Tablet Kiosk for Self-Service",
+    "intro": "Set up a short sign-in or booking task where counter space is limited. Match the tablet body, charging lead and orientation to the proposed housing.",
+    "question": "Which tablet measurements do I need?",
+    "answer": "Share the body width, height and thickness, including any case. Include the location of the camera, buttons and charging port."
+  },
+  "touch-wall": {
+    "title": "Wall-Mounted Self-Service Kiosk",
+    "intro": "Offer visitors a place to look up information along a corridor. Check the approach to the screen and the space behind the wall for power and data.",
+    "question": "How do I keep the walkway clear?",
+    "answer": "Check the depth of the installed unit and the space a visitor occupies while using it. Keep the queue away from doors and corridor junctions."
+  },
+  "touch": {
+    "title": "Freestanding Touchscreen Kiosk",
+    "intro": "Give visitors a dedicated screen for forms, information or self-service. Test the highest and lowest touch targets with the people who will use the kiosk.",
+    "question": "How should I check touchscreen reach?",
+    "answer": "Test the first and last screens of the actual interface with seated and standing users. Include controls near the corners and any physical peripherals."
+  },
+  "flex-mobile": {
+    "title": "Mobile Classroom Table",
+    "intro": "Move from rows to small groups during a lesson. Sketch both layouts and check the route each table takes when chairs and bags are still in the room.",
+    "question": "How do we change the classroom layout?",
+    "answer": "Draw the two most common arrangements with chairs included. Check the path each table takes and where power leads will be disconnected before moving."
+  },
+  "flex": {
+    "title": "Flexible Learning Table for Classrooms",
+    "intro": "Plan a classroom for individual work and paired exercises. Choose power locations that remain usable when tables are grouped together.",
+    "question": "Can students use devices in both layouts?",
+    "answer": "Mark every seat in both arrangements and the outlets each device will use. Keep leads off the paths between groups."
+  },
+  "lab": {
+    "title": "Technology Bench for Teaching Labs",
+    "intro": "Separate the demonstration area from the places students work with equipment. List each instrument, its connections and the clear surface it needs.",
+    "question": "How much bench space does each instrument need?",
+    "answer": "Start with the instrument footprint, then add space to insert samples, read the controls and connect cables. Include any clearance required by its manufacturer."
+  },
+  "learn": {
+    "title": "Student Collaboration Table",
+    "intro": "Give students a place to compare notes and share a device. Plan a seat for each group member and keep the middle of the table clear for shared work.",
+    "question": "How many students can work together?",
+    "answer": "Lay out a laptop or notebook for each learner at the proposed scale. Leave a central area for a shared prototype or worksheet before counting the seats."
+  },
+  "edu": {
+    "title": "Teaching Desk for Classroom Technology",
+    "intro": "Keep lesson materials, a laptop and room controls within reach of the instructor. Check the view towards the students from the normal teaching position.",
+    "question": "Which devices should be within reach?",
+    "answer": "Prioritise the controls used while speaking, such as a laptop, document camera and display controller. Keep less frequently used equipment outside the main writing area."
+  },
+  "link-modular": {
+    "title": "Modular Training and Collaboration Tables",
+    "intro": "Arrange separate table sections for a workshop, then regroup them for a training session. Check where the joins fall relative to chairs and power outlets.",
+    "question": "Which table layouts should I plan for?",
+    "answer": "Share a plan for your largest group and another for the smallest breakout session. Include chair positions and power access in each plan."
+  },
+  "link": {
+    "title": "Team Collaboration Table",
+    "intro": "Give project teams a shared surface for laptops, samples and drawings. Keep the centre available for group work by placing connections near the people using them.",
+    "question": "How do I leave space for shared materials?",
+    "answer": "Measure the largest drawing or sample that the team regularly reviews. Reserve that space in the centre before adding laptops and charging points."
+  },
+  "huddle": {
+    "title": "Collaboration Table for Small Meeting Rooms",
+    "intro": "Review a drawing, share a pitch or join a video call around one table. HUDDLE places the screen at the head of a rounded worktop so people on both sides can follow along.",
+    "question": "How many people can sit at HUDDLE?",
+    "answer": "The layout depends on chair width and the available space at the rounded end. A floor plan helps the team confirm the seating arrangement."
+  },
+  "converge": {
+    "title": "Video Conference Table for Hybrid Meetings",
+    "intro": "Check the camera view from the nearest and farthest seats. A table layout that keeps faces in frame also needs room for laptops and a clear view of shared content.",
+    "question": "How can I check camera coverage?",
+    "answer": "Use the proposed camera model to test a view with people at the nearest and farthest seats. Check that faces remain visible with laptop screens open."
+  },
+  "forum": {
+    "title": "Boardroom Table with Power and AV Integration",
+    "intro": "Bring power and presentation connections to the seats that need them. Plan the central cable route around the floor box and the position of the meeting host.",
+    "question": "Where should the boardroom floor box go?",
+    "answer": "Locate it against the approved table base drawing and the route to the central connections. Confirm the final position before floor work begins."
+  },
+  "nexus-wall": {
+    "title": "Wall-Mounted AV Credenza",
+    "intro": "Keep the floor clear beneath the display and place equipment near the wall connections. Confirm the supporting wall and the clearance needed to open the cabinet.",
+    "question": "What should I check before wall mounting?",
+    "answer": "Confirm the wall structure, loaded cabinet weight and fixing details with the installer. Mark outlets and cable entries relative to the proposed mounting height."
+  },
+  "nexus-edu": {
+    "title": "Classroom AV Credenza",
+    "intro": "Store shared teaching equipment near the main display. Separate the devices instructors use between lessons from hardware that only technicians need to reach.",
+    "question": "Can instructors reach everyday equipment?",
+    "answer": "Identify the devices staff use every day and mark their positions on the cabinet drawing. Check whether a door needs to stay open while equipment is in use."
+  },
+  "nexus-rack": {
+    "title": "AV Credenza for Rack Equipment",
+    "intro": "Fit rack hardware into a furnished meeting room. Check the deepest unit with its connectors attached and plan how a technician will slide it out.",
+    "question": "What determines the rack depth?",
+    "answer": "Use the deepest installed device as the starting point. Add the connectors, cable bend and service space behind it, then check the clear internal depth."
+  },
+  "nexus-compact": {
+    "title": "Compact AV Credenza for Small Rooms",
+    "intro": "Place a small set of meeting devices beneath or beside a screen. Measure the available wall length and check door clearance against the nearest chair.",
+    "question": "Will the cabinet open beside the seating?",
+    "answer": "Draw the full door opening and the position of an occupied chair on the same plan. Check that a technician can still reach the equipment."
+  },
+  "nexus": {
+    "title": "Technology Credenza for AV Equipment",
+    "intro": "Keep meeting room hardware behind cabinet doors while retaining access for maintenance. Plan cable entry and ventilation around the devices inside.",
+    "question": "How can I plan equipment ventilation?",
+    "answer": "List each device’s airflow direction and clearance requirements. Review the intake and exhaust paths together with the planned cabinet position."
+  },
+  "move-xl": {
+    "title": "Large Display Cart for Shared Spaces",
+    "intro": "Bring a larger screen into a training area or presentation room. Compare the assembled width and height with doorways along the entire route.",
+    "question": "Will a large display fit through the doorway?",
+    "answer": "Compare the assembled width and height, including the screen and accessories, with the clear door opening. Check the turn immediately before and after the doorway."
+  },
+  "move-edu": {
+    "title": "Mobile Display Cart for Classrooms",
+    "intro": "Move a shared screen between teaching areas while keeping a shelf available for lesson equipment. Check student sightlines from the back row at each stop.",
+    "question": "Where should I position the cart during a lesson?",
+    "answer": "Check the view from the outside seats and the last row. Leave space beside the cart for the teacher to demonstrate without standing in front of the screen."
+  },
+  "move-duo": {
+    "title": "Dual-Screen Mobile AV Cart",
+    "intro": "Keep remote participants on one screen and presentation material on the other. Check the combined width of both displays before planning a route between rooms.",
+    "question": "How wide will two displays be together?",
+    "answer": "Add the actual outside widths of the two displays and the gap required between them. Screen diagonals alone cannot tell you the assembled width."
+  },
+  "move-pro": {
+    "title": "Mobile Video Conferencing Cart",
+    "intro": "Bring a screen, camera and audio equipment to a shared meeting space. Plan the camera height for seated calls and check microphone coverage at the far end.",
+    "question": "Which video equipment can travel on the cart?",
+    "answer": "Provide the camera, microphone, speaker and display models. Ask the team to confirm mounting, total load and cable retention before moving the assembled cart."
+  },
+  "move": {
+    "title": "Single-Screen Mobile AV Cart",
+    "intro": "Share a display across rooms with different seating layouts. Check the turning space at each doorway and identify a power outlet near each viewing position.",
+    "question": "Where should the cart connect to power?",
+    "answer": "Choose an outlet near the final viewing position in each room. Keep the lead away from the wheels and disconnect it before relocation."
+  },
+  "frame-wall": {
+    "title": "Wall-Mounted Display Frame",
+    "intro": "Plan the display and its cables around an existing wall. Check the mounting surface, outlet positions and access to the connections behind the screen.",
+    "question": "What information do I need about the wall?",
+    "answer": "Provide the wall construction, fixing locations, power outlets and a drawing of the display mounting pattern. Include any recesses or wall finishes."
+  },
+  "frame": {
+    "title": "Display Frame with Equipment Shelves",
+    "intro": "Set the screen within a frame and keep supporting devices on the shelves below. Confirm the installation method and the space each device needs for its cables.",
+    "question": "What fits on the shelves below the screen?",
+    "answer": "Measure each device with the leads attached and compare it with the clear shelf space. Confirm allowable loads before placing equipment."
+  },
+  "vista-xl": {
+    "title": "Large-Format Display Stand",
+    "intro": "Give a larger audience a clear view of a presentation. Check screen weight and mounting pattern alongside the view from the last row.",
+    "question": "How do I check a large screen for compatibility?",
+    "answer": "Send the full display model number, outside dimensions, weight without its desktop base and mounting pattern. Ask for confirmation against the chosen stand."
+  },
+  "vista-duo": {
+    "title": "Dual Display Stand for Video Meetings",
+    "intro": "Keep the call visible beside shared content on two adjacent displays. Check both screen widths, their mounting patterns and the camera position between them.",
+    "question": "Can I use two different display models?",
+    "answer": "The two models need individual checks for width, mounting pattern, weight and screen height. Share both specification sheets before approving the arrangement."
+  },
+  "vista": {
+    "title": "Freestanding Single Display Stand",
+    "intro": "Place a screen where the group can see it without relying on a wall mount. Keep a laptop on the shelf below and check the view from the closest seat.",
+    "question": "Which screen measurements should I send?",
+    "answer": "Send the outside width and height, weight and mounting hole spacing from the display data sheet. Include any camera or soundbar you plan to add."
+  },
+  "edu-station": {
+    "title": "Instructor Station for Teaching Spaces",
+    "intro": "Give instructors one place to manage lesson materials and presentation controls. Keep the microphone close to the speaking position and check the view over the worktop.",
+    "question": "How should I position an instructor station?",
+    "answer": "Check the instructor’s view of the class while using the room controls. Allow space to step away from the station and reach the teaching display."
+  },
+  "pivot": {
+    "title": "Presentation Station for Shared Rooms",
+    "intro": "Let presenters approach the work surface from different directions. Check the space around the station and how leads will run to the room equipment.",
+    "question": "Can presenters approach from either side?",
+    "answer": "Test both approaches with the equipment in place. Check that the shelf, adjacent furniture and cable route leave enough room for the presenter."
+  },
+  "lift-access": {
+    "title": "Height-Adjustable Accessible Lectern",
+    "intro": "Plan the approach to the lectern from both seated and standing positions. Confirm knee clearance, operating reach and the required range of working heights with users.",
+    "question": "What clearances should I confirm?",
+    "answer": "Review the approach width, knee space, operating reach and preferred seated and standing heights with the intended users. Confirm these on a dimensioned drawing."
+  },
+  "lift": {
+    "title": "Height-Adjustable Presentation Station",
+    "intro": "Let different speakers work at a comfortable height. Measure the range they need and allow enough cable slack for the full travel of the work surface.",
+    "question": "How do I choose the working height range?",
+    "answer": "Measure the preferred work surface height for the shortest and tallest regular presenters. Compare both with the travel range of the proposed configuration."
+  },
+  "arc-pro": {
+    "title": "Large Presentation Station for AV Equipment",
+    "intro": "Make space for a presenter who uses several devices during a session. Group the controls by frequency of use and reserve a clear surface for notes.",
+    "question": "How can I plan for several presentation devices?",
+    "answer": "List which devices will be used simultaneously. Draw their footprints and connectors on the work surface and reserve a clear reading area for the speaker."
+  },
+  "arc": {
+    "title": "Presentation Lectern for Teaching and Talks",
+    "intro": "Keep notes, a microphone and presentation controls together on the lectern. Position the worktop so the speaker can look up from the controls and see the audience.",
+    "question": "Where should I place the lectern?",
+    "answer": "Position it so the presenter can see the audience and the main screen without standing in the projection path. Check where power and audio leads enter the room."
+  },
+  "arc-lite": {
+    "title": "Presentation Lectern with Front Display",
+    "intro": "Keep your notes on the sloped top while the front screen shows the session title or event programme. ARC Lite gives a speaker a dedicated position in a seminar room or at a lectern on stage.",
+    "question": "What can the front display show?",
+    "answer": "The front display can show a session title, speaker identification or event graphics when connected to a suitable source. Confirm the screen and playback equipment in the quote."
+  }
+}

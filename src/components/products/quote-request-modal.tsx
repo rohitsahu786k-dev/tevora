@@ -1,5 +1,9 @@
 "use client";
 
+import { ButtonControl } from "@/components/ui/button";
+import { useSelectedModel } from "./showcase/variant-store";
+import { useSaved } from "./saved";
+import Link from "next/link";
 import { X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { QuickContactForm } from "@/components/contact/quick-contact-form";
@@ -15,18 +19,28 @@ export function QuoteRequestTrigger({
   className?: string;
 }) {
   return (
-    <button
+    <ButtonControl
       type="button"
       aria-haspopup="dialog"
       onClick={() => window.dispatchEvent(new Event(quoteRequestEvent))}
       className={cn(className)}
     >
       {children}
-    </button>
+    </ButtonControl>
   );
 }
 
-export function QuoteRequestModal({ productName }: { productName: string }) {
+export function QuoteRequestModal({
+  productName: name,
+  accessorySlug,
+}: {
+  productName: string;
+  accessorySlug?: string;
+}) {
+  const [style] = useSelectedModel(accessorySlug ?? "", "");
+  const accessory = Boolean(accessorySlug);
+  const productName = accessory && style ? name + " - " + style : name;
+  const { saved } = useSaved();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -48,14 +62,14 @@ export function QuoteRequestModal({ productName }: { productName: string }) {
       }}
     >
       <div className="relative p-6 sm:p-8 md:p-10">
-        <button
+        <ButtonControl
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Close quote request form"
           className="absolute top-5 right-5 grid size-10 place-items-center rounded-full border border-black/10 bg-white text-[#111816] transition-colors hover:border-[#2f7968] hover:text-[#2f7968]"
         >
           <X aria-hidden className="size-4" />
-        </button>
+        </ButtonControl>
         <p className="text-accent pr-12 text-xs font-semibold tracking-[.15em] uppercase">
           Project enquiry / {productName}
         </p>
@@ -63,12 +77,18 @@ export function QuoteRequestModal({ productName }: { productName: string }) {
           id="quote-modal-title"
           className="mt-4 pr-12 text-[clamp(2rem,5vw,3.75rem)] leading-[.95] font-semibold tracking-[-.055em]"
         >
-          Request a quote.
+          {accessory ? "Check fit and request a quote." : "Request a quote."}
         </h2>
         <p className="text-ink-muted mt-4 max-w-xl text-sm leading-6 sm:text-base">
-          Share your contact details and project requirements. The ONESPACE
-          team will follow up about the right configuration for {productName}.
+          {accessory
+            ? "Tell us your furniture model, equipment and preferred position. Our team will review compatibility and prepare a quote."
+            : `Share your contact details and project requirements. The ONESPACE team will follow up about the right configuration for ${productName}.`}
         </p>
+        {saved.length > 0 && (
+          <Link className="text-accent my-4 block underline" href="/saved">
+            Request a quote for my saved items ({saved.length})
+          </Link>
+        )}
         <QuickContactForm
           productName={productName}
           enquiryType="Product enquiry"

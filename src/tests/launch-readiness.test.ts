@@ -19,6 +19,7 @@ describe("launch-facing brand contracts", () => {
   it("uses concrete primary-navigation terminology", () => {
     expect(mainNavigation.map((item) => item.label)).toEqual([
       "Products",
+      "Accessories",
       "Spaces",
       "Sectors",
       "Configure",

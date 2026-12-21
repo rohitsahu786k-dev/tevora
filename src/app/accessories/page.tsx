@@ -1,128 +1,101 @@
-import Image from "next/image";
+import { ManagedHero } from "@/components/cms/managed-hero";
+import { guideGrid } from "@/components/ui/guide-card";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
-import {
-  Container,
-  Eyebrow,
-  Section,
-  SectionHeader,
-} from "@/components/ui/system";
-import { accessories } from "@/content";
-import { accessoryToProducts } from "@/content/relationships";
-import { accessoryConceptMediaBySlug } from "@/content/media";
-import { routes } from "@/lib/routes";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
+import { HeroStudioImage } from "@/components/layout/inner-page-hero";
+import { ProjectCta } from "@/components/layout/project-cta";
+import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
+import { ProductCard } from "@/components/products/product-card";
+import { PrimaryButton } from "@/components/ui/button";
+import { Container } from "@/components/ui/system";
+import { accessories } from "@/content";
+import { mediaAssets } from "@/content/media";
+import { routes } from "@/lib/routes";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
+
 export function generateMetadata() {
   return createWordPressMetadata({
     title: "Accessories",
     description:
-      "Mounting, power, connectivity, cable management and equipment-support accessories for ONESPACE products.",
+      "Explore ONESPACE display mounts, equipment shelves, power modules, cable management and other accessories for technology furniture.",
     path: routes.accessories,
   });
 }
+
 export default function AccessoriesPage() {
+  const hero = mediaAssets.cableManagementAccessoryConcept;
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
-      <Section tone="dark">
-        <Container>
+      <ManagedHero
+        path="/accessories"
+        layout="studio"
+        headingId="accessories-title"
+        eyebrow="Accessories"
+        breadcrumbs={
           <Breadcrumbs
-            items={[{ label: "Home", href: "/" }, { label: "Accessories" }]}
+            items={[
+              { label: "Home", href: routes.home },
+              { label: "Accessories" },
+            ]}
           />
-          <Eyebrow className="mt-16 text-emerald-300">Accessories</Eyebrow>
-          <h1 className="type-hero mt-7 max-w-5xl">
-            Extend the product around the technology.
-          </h1>
-          <p className="type-body-lg mt-7 max-w-2xl text-white/65">
-            Accessory groups organise mounting, equipment support, power,
-            connectivity, mobility, security, accessibility and cooling
-            requirements.
-          </p>
-        </Container>
-      </Section>
-      <Section>
+        }
+        title={
+          <>
+            From screen mounts
+            <br />
+            <span className="text-ink-muted">to cable trays.</span>
+          </>
+        }
+        description="Choose how to mount your equipment, connect devices and keep cables organised. Save accessories alongside your furniture to request one project quote."
+        media={<HeroStudioImage src={hero.src} alt={hero.alt} />}
+        actions={
+          <PrimaryButton asChild>
+            <a href="#accessory-groups">
+              Browse accessories <ArrowDown className="size-4" aria-hidden />
+            </a>
+          </PrimaryButton>
+        }
+      />
+      <section
+        id="accessory-groups"
+        aria-labelledby="accessory-groups-title"
+        className="scroll-mt-20 py-12 md:py-20"
+      >
         <Container>
-          <SectionHeader
-            eyebrow="Accessory categories"
-            title="Twelve groups for configuration"
-            description="Use these groups to plan the mounting, power, cable, mobility and service details around each product."
-          />
-          <div className="border-line bg-line grid gap-px border md:grid-cols-2">
-            {accessories.map((accessory, index) => (
-              <Link
-                key={accessory.slug}
-                href={routes.accessory(accessory.slug)}
-                className="motion-card group bg-canvas hover:bg-accent-light"
-              >
-                {(() => {
-                  const media = accessoryConceptMediaBySlug[accessory.slug];
-                  return media?.kind === "image" ? (
-                    <div className="relative aspect-[4/3] overflow-hidden bg-white">
-                      <Image
-                        src={media.src}
-                        alt={media.alt}
-                        fill
-                        sizes="(min-width: 768px) 50vw, 100vw"
-                        placeholder={media.blurDataURL ? "blur" : "empty"}
-                        blurDataURL={media.blurDataURL}
-                        className="object-contain transition-transform duration-[var(--duration-slow)] ease-[var(--ease-soft)] group-hover:scale-[1.015] motion-reduce:transition-none"
-                      />
-                    </div>
-                  ) : null;
-                })()}
-                <div className="grid min-h-72 content-between p-6 md:p-8">
-                  <div className="flex justify-between gap-4">
-                    <span className="type-model text-ink-muted">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="type-series text-accent text-right">
-                      {accessoryToProducts[accessory.slug]?.length ?? 0} PRODUCT
-                      LINKS
-                    </span>
-                  </div>
-                  <div>
-                    <h2 className="type-h2">{accessory.name}</h2>
-                    <p className="type-body-sm text-ink-muted mt-4 max-w-xl">
-                      {accessory.description}
-                    </p>
-                    <span className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
-                      Explore accessories{" "}
-                      <ArrowRight
-                        aria-hidden
-                        className="size-4 transition-transform group-hover:translate-x-1"
-                      />
-                    </span>
-                  </div>
-                </div>
-              </Link>
+          <div className="border-line mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b pb-5">
+            <h2 id="accessory-groups-title" className="type-h3">
+              Accessory groups
+            </h2>
+            <Link
+              href="/saved"
+              className="text-accent inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"
+            >
+              View saved items <ArrowUpRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <ul className={guideGrid}>
+            {accessories.map((accessory) => (
+              <li key={accessory.slug} className="min-w-0">
+                <ProductCard
+                  accessory
+                  entry={accessory}
+                  href={routes.accessory(accessory.slug)}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </Container>
-      </Section>
-      <Section tone="white">
-        <Container>
-          <div className="grid gap-10 md:grid-cols-12">
-            <Eyebrow className="md:col-span-3">Compatibility</Eyebrow>
-            <div className="md:col-span-8">
-              <h2 className="type-section">
-                Check the combination, not just the category.
-              </h2>
-              <p className="type-body-lg text-ink-muted mt-6 max-w-2xl">
-                Accessory fit depends on the selected product, installed
-                equipment, room layout and service requirements.
-              </p>
-              <Link
-                href={routes.configure}
-                className="bg-brand-900 mt-8 inline-flex min-h-12 items-center px-5 text-sm font-semibold text-white"
-              >
-                Open Configure{" "}
-                <ArrowRight aria-hidden className="ml-3 size-4" />
-              </Link>
-            </div>
-          </div>
-        </Container>
-      </Section>
+      </section>
+      <ProjectCta
+        title="Will it fit"
+        accent="your furniture?"
+        description="Share your furniture model, equipment list and room layout. Our team can help you check mounting points, cable routes and clearance before you order."
+        primaryAction={{
+          href: routes.designSupport,
+          label: "Get design support",
+        }}
+      />
       <WordPressPageContent path={routes.accessories} />
     </main>
   );

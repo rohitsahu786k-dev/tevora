@@ -1,9 +1,10 @@
 "use client";
 
+import { PrimaryButton } from "@/components/ui/button";
 import { ArrowUpRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-const contactEmail = "marketing@onesapce.com";
+const contactEmail = "marketing@onepws.com";
 
 export function QuickContactForm({
   productName,
@@ -118,12 +119,9 @@ export function QuickContactForm({
         </label>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <button
-          type="submit"
-          className="bg-accent hover:bg-brand-strong inline-flex min-h-12 items-center gap-8 rounded-lg px-5 text-sm font-bold text-white transition-colors"
-        >
+        <PrimaryButton type="submit">
           Send enquiry <ArrowUpRight aria-hidden className="size-4" />
-        </button>
+        </PrimaryButton>
         <span className="type-caption text-ink-muted max-w-56">
           Opens your email application with your enquiry details.
         </span>

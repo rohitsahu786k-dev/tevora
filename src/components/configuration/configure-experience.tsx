@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  basketSubtotal,
+  formatPrice,
+  linePrice,
+  type ProductPrice,
+} from "@/lib/products/pricing";
+import { ProductCard } from "@/components/products/product-card";
+import { SaveButton } from "@/components/products/saved";
 import Link from "next/link";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,7 +26,11 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useForm, useWatch } from "react-hook-form";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import {
+  ButtonControl,
+  PrimaryButton,
+  SecondaryButton,
+} from "@/components/ui/button";
 import { SelectControl, TextField } from "@/components/forms/controls";
 import { productFamilies, sectors, spaces } from "@/content";
 import {
@@ -56,7 +68,7 @@ type BasketItem = {
   productSlug: string;
   productName: string;
   familyName: string;
-  unitPrice: number;
+  unitPrice: ProductPrice | null;
   model: string;
   finish: string;
   mobility: string;
@@ -74,55 +86,6 @@ const defaultRecommendationSlugs = [
   "arc",
   "dock",
 ];
-
-const GST_RATE = 0.18;
-const fallbackPriceByFamily: Record<string, number> = {
-  "family-presentation-stations": 185000,
-  "family-display-stands": 115000,
-  "family-mobile-av-carts": 145000,
-  "family-technology-credenzas": 225000,
-  "family-collaboration-tables": 325000,
-  "family-learning-furniture": 165000,
-  "family-interactive-kiosks": 195000,
-  "family-room-control-scheduling": 65000,
-  "family-av-equipment-enclosures": 135000,
-  "family-media-walls-space-dividers": 275000,
-  "family-technical-workstations": 245000,
-};
-
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(price);
-
-function getProductPrice(products: Product[], productSlug: string) {
-  const product = products.find((item) => item.slug === productSlug);
-  if (!product) return 0;
-  const familyBase = fallbackPriceByFamily[product.productFamily] ?? 125000;
-  const familyProducts = products.filter(
-    (item) => item.productFamily === product.productFamily,
-  );
-  const productIndex = Math.max(
-    0,
-    familyProducts.findIndex((item) => item.slug === product.slug),
-  );
-  return familyBase + productIndex * 18000;
-}
-
-function getBasketTotals(basket: BasketItem[]) {
-  const subtotal = basket.reduce(
-    (total, item) => total + item.unitPrice * item.quantity,
-    0,
-  );
-  const gst = Math.round(subtotal * GST_RATE);
-  return {
-    subtotal,
-    gst,
-    total: subtotal + gst,
-  };
-}
 
 export function ConfigureExperience({ products }: { products: Product[] }) {
   const [state, setState] = useState<OnespaceConfigurationState>(() =>
@@ -234,7 +197,7 @@ export function ConfigureExperience({ products }: { products: Product[] }) {
     (total, item) => total + item.quantity,
     0,
   );
-  const basketTotals = getBasketTotals(basket);
+  const subtotal = basketSubtotal(basket);
 
   const updateState = (update: Partial<OnespaceConfigurationState>) =>
     setState((current) => ({
@@ -263,22 +226,6 @@ export function ConfigureExperience({ products }: { products: Product[] }) {
         ? "auto"
         : "smooth",
     });
-  };
-
-  const chooseProductFromFinder = (productSlug: string) => {
-    updateState({
-      mode: "configure-product",
-      configuration: {
-        ...state.configuration,
-        productSlug,
-        accessorySlugs: [],
-      },
-    });
-    setStatus(
-      productSlug
-        ? "Product selected. Continue configuring below or add it to the basket."
-        : "Product selection cleared.",
-    );
   };
 
   const chooseProductFamilyFromFinder = (productFamily: string) => {
@@ -360,9 +307,7 @@ export function ConfigureExperience({ products }: { products: Product[] }) {
       `Reference: ${state.id}`,
       `Updated: ${state.updatedAt}`,
       `Basket items: ${basketQuantity}`,
-      `Subtotal: ${formatPrice(basketTotals.subtotal)}`,
-      `GST (${Math.round(GST_RATE * 100)}%): ${formatPrice(basketTotals.gst)}`,
-      `Total: ${formatPrice(basketTotals.total)}`,
+      `Product subtotal: ${formatPrice(subtotal)}`,
       "",
       "Use this as an order request summary for ONESPACE review. Final product selections, dimensions, pricing, lead time and compatibility are confirmed before order acceptance.",
       "",
@@ -414,7 +359,7 @@ export function ConfigureExperience({ products }: { products: Product[] }) {
       productSlug: product.slug,
       productName: product.name,
       familyName: family?.name ?? "ONESPACE product",
-      unitPrice: getProductPrice(products, product.slug),
+      unitPrice: product.price ?? null,
       model: state.configuration.model,
       finish: state.configuration.finish,
       mobility: state.configuration.mobility,
@@ -518,23 +463,11 @@ export function ConfigureExperience({ products }: { products: Product[] }) {
                 {orderReference
                   ? `Order reference ${orderReference} is ready.`
                   : basketQuantity
-                    ? `Estimated total ${formatPrice(basketTotals.total)} including GST.`
+                    ? subtotal
+                      ? `Product subtotal ${formatPrice(subtotal)}`
+                      : "Request a quote for your basket."
                     : "Your configured products will appear here as you add them."}
               </p>
-              <dl className="border-line mt-4 grid grid-cols-2 gap-3 border-t pt-3">
-                <div>
-                  <dt className="type-model text-ink-muted">Subtotal</dt>
-                  <dd className="type-body-sm mt-1 font-semibold">
-                    {formatPrice(basketTotals.subtotal)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="type-model text-ink-muted">GST</dt>
-                  <dd className="type-body-sm mt-1 font-semibold">
-                    {formatPrice(basketTotals.gst)}
-                  </dd>
-                </div>
-              </dl>
             </div>
             <PrimaryButton type="button" onClick={placeOrder} className="mt-5">
               <Send aria-hidden className="size-4" />
@@ -749,75 +682,58 @@ export function ConfigureExperience({ products }: { products: Product[] }) {
                   ({
                     product,
                     family,
-                    accessories: relatedAccessories,
+
                     reasons,
                   }) => (
-                    <motion.article
+                    <motion.div
                       key={product.slug}
                       layout
                       initial={{ opacity: 1, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="bg-surface grid overflow-hidden"
+                      className="min-w-0"
                     >
-                      <ProductThumbnail product={product} />
-                      <div className="grid min-h-[16rem] content-between p-5">
-                        <div>
-                          <span className="type-series text-accent">
-                            {family?.name}
-                          </span>
-                          <h3 className="type-h4 mt-4">{product.name}</h3>
-                          <div className="bg-accent-light mt-4 inline-flex items-baseline gap-2 px-3 py-2">
-                            <span className="type-model text-accent">
-                              Live price
-                            </span>
-                            <span className="text-lg font-semibold">
-                              {formatPrice(
-                                getProductPrice(products, product.slug),
-                              )}
-                            </span>
-                          </div>
-                          <p className="type-body-sm text-ink-muted mt-3">
-                            {product.descriptor}
-                          </p>
-                          <h4 className="type-spec-label mt-8">
-                            Why it matches
-                          </h4>
-                          <ul className="mt-3 space-y-2">
-                            {reasons.map((reason) => (
-                              <li key={reason} className="flex gap-2 text-sm">
-                                <Check
-                                  aria-hidden
-                                  className="text-accent mt-0.5 size-4 shrink-0"
-                                />
-                                {reason}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="mt-8 flex flex-wrap gap-3">
-                          <PrimaryButton
-                            type="button"
-                            onClick={() => selectProduct(product.slug)}
-                          >
-                            Configure
-                          </PrimaryButton>
-                          <SecondaryButton
-                            type="button"
-                            onClick={() => {
-                              addCurrentConfigurationToBasket(product.slug);
-                            }}
-                          >
-                            <ShoppingBag aria-hidden className="size-4" />
-                            Add to basket
-                          </SecondaryButton>
-                          <SecondaryButton asChild>
-                            <Link href={routes.product(product.slug)}>
-                              Details
-                            </Link>
-                          </SecondaryButton>
-                        </div>
-                      </div>
-                    </motion.article>
+                      <ProductCard
+                        entry={product}
+                        familyName={family?.name}
+                        href={routes.product(product.slug)}
+                        actions={
+                          <>
+                            <PrimaryButton
+                              type="button"
+                              onClick={() => selectProduct(product.slug)}
+                            >
+                              Configure
+                            </PrimaryButton>
+                            <SecondaryButton
+                              type="button"
+                              onClick={() => {
+                                addCurrentConfigurationToBasket(product.slug);
+                              }}
+                            >
+                              <ShoppingBag aria-hidden className="size-4" />
+                              Add to basket
+                            </SecondaryButton>
+                            <SaveButton
+                              slug={product.slug}
+                              title={product.name}
+                            />
+                          </>
+                        }
+                      >
+                        <h4 className="type-spec-label mt-5">Why it matches</h4>
+                        <ul className="mt-3 space-y-2">
+                          {reasons.map((reason) => (
+                            <li key={reason} className="flex gap-2 text-sm">
+                              <Check
+                                aria-hidden
+                                className="text-accent mt-0.5 size-4 shrink-0"
+                              />
+                              {reason}
+                            </li>
+                          ))}
+                        </ul>
+                      </ProductCard>
+                    </motion.div>
                   ),
                 )}
               </motion.div>
@@ -918,30 +834,6 @@ function AnswerSelect({
   );
 }
 
-function ProductThumbnail({ product }: { product: Product }) {
-  const media = getProductImage(product);
-  return (
-    <div className="relative grid aspect-[4/3] place-items-center bg-white">
-      {media?.kind === "image" ? (
-        <Image
-          src={media.src}
-          alt={media.alt}
-          fill
-          sizes="(min-width: 1024px) 24vw, (min-width: 640px) 50vw, 100vw"
-          placeholder={media.blurDataURL ? "blur" : "empty"}
-          blurDataURL={media.blurDataURL}
-          className="object-contain p-6 transition-transform duration-[var(--duration-slow)] hover:scale-[1.02]"
-        />
-      ) : (
-        <div className="text-center">
-          <Settings2 aria-hidden className="text-accent mx-auto size-7" />
-          <p className="type-model text-ink-muted mt-4">{product.name}</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
 function ConfigurationWorkspace({
   products,
   state,
@@ -1021,11 +913,9 @@ function ConfigurationWorkspace({
                 </h3>
                 {selectedProduct && (
                   <div className="bg-accent-light mt-4 inline-flex items-baseline gap-3 px-4 py-3">
-                    <span className="type-model text-accent">Live price</span>
+                    <span className="type-model text-accent">Unit price</span>
                     <span className="type-h4">
-                      {formatPrice(
-                        getProductPrice(products, selectedProduct.slug),
-                      )}
+                      {formatPrice(selectedProduct.price)}
                     </span>
                   </div>
                 )}
@@ -1040,11 +930,17 @@ function ConfigurationWorkspace({
                   Add to basket
                 </PrimaryButton>
                 {selectedProduct && (
-                  <SecondaryButton asChild>
-                    <Link href={routes.product(selectedProduct.slug)}>
-                      View product
-                    </Link>
-                  </SecondaryButton>
+                  <>
+                    <SaveButton
+                      slug={selectedProduct.slug}
+                      title={selectedProduct.name}
+                    />
+                    <SecondaryButton asChild>
+                      <Link href={routes.product(selectedProduct.slug)}>
+                        View product
+                      </Link>
+                    </SecondaryButton>
+                  </>
                 )}
               </div>
             </div>
@@ -1156,32 +1052,39 @@ function ConfigurationWorkspace({
           {availableAccessories.length ? (
             <div className="mt-3 grid gap-2">
               {availableAccessories.map((accessory) => (
-                <label
+                <div
                   key={accessory.slug}
-                  className="glass-control flex min-h-11 items-center gap-3 px-3 text-sm"
+                  className="flex items-center justify-between gap-2"
                 >
-                  <input
-                    type="checkbox"
-                    checked={state.configuration.accessorySlugs.includes(
-                      accessory.slug,
-                    )}
-                    onChange={(event) =>
-                      setField(
-                        "accessorySlugs",
-                        event.target.checked
-                          ? [
-                              ...state.configuration.accessorySlugs,
-                              accessory.slug,
-                            ]
-                          : state.configuration.accessorySlugs.filter(
-                              (slug) => slug !== accessory.slug,
-                            ),
-                      )
-                    }
-                    className="size-5 accent-[var(--color-accent)]"
+                  <label className="glass-control flex min-h-11 items-center gap-3 px-3 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={state.configuration.accessorySlugs.includes(
+                        accessory.slug,
+                      )}
+                      onChange={(event) =>
+                        setField(
+                          "accessorySlugs",
+                          event.target.checked
+                            ? [
+                                ...state.configuration.accessorySlugs,
+                                accessory.slug,
+                              ]
+                            : state.configuration.accessorySlugs.filter(
+                                (slug) => slug !== accessory.slug,
+                              ),
+                        )
+                      }
+                      className="size-5 accent-[var(--color-accent)]"
+                    />
+                    {accessory.name}
+                  </label>
+                  <SaveButton
+                    accessory
+                    slug={accessory.slug}
+                    title={accessory.name}
                   />
-                  {accessory.name}
-                </label>
+                </div>
               ))}
             </div>
           ) : (
@@ -1222,7 +1125,7 @@ function OrderBasket({
   placeOrder: () => void;
 }) {
   const itemCount = basket.reduce((total, item) => total + item.quantity, 0);
-  const totals = getBasketTotals(basket);
+  const subtotal = basketSubtotal(basket);
   return (
     <section
       id="order-basket"
@@ -1254,10 +1157,10 @@ function OrderBasket({
               : `${itemCount} configured item${itemCount === 1 ? "" : "s"} in basket.`}
           </p>
           <div className="border-line mt-5 border-t pt-4">
-            <p className="type-model text-ink-muted">Estimated total</p>
-            <p className="type-h3 mt-2">{formatPrice(totals.total)}</p>
+            <p className="type-model text-ink-muted">Product subtotal</p>
+            <p className="type-h3 mt-2">{formatPrice(subtotal)}</p>
             <p className="type-caption text-ink-muted mt-2">
-              Includes {Math.round(GST_RATE * 100)}% GST
+              Taxes and delivery will be confirmed with your quote.
             </p>
           </div>
         </div>
@@ -1295,39 +1198,39 @@ function OrderBasket({
                 <div className="text-right">
                   <p className="type-model text-ink-muted">Line total</p>
                   <p className="type-h4 mt-1">
-                    {formatPrice(item.unitPrice * item.quantity)}
+                    {formatPrice(linePrice(item.unitPrice, item.quantity))}
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-3 md:justify-end">
                   <div className="glass-control flex min-h-11 items-center">
-                    <button
+                    <ButtonControl
                       type="button"
                       className="grid size-11 place-items-center"
                       onClick={() => updateQuantity(item.id, item.quantity - 1)}
                       aria-label={`Reduce ${item.productName} quantity`}
                     >
                       -
-                    </button>
+                    </ButtonControl>
                     <span className="min-w-8 text-center text-sm font-semibold">
                       {item.quantity}
                     </span>
-                    <button
+                    <ButtonControl
                       type="button"
                       className="grid size-11 place-items-center"
                       onClick={() => updateQuantity(item.id, item.quantity + 1)}
                       aria-label={`Increase ${item.productName} quantity`}
                     >
                       +
-                    </button>
+                    </ButtonControl>
                   </div>
-                  <button
+                  <ButtonControl
                     type="button"
                     className="border-line hover:bg-brand-950 grid size-11 place-items-center border hover:text-white"
                     onClick={() => updateQuantity(item.id, 0)}
                     aria-label={`Remove ${item.productName} from basket`}
                   >
                     <Trash2 aria-hidden className="size-4" />
-                  </button>
+                  </ButtonControl>
                 </div>
               </div>
             </article>
@@ -1347,20 +1250,14 @@ function OrderBasket({
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="border-accent bg-accent-light border-l-2 p-5">
           <p className="type-body-sm font-semibold">
-            Prices are dummy live estimates for configurator testing. ONESPACE
-            will confirm final pricing, discounts, freight, installation and
-            lead time before accepting the order.
+            ONESPACE will confirm final pricing, discounts, freight,
+            installation and lead time before accepting the order.
           </p>
         </div>
         <dl className="glass-panel-strong p-5">
-          <PriceRow label="Subtotal" value={totals.subtotal} />
-          <PriceRow
-            label={`GST (${Math.round(GST_RATE * 100)}%)`}
-            value={totals.gst}
-          />
-          <div className="border-line mt-4 flex items-center justify-between border-t pt-4">
-            <dt className="type-h4">Total</dt>
-            <dd className="type-h3">{formatPrice(totals.total)}</dd>
+          <div className="flex items-center justify-between gap-4">
+            <dt className="type-h4">Product subtotal</dt>
+            <dd className="type-h3">{formatPrice(subtotal)}</dd>
           </div>
         </dl>
       </div>
@@ -1387,15 +1284,6 @@ function BasketMeta({ label, value }: { label: string; value: string }) {
       <dd className="type-caption text-ink-muted mt-1">
         {value || "To be confirmed"}
       </dd>
-    </div>
-  );
-}
-
-function PriceRow({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="flex items-center justify-between gap-4 py-2">
-      <dt className="type-body-sm text-ink-muted">{label}</dt>
-      <dd className="type-body-sm font-semibold">{formatPrice(value)}</dd>
     </div>
   );
 }

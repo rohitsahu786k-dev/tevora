@@ -1,0 +1,320 @@
+{
+  "huddle": {
+    "model": {
+      "id": 803,
+      "mime_type": "model/gltf-binary",
+      "post": 186,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-huddle-model.glb"
+    },
+    "original": {
+      "id": 804,
+      "mime_type": "image/png",
+      "post": 186,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-huddle-original.png"
+    },
+    "poster": {
+      "id": 805,
+      "mime_type": "image/webp",
+      "post": 186,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-huddle-poster.webp"
+    },
+    "original-alt": {
+      "id": 806,
+      "mime_type": "image/png",
+      "post": 186,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-huddle-original-alt.png"
+    },
+    "alternate": {
+      "id": 807,
+      "mime_type": "image/webp",
+      "post": 186,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-huddle-alternate.webp"
+    }
+  },
+  "vista-duo": {
+    "model": {
+      "id": 808,
+      "mime_type": "model/gltf-binary",
+      "post": 166,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-vista-duo-model.glb"
+    },
+    "original": {
+      "id": 809,
+      "mime_type": "image/png",
+      "post": 166,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-vista-duo-original.png"
+    },
+    "poster": {
+      "id": 810,
+      "mime_type": "image/webp",
+      "post": 166,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-vista-duo-poster.webp"
+    }
+  },
+  "edu-station": {
+    "model": {
+      "id": 811,
+      "mime_type": "model/gltf-binary",
+      "post": 164,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-edu-station-model.glb"
+    },
+    "poster": {
+      "id": 812,
+      "mime_type": "image/webp",
+      "post": 164,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-edu-station-poster.webp"
+    }
+  },
+  "frame": {
+    "model": {
+      "id": 813,
+      "mime_type": "model/gltf-binary",
+      "post": 168,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-frame-model.glb"
+    },
+    "original": {
+      "id": 814,
+      "mime_type": "image/png",
+      "post": 168,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-frame-original.png"
+    },
+    "poster": {
+      "id": 815,
+      "mime_type": "image/webp",
+      "post": 168,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-frame-poster.webp"
+    }
+  },
+  "check": {
+    "model": {
+      "id": 816,
+      "mime_type": "model/gltf-binary",
+      "post": 198,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-check-model.glb"
+    },
+    "original": {
+      "id": 817,
+      "mime_type": "image/png",
+      "post": 198,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-check-original.png"
+    },
+    "poster": {
+      "id": 818,
+      "mime_type": "image/webp",
+      "post": 198,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-check-poster.webp"
+    }
+  },
+  "touch": {
+    "model": {
+      "id": 819,
+      "mime_type": "model/gltf-binary",
+      "post": 194,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-touch-model.glb"
+    },
+    "original": {
+      "id": 820,
+      "mime_type": "image/png",
+      "post": 194,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-touch-original.png"
+    },
+    "poster": {
+      "id": 821,
+      "mime_type": "image/webp",
+      "post": 194,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-touch-poster.webp"
+    }
+  },
+  "way": {
+    "model": {
+      "id": 822,
+      "mime_type": "model/gltf-binary",
+      "post": 197,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-way-model.glb"
+    },
+    "original": {
+      "id": 823,
+      "mime_type": "image/png",
+      "post": 197,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-way-original.png"
+    },
+    "poster": {
+      "id": 824,
+      "mime_type": "image/webp",
+      "post": 197,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-way-poster.webp"
+    }
+  },
+  "mediawall-mobile": {
+    "model": {
+      "id": 825,
+      "mime_type": "model/gltf-binary",
+      "post": 211,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-mediawall-mobile-model.glb"
+    },
+    "original": {
+      "id": 826,
+      "mime_type": "image/png",
+      "post": 211,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-mediawall-mobile-original.png"
+    },
+    "poster": {
+      "id": 827,
+      "mime_type": "image/webp",
+      "post": 211,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-mediawall-mobile-poster.webp"
+    }
+  },
+  "move-edu": {
+    "model": {
+      "id": 828,
+      "mime_type": "model/gltf-binary",
+      "post": 173,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-edu-model.glb"
+    },
+    "original": {
+      "id": 829,
+      "mime_type": "image/png",
+      "post": 173,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-edu-original.png"
+    },
+    "poster": {
+      "id": 830,
+      "mime_type": "image/webp",
+      "post": 173,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-edu-poster.webp"
+    }
+  },
+  "move": {
+    "model": {
+      "id": 831,
+      "mime_type": "model/gltf-binary",
+      "post": 170,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-model.glb"
+    },
+    "original": {
+      "id": 832,
+      "mime_type": "image/png",
+      "post": 170,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-original.png"
+    },
+    "poster": {
+      "id": 833,
+      "mime_type": "image/webp",
+      "post": 170,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-poster.webp"
+    }
+  },
+  "move-duo": {
+    "model": {
+      "id": 834,
+      "mime_type": "model/gltf-binary",
+      "post": 172,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-duo-model.glb"
+    },
+    "poster": {
+      "id": 835,
+      "mime_type": "image/webp",
+      "post": 172,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-move-duo-poster.webp"
+    }
+  },
+  "nexus-compact": {
+    "model": {
+      "id": 836,
+      "mime_type": "model/gltf-binary",
+      "post": 176,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-nexus-compact-model.glb"
+    },
+    "poster": {
+      "id": 837,
+      "mime_type": "image/webp",
+      "post": 176,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-nexus-compact-poster.webp"
+    }
+  },
+  "nexus-edu": {
+    "model": {
+      "id": 838,
+      "mime_type": "model/gltf-binary",
+      "post": 178,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-nexus-edu-model.glb"
+    },
+    "poster": {
+      "id": 839,
+      "mime_type": "image/webp",
+      "post": 178,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-nexus-edu-poster.webp"
+    }
+  },
+  "nexus-wall": {
+    "model": {
+      "id": 840,
+      "mime_type": "model/gltf-binary",
+      "post": 179,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-nexus-wall-model.glb"
+    },
+    "poster": {
+      "id": 841,
+      "mime_type": "image/webp",
+      "post": 179,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-nexus-wall-poster.webp"
+    }
+  },
+  "pivot": {
+    "model": {
+      "id": 842,
+      "mime_type": "model/gltf-binary",
+      "post": 163,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-pivot-model.glb"
+    },
+    "poster": {
+      "id": 843,
+      "mime_type": "image/webp",
+      "post": 163,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-pivot-poster.webp"
+    }
+  },
+  "arc-lite": {
+    "model": {
+      "id": 844,
+      "mime_type": "model/gltf-binary",
+      "post": 799,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-arc-lite-model.glb"
+    },
+    "poster": {
+      "id": 845,
+      "mime_type": "image/webp",
+      "post": 799,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-arc-lite-poster.webp"
+    }
+  },
+  "arc": {
+    "model": {
+      "id": 846,
+      "mime_type": "model/gltf-binary",
+      "post": 156,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-arc-model.glb"
+    },
+    "poster": {
+      "id": 847,
+      "mime_type": "image/webp",
+      "post": 156,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-arc-poster.webp"
+    }
+  },
+  "vista": {
+    "model": {
+      "id": 848,
+      "mime_type": "model/gltf-binary",
+      "post": 165,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-vista-model.glb"
+    },
+    "poster": {
+      "id": 849,
+      "mime_type": "image/webp",
+      "post": 165,
+      "source_url": "https://onespace.onepws.com/wp-content/uploads/onespace-vista-poster.webp"
+    }
+  }
+}

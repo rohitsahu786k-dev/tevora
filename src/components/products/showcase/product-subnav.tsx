@@ -1,5 +1,7 @@
 "use client";
 
+import { PrimaryButton } from "@/components/ui/button";
+import { SaveButton } from "../saved";
 import { QuoteRequestTrigger } from "@/components/products/quote-request-modal";
 import { motion, useScroll, useSpring } from "motion/react";
 import { useEffect, useState } from "react";
@@ -15,12 +17,14 @@ export type SubnavLink = { id: string; label: string };
  */
 export function ProductSubnav({
   productSlug,
+  accessory,
   productName,
   links,
   modelNames,
   defaultModelId,
 }: {
   productSlug?: string;
+  accessory?: boolean;
   productName: string;
   links: SubnavLink[];
   modelNames?: Record<string, string>;
@@ -97,7 +101,9 @@ export function ProductSubnav({
     >
       <div className="site-content flex min-h-14 items-center gap-4">
         <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
-          <p className="text-base font-semibold tracking-tight">{productName}</p>
+          <p className="text-base font-semibold tracking-tight">
+            {productName}
+          </p>
           {activeModelName && (
             <span className="rounded-full bg-[#f4f5f4] px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-wide text-[#4e5854]">
               {activeModelName}
@@ -136,11 +142,22 @@ export function ProductSubnav({
             );
           })}
         </ul>
-        <QuoteRequestTrigger
-          className="hidden min-h-9 shrink-0 items-center rounded-full bg-[#111816] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#2f7968] md:inline-flex"
+        {productSlug && (
+          <div className="hidden lg:block">
+            <SaveButton
+              accessory={accessory}
+              variant={accessory ? selectedModelId : undefined}
+              slug={productSlug}
+              title={productName}
+            />
+          </div>
+        )}
+        <PrimaryButton
+          asChild
+          className="hidden min-h-9 shrink-0 px-4 text-[13px] md:inline-flex"
         >
-          Request a quote
-        </QuoteRequestTrigger>
+          <QuoteRequestTrigger>Request a quote</QuoteRequestTrigger>
+        </PrimaryButton>
       </div>
       {/* Hairline scroll progress bar */}
       <motion.div

@@ -5,7 +5,7 @@ import { cache } from "react";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { PostCard } from "@/components/posts/post-card";
-import { PrimaryButton } from "@/components/ui/button";
+import { ProjectCta } from "@/components/layout/project-cta";
 import { Container, Eyebrow, Section } from "@/components/ui/system";
 import {
   addHeadingIds,
@@ -30,10 +30,17 @@ type PostPageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: PostPageProps) {
   const { slug } = await params;
   const post = await getPost(slug);
+  const image = wordpressMediaUrl(post?.featuredImage?.node?.sourceUrl);
   return post
     ? createWordPressMetadata(
         {
           title: post.title,
+          image: image
+            ? {
+                url: image,
+                alt: post.featuredImage?.node?.altText || post.title,
+              }
+            : undefined,
           description:
             stripHtml(post.excerpt) || "Read this post from ONESPACE.",
           path: routes.post(post.slug),
@@ -208,24 +215,14 @@ export default async function PostPage({ params }: PostPageProps) {
                 </ol>
               </nav>
             )}
-            <div className="bg-brand-950 p-6 text-white">
-              <p className="type-eyebrow text-emerald-300">Plan your space</p>
-              <h2 className="type-h4 mt-3">Talk to ONESPACE design support</h2>
-              <p className="type-body-sm mt-3 text-white/70">
-                Share your room, equipment and timeline, and we will recommend a
-                configuration and prepare drawings.
-              </p>
-              <PrimaryButton
-                asChild
-                arrow
-                className="text-brand-950! mt-6 w-full bg-white!"
-              >
-                <Link href={routes.contact as never}>Discuss your project</Link>
-              </PrimaryButton>
-            </div>
           </aside>
         </div>
       </Container>
+
+      <ProjectCta
+        title="Plan your space"
+        description="Share your room, equipment and timeline, and we will recommend a configuration and prepare drawings."
+      />
 
       {related.length > 0 && (
         <Section tone="muted">

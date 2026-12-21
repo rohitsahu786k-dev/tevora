@@ -1,4 +1,5 @@
 "use client";
+import { ButtonControl } from "@/components/ui/button";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 const Viewer = dynamic(
@@ -23,12 +24,12 @@ export function DynamicModelViewer({
   return enabled ? (
     <Viewer poster={poster} alt={alt} />
   ) : (
-    <button
+    <ButtonControl
       type="button"
       onClick={() => setEnabled(true)}
       className="border-line bg-surface-muted hover:border-accent grid aspect-[4/3] w-full place-items-center border text-sm font-semibold"
     >
       <span>Load 3D view</span>
-    </button>
+    </ButtonControl>
   );
 }

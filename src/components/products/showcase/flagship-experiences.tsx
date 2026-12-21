@@ -1,11 +1,13 @@
 "use client";
 
+import { ButtonControl } from "@/components/ui/button";
 import Image from "next/image";
 import { ArrowUpRight, Check, Layers, Rotate3d } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { ShowcaseModel } from "@/content/product-3d";
 import { cn } from "@/lib/utils";
+import { CardRail } from "./card-rail";
 import { Reveal } from "./reveal";
 import { useSelectedModel } from "./variant-store";
 
@@ -129,7 +131,7 @@ export function StickyFeatureStory({
                   </span>
                   <div className="flex items-center gap-1.5" aria-hidden>
                     {items.map((item, idx) => (
-                      <button
+                      <ButtonControl
                         key={item.title}
                         type="button"
                         tabIndex={-1}
@@ -225,29 +227,21 @@ export function StickyFeatureStory({
 
 /* ── Engineering Orthographic Blueprint & Craftsmanship ─────────────── */
 
-const craftCards = [
-  {
-    eyebrow: "Materials & Surfaces",
-    title: "Built for continuous daily use.",
-    copy: "Architectural surfaces, powder-coated metalwork and natural wood finishes are specified for durability and acoustic calm.",
-    src: "/media/products/showcase/craft-materials.jpg",
-    alt: "Macro material study showing powder-coated perforated steel, solid-surface worktop edge and natural oak",
-  },
-  {
-    eyebrow: "Concealed Infrastructure",
-    title: "Zero clutter on the worktop.",
-    copy: "Planned cable channels, rear mounting rails and ventilated equipment enclosures keep room technology orderly and serviceable.",
-    src: "/media/products/showcase/craft-cable-architecture.jpg",
-    alt: "Close-up of anodized aluminum rear equipment rail and concealed cable routing channel",
-  },
-  {
-    eyebrow: "Architectural Fit",
-    title: "Designed for the entire room.",
-    copy: "Furniture proportions, sightlines and finish palettes coordinate with the room architecture rather than competing with it.",
-    src: "/media/products/showcase/craft-control-environment.jpg",
-    alt: "Contemporary technology-enabled workspace and collaboration room with coordinated technical furniture",
-  },
-];
+function modelCards(model: ShowcaseModel) {
+  return model.details.flatMap(({ hotspotId, src }) => {
+    const spot = model.hotspots.find((item) => item.id === hotspotId);
+    if (!spot) return [];
+    return [
+      {
+        eyebrow: model.name,
+        title: spot.title,
+        copy: spot.description,
+        src: spot.image || src,
+        alt: spot.imageAlt || [model.name, spot.title].join(", "),
+      },
+    ];
+  });
+}
 
 const elevationKeys = ["front", "side", "top", "rear"] as const;
 
@@ -255,21 +249,30 @@ export function EngineeringBlueprintSection({
   productSlug,
   productName,
   models,
+  stories,
   defaultModelId,
 }: {
   productSlug: string;
   productName: string;
+  stories: EditorialStoryItem[];
   models: ShowcaseModel[];
   defaultModelId: string | null;
 }) {
-  const hasEngineeringViews = models.some((model) =>
-    model.views.some((view) =>
-      elevationKeys.includes(view.key as (typeof elevationKeys)[number]),
-    ),
-  );
   const [selectedId] = useSelectedModel(productSlug, defaultModelId ?? "");
   const activeModel =
     models.find((item) => item.id === selectedId) ?? models[0] ?? null;
+
+  const craftCards = stories.length
+    ? stories.map((story) => ({
+        eyebrow: story.topic,
+        title: story.title,
+        copy: story.body,
+        src: story.media,
+        alt: story.alt,
+      }))
+    : activeModel
+      ? modelCards(activeModel)
+      : [];
   const [activeKey, setActiveKey] =
     useState<(typeof elevationKeys)[number]>("front");
 
@@ -280,8 +283,6 @@ export function EngineeringBlueprintSection({
     : [];
   const currentView =
     elevations.find((v) => v.key === activeKey) ?? elevations[0] ?? null;
-
-  if (!hasEngineeringViews) return null;
 
   return (
     <section
@@ -314,14 +315,14 @@ export function EngineeringBlueprintSection({
               id="engineering-title"
               className="mt-3 text-[clamp(2.25rem,5vw,4.25rem)] leading-[0.98] font-semibold tracking-[-0.035em] text-balance"
             >
-              {activeModel
+              {currentView
                 ? "Precision from every elevation."
-                : `Crafted for ${productName} environments.`}
+                : "Design details."}
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-white/60">
-              {activeModel
-                ? `Inspect orthographic elevations of ${activeModel.name} alongside the material and infrastructure principles behind every ONESPACE build.`
-                : "Material honesty, concealed cable architecture and serviceable enclosures designed to integrate seamlessly into modern rooms."}
+              {currentView && activeModel
+                ? `Explore the front, side, top and rear views of ${activeModel.name}${activeModel.id === productSlug ? "." : ", a representative model for this range."}`
+                : `A closer look at the ${productName}.`}
             </p>
           </Reveal>
 
@@ -334,7 +335,7 @@ export function EngineeringBlueprintSection({
               {elevations.map((view) => {
                 const selected = currentView?.key === view.key;
                 return (
-                  <button
+                  <ButtonControl
                     key={view.key}
                     type="button"
                     role="tab"
@@ -361,7 +362,7 @@ export function EngineeringBlueprintSection({
                       />
                     )}
                     {view.label}
-                  </button>
+                  </ButtonControl>
                 );
               })}
             </div>
@@ -423,21 +424,25 @@ export function EngineeringBlueprintSection({
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {craftCards.map((card, index) => (
             <Reveal
-              key={card.eyebrow}
+              key={card.title + index}
               delay={index * 0.08}
               className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.03]"
             >
-              <div className="relative aspect-[16/10] overflow-hidden">
+              <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-b from-[#e4eae8] to-[#c5cfcc]">
                 <Image
                   src={card.src}
                   alt={card.alt}
                   fill
-                  sizes="(min-width:768px) 30vw, 100vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                  sizes="(min-width:768px) 32vw, 100vw"
+                  className={
+                    stories.length
+                      ? "object-contain p-4"
+                      : "object-contain drop-shadow-[0_8px_10px_rgb(10_28_23/0.18)]"
+                  }
                 />
                 <div
                   aria-hidden
-                  className="absolute inset-0 bg-gradient-to-t from-[#080d0c]/60 via-transparent to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-[#080d0c]/15 via-transparent to-transparent"
                 />
               </div>
               <div className="p-6">
@@ -505,17 +510,23 @@ export function ModelComparisonStrip({
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <CardRail
+          label="Compare 3D models"
+          className="mx-3 mt-12 md:mx-0"
+          autoScroll
+          offsetControls
+          showPlaybackControl={false}
+        >
           {models.map((item) => {
             const isSelected = item.id === (selectedId || defaultModelId);
             return (
-              <div
+              <li
                 key={item.id}
                 className={cn(
-                  "flex flex-col rounded-[1.75rem] bg-white p-5 transition-all duration-300",
+                  "flex w-[84%] shrink-0 flex-col rounded-[1.75rem] bg-white p-5 transition-colors duration-300 ring-inset sm:w-[46%] lg:w-[30%] xl:w-[24%]",
                   isSelected
                     ? "shadow-[0_20px_50px_rgb(17_24_22/0.09)] ring-2 ring-[#2f7968]"
-                    : "ring-1 ring-black/[0.07] hover:-translate-y-1 hover:shadow-[0_18px_40px_rgb(17_24_22/0.07)]",
+                    : "ring-1 ring-black/[0.07] hover:ring-[#2f7968]/40",
                 )}
               >
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-[#f4f5f4]">
@@ -523,6 +534,7 @@ export function ModelComparisonStrip({
                     src={item.studio}
                     alt={`${item.name} — ${item.kind}`}
                     fill
+                    draggable={false}
                     sizes="(min-width:1024px) 22vw, (min-width:640px) 45vw, 90vw"
                     className="object-contain p-3"
                   />
@@ -553,7 +565,7 @@ export function ModelComparisonStrip({
                   </ul>
                 </div>
 
-                <button
+                <ButtonControl
                   type="button"
                   onClick={() => inspectModel(item.id)}
                   className={cn(
@@ -566,11 +578,11 @@ export function ModelComparisonStrip({
                   <Rotate3d aria-hidden className="size-3.5" />
                   {isSelected ? "View in 3D Studio" : `Switch to ${item.name}`}
                   <ArrowUpRight aria-hidden className="size-3.5" />
-                </button>
-              </div>
+                </ButtonControl>
+              </li>
             );
           })}
-        </div>
+        </CardRail>
       </div>
     </section>
   );

@@ -86,6 +86,7 @@ export const sectorMenuItems: MenuLink[] = sectors.map((sector) => ({
 }));
 export const mainNavigation = [
   { label: "Products", href: routes.products, menu: "products" as const },
+  { label: "Accessories", href: routes.accessories },
   { label: "Spaces", href: routes.spaces, menu: "spaces" as const },
   { label: "Sectors", href: routes.sectors, menu: "sectors" as const },
   { label: "Configure", href: routes.configure },

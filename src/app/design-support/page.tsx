@@ -1,6 +1,8 @@
+import { ManagedHero } from "@/components/cms/managed-hero";
 import Link from "next/link";
+import { ProjectCta } from "@/components/layout/project-cta";
 import { ArrowRight } from "lucide-react";
-import { EditorialHero } from "@/components/layout/editorial-hero";
+
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import {
   Container,
@@ -88,7 +90,8 @@ const supportAreas = [
 export default function DesignSupportPage() {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
-      <EditorialHero
+      <ManagedHero
+        path="/design-support"
         eyebrow="Design Support"
         headingId="design-support-title"
         title={
@@ -168,29 +171,10 @@ export default function DesignSupportPage() {
           </ol>
         </Container>
       </Section>
-      <Section tone="white">
-        <Container>
-          <div className="grid gap-10 md:grid-cols-12">
-            <Eyebrow className="md:col-span-3">Start with the brief</Eyebrow>
-            <div className="md:col-span-8">
-              <h2 className="type-section">
-                Bring the space, technology and project team together early.
-              </h2>
-              <p className="type-body-lg text-ink-muted mt-6 max-w-2xl">
-                Share the project stage, room type, known equipment and
-                coordination files. We’ll use that context to frame the next
-                technical conversation.
-              </p>
-              <PrimaryButton asChild className="mt-9">
-                <Link href={routes.contact}>
-                  Discuss Your Project{" "}
-                  <ArrowRight aria-hidden className="size-4" />
-                </Link>
-              </PrimaryButton>
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <ProjectCta
+        title="Start with the brief"
+        description="Share the project stage, room type, known equipment and coordination files. We’ll use that context to frame the next technical conversation."
+      />
       <WordPressPageContent path={routes.designSupport} />
     </main>
   );
