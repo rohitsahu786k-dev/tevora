@@ -1,0 +1,227 @@
+﻿.header {
+  margin-bottom: 32px;
+}
+.header h2 {
+  font-size: clamp(2.25rem, 4vw, 5rem);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr);
+  gap: clamp(24px, 3vw, 64px);
+  align-items: center;
+}
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: clamp(510px, 72vh, 850px);
+  background: white;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle closest-side,
+    transparent calc(96% - 1px),
+    #dcebe6 96%,
+    transparent calc(96% + 1px)
+  );
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(160deg, #f3f7f5, #fff 59%, #eff5f2);
+  mask-image: radial-gradient(
+    circle closest-side,
+    black 88%,
+    transparent 88.4%
+  );
+}
+.stage:fullscreen {
+  height: 100%;
+}
+.stage model-viewer {
+  display: block;
+  --poster-color: transparent;
+  --progress-bar-height: 0;
+}
+.tools,
+.feature button,
+.panel legend {
+  display: flex;
+  align-items: center;
+}
+.tools {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  gap: 6px;
+}
+.tools button,
+.feature button span,
+.panel fieldset button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.tools button {
+  width: 40px;
+  height: 40px;
+  background: white;
+  border: 1px solid #18302b18;
+  box-shadow: 0 2px 8px #18302b0c;
+}
+.tools button:enabled:hover {
+  background: var(--brand-accent);
+  color: white;
+}
+.tools svg,
+.feature svg {
+  width: 17px;
+  height: 17px;
+}
+.tools button:disabled,
+.panel fieldset:disabled {
+  opacity: 0.5;
+}
+.pin {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--brand-accent);
+  pointer-events: none;
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 12px #42ba9480,
+    0 0 0 23px #42ba9433;
+}
+.pin:not([data-visible]) {
+  visibility: hidden;
+}
+.panel {
+  padding-top: 6px;
+  font-size: 15px;
+}
+.panel h3 {
+  font-size: clamp(28px, 2.4vw, 50px);
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+.panel fieldset {
+  margin: 26px 0;
+}
+.panel legend,
+.panel h4 {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+.panel legend span {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.panel fieldset button[aria-pressed="true"] {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 3px;
+}
+.feature {
+  border-top: 1px solid var(--border);
+}
+.feature button {
+  width: 100%;
+  text-align: left;
+  gap: 12px;
+  padding: 15px 0;
+  font-size: clamp(15px, 1.05vw, 20px);
+  font-weight: 550;
+}
+.feature button span {
+  font-size: 13px;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background: #eff3f1;
+}
+.feature button[aria-expanded="true"],
+.feature button:hover {
+  color: var(--brand-accent);
+}
+.feature button[aria-expanded="true"] span {
+  background: var(--brand-accent);
+  color: white;
+}
+.feature svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.feature p {
+  padding: 0 0 20px 38px;
+  color: var(--brand-secondary);
+  line-height: 1.6;
+}
+
+.panel fieldset button {
+  position: relative;
+  border: 0;
+  width: clamp(40px, 3.3vw, 56px);
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow:
+    0 4px 7px #18302b26,
+    inset 1px 1px 2px #ffffffab,
+    inset -2px -3px 6px #0003;
+  transition: transform 0.18s;
+}
+.panel fieldset button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 28% 18%, #fff9, transparent 42%),
+    radial-gradient(circle at 35% 30%, transparent 35%, #0002 72%, #0004);
+}
+.panel fieldset button:hover {
+  transform: translateY(-2px);
+}
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: 100%;
+    align-items: start;
+  }
+  .stage {
+    height: min(48svh, clamp(320px, 82vw, 510px));
+  }
+  .header {
+    margin-bottom: 16px;
+  }
+  .tools button {
+    width: 36px;
+    height: 36px;
+  }
+  .tools {
+    bottom: 0;
+  }
+  @media (min-height: 620px) {
+    .stage {
+      position: sticky;
+      top: var(--preview-offset);
+      z-index: 2;
+      box-shadow: 0 -20px 0 white;
+    }
+    .feature,
+    .panel fieldset {
+      scroll-margin-top: calc(48svh + var(--preview-offset) + 1rem);
+    }
+  }
+}

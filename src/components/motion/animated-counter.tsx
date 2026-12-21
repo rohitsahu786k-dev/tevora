@@ -23,6 +23,7 @@ export function AnimatedCounter({
   const inView = useInView(ref, { once: true });
   const reduced = useReducedMotion();
   const number = useMotionValue(reduced ? value : 0);
+
   const display = useTransform(
     number,
     (current) => `${Math.round(current)}${suffix}`,
@@ -35,8 +36,8 @@ export function AnimatedCounter({
   if (!verified)
     return (
       <span>
-        {value}
         {suffix}
+        {value}
       </span>
     );
   if (reduced)

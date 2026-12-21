@@ -16,6 +16,7 @@ export interface ProductDetailContent {
   heroMedia: string;
   heroAlt: string;
   featureStories: ProductFeatureStory[];
+  gallery?: { src: string; alt: string; label: string }[];
 }
 const environment = "/media/home/technology-learning-hero.png";
 const mobile = "/media/home/mobile-av-cart-story.png";
@@ -38,6 +39,49 @@ const familyRepresentativeProduct: Record<string, string> = {
   "technical-workstations": "analyst",
 };
 const details: Record<string, ProductDetailContent> = {
+  "huddle-table": {
+    introduction:
+      "Bring the team together around a drawing, a presentation or a video call. HUDDLE places the screen at the head of the table so everyone can follow the same discussion.",
+    users:
+      "Small teams reviewing work together in huddle rooms and meeting spaces.",
+    technology:
+      "The layout shows a screen and camera on the upright panel. Confirm the equipment package and connection requirements with your project team.",
+    problem:
+      "With the display off the worktop, the team can spread out laptops and notes during a review.",
+    heroMedia: "/media/products/huddle-table/hero.webp",
+    heroAlt:
+      "HUDDLE with an upright display, rounded white top and dark pedestal",
+    featureStories: [
+      {
+        title: "A shared view from both sides",
+        topic: "Video meetings",
+        explanation:
+          "A camera above the display faces along the table. People on either side can look towards the screen during a call.",
+        media: "/media/products/huddle-table/hero.webp",
+      },
+      {
+        title: "Space for the work in front of you",
+        topic: "Table layout",
+        explanation:
+          "A narrow strip runs along the centre of the white worktop, leaving space on both sides for notes and laptops.",
+        media: "/media/products/huddle-table/alternate.webp",
+      },
+      {
+        title: "Room at the end of the table",
+        topic: "Seating and circulation",
+        explanation:
+          "The curved end faces away from the display. Check chair clearance and the route around the foot rail when placing the table in a small room.",
+        media: "/media/products/huddle-table/alternate.webp",
+      },
+    ],
+    gallery: [
+      {
+        src: "/media/products/huddle-table/alternate.webp",
+        alt: "HUDDLE table with a curved end and foot rail",
+        label: "Table profile",
+      },
+    ],
+  },
   arc: {
     introduction:
       "ARC is a presentation-station series for teaching, presenting and controlling room technology from a coordinated furniture position.",

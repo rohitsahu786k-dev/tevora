@@ -1,10 +1,15 @@
 "use client";
-import Image from "next/image";
-import Link from "next/link";
+import {
+  ButtonControl,
+  SecondaryButton,
+  PrimaryButton,
+} from "@/components/ui/button";
+import { ProductCard } from "./product-card";
+
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, SlidersHorizontal, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { EmptyState } from "@/components/ui/system";
 import {
   getProductFilterValues,
@@ -14,23 +19,25 @@ import { routes } from "@/lib/routes";
 import type { Product } from "@/types/content";
 import { motionTokens } from "@/lib/motion/tokens";
 import { OnespaceMotionProvider } from "@/components/motion/motion-provider";
-import { getProductImage } from "@/lib/products/media";
 
 export function ProductBrowser({
   products,
   definitions,
   familyName,
   spaceNames,
+  searchPlaceholder,
 }: {
   products: Product[];
   definitions: ProductFilterDefinition[];
   familyName: string;
   spaceNames: Record<string, string>;
+  searchPlaceholder?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [mobileFilters, setMobileFilters] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const filterDialogRef = useRef<HTMLDivElement>(null);
   const selected = Object.fromEntries(
     definitions.map((definition) => [
@@ -72,17 +79,30 @@ export function ProductBrowser({
       document.body.style.overflow = previous;
     };
   }, [mobileFilters]);
-  const visible = products.filter((product) =>
-    definitions.every((definition) => {
-      const choices = selected[definition.field] ?? [];
-      return (
-        !choices.length ||
-        choices.some((choice) =>
-          getProductFilterValues(product, definition.field).includes(choice),
-        )
-      );
-    }),
-  );
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visible = products.filter((product) => {
+    const matchesSearch =
+      !normalizedQuery ||
+      [
+        product.name,
+        product.series,
+        product.model,
+        product.descriptor,
+        product.overview,
+      ].some((value) => value?.toLowerCase().includes(normalizedQuery));
+    return (
+      matchesSearch &&
+      definitions.every((definition) => {
+        const choices = selected[definition.field] ?? [];
+        return (
+          !choices.length ||
+          choices.some((choice) =>
+            getProductFilterValues(product, definition.field).includes(choice),
+          )
+        );
+      })
+    );
+  });
   const update = (field: string, value: string) => {
     const next = new URLSearchParams(searchParams.toString());
     const values = new Set(next.get(field)?.split(",").filter(Boolean) ?? []);
@@ -130,7 +150,20 @@ export function ProductBrowser({
   return (
     <OnespaceMotionProvider>
       <div>
-        <div className="border-line mb-8 flex items-center justify-between border-y py-4">
+        {searchPlaceholder && (
+          <label className="border-line bg-surface mb-6 flex min-h-14 items-center gap-3 border px-4">
+            <Search aria-hidden className="text-ink-muted size-5 shrink-0" />
+            <span className="sr-only">Search products</span>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={searchPlaceholder}
+              className="text-graphite placeholder:text-ink-muted min-w-0 flex-1 bg-transparent py-3 outline-none"
+            />
+          </label>
+        )}
+        <div className="border-line bg-surface sticky top-20 z-20 mb-8 flex items-center justify-between border-y py-4 lg:static">
           <p className="type-body-sm text-ink-muted">
             <motion.strong
               key={visible.length}
@@ -144,28 +177,38 @@ export function ProductBrowser({
           </p>
           <div className="flex gap-3">
             {activeCount > 0 && (
-              <button
+              <ButtonControl
                 type="button"
                 onClick={reset}
                 className="min-h-11 text-sm font-semibold underline underline-offset-4"
               >
                 Reset filters
-              </button>
+              </ButtonControl>
             )}
-            <button
-              type="button"
-              onClick={() => setMobileFilters(true)}
-              className="border-line flex min-h-11 items-center gap-2 border px-4 text-sm font-semibold lg:hidden"
-            >
-              <SlidersHorizontal aria-hidden className="size-4" />
-              Filters {activeCount > 0 && `(${activeCount})`}
-            </button>
+            {definitions.length > 0 && (
+              <SecondaryButton
+                type="button"
+                onClick={() => setMobileFilters(true)}
+              >
+                <SlidersHorizontal aria-hidden className="size-4" />
+                Filters {activeCount > 0 && `(${activeCount})`}
+              </SecondaryButton>
+            )}
           </div>
         </div>
-        <div className="grid gap-10 lg:grid-cols-[15rem_1fr]">
-          <aside aria-label="Product filters" className="hidden lg:block">
-            {filters}
-          </aside>
+        <div
+          className={
+            definitions.length ? "grid gap-10 lg:grid-cols-[15rem_1fr]" : "grid"
+          }
+        >
+          {definitions.length > 0 && (
+            <aside
+              aria-label="Product filters"
+              className="hidden self-start pr-3 lg:sticky lg:top-28 lg:block lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto"
+            >
+              {filters}
+            </aside>
+          )}
           <div>
             {visible.length ? (
               <motion.div
@@ -177,112 +220,54 @@ export function ProductBrowser({
                     product,
                     "space",
                   )[0];
-                  const media = getProductImage(product);
+
                   return (
-                    <motion.article
+                    <motion.div
                       key={product.slug}
                       layout
                       initial={{ opacity: 1, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: motionTokens.duration.component }}
-                      className="motion-card group bg-surface grid min-h-[20rem] content-between"
+                      className="min-w-0"
                     >
-                      {media?.kind === "image" && (
-                        <div className="relative aspect-[4/3] overflow-hidden bg-white">
-                          <Image
-                            src={media.src}
-                            alt={media.alt}
-                            fill
-                            sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw"
-                            placeholder={media.blurDataURL ? "blur" : "empty"}
-                            blurDataURL={media.blurDataURL}
-                            className="object-contain transition-transform duration-[var(--duration-slow)] ease-[var(--ease-soft)] group-hover:scale-[1.015] motion-reduce:transition-none"
-                          />
-                        </div>
-                      )}
-                      <div className="flex justify-between gap-4 px-6 pt-6">
-                        <span className="type-series text-accent">
-                          {product.series}
-                        </span>
-                        <span className="type-model text-ink-muted">
-                          {product.model ?? "PROJECT CONFIGURED"}
-                        </span>
-                      </div>
-                      <div className="p-6 pt-10">
-                        <p className="type-caption text-ink-muted">
-                          {familyName}
-                        </p>
-                        <h3 className="type-product mt-3">{product.name}</h3>
-                        <p className="type-body-sm text-ink-muted mt-4">
-                          {product.descriptor}
-                        </p>
-                        <dl className="border-line mt-7 grid gap-4 border-t pt-5 sm:grid-cols-2">
-                          <div>
-                            <dt className="type-spec-label text-ink-muted">
-                              Primary application
-                            </dt>
-                            <dd className="type-body-sm mt-2">
-                              {primarySpace
-                                ? spaceNames[primarySpace]
-                                : "Project dependent"}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt className="type-spec-label text-ink-muted">
-                              Key differentiator
-                            </dt>
-                            <dd className="type-body-sm mt-2">
-                              {product.overview}
-                            </dd>
-                          </div>
-                          <div>
-                            <dt className="type-spec-label text-ink-muted">
-                              Configuration
-                            </dt>
-                            <dd className="type-body-sm mt-2">
-                              {product.dataStatus === "placeholder"
-                                ? "Configured during project review"
-                                : product.configurable
-                                  ? "Configurable"
-                                  : "Standard configuration"}
-                            </dd>
-                          </div>
-                        </dl>
-                        <Link
-                          href={routes.product(product.slug)}
-                          className="border-graphite mt-7 inline-flex min-h-11 items-center gap-2 border-b text-sm font-semibold"
-                        >
-                          View Product{" "}
-                          <ArrowRight
-                            aria-hidden
-                            className="motion-arrow size-4"
-                          />
-                        </Link>
-                      </div>
-                    </motion.article>
+                      <ProductCard
+                        entry={product}
+                        familyName={familyName}
+                        application={
+                          primarySpace ? spaceNames[primarySpace] : undefined
+                        }
+                        href={routes.product(product.slug)}
+                      />
+                    </motion.div>
                   );
                 })}
               </motion.div>
             ) : (
               <EmptyState
                 title="No product series match these filters"
-                description="Remove one or more filters to see other series in this product family."
+                description={
+                  normalizedQuery
+                    ? "Try a different search term or clear the active filters."
+                    : "Remove one or more filters to see other series in this product family."
+                }
                 action={
-                  <button
+                  <SecondaryButton
                     type="button"
-                    onClick={reset}
-                    className="border-graphite min-h-11 border px-4 text-sm font-semibold"
+                    onClick={() => {
+                      setSearchQuery("");
+                      reset();
+                    }}
                   >
-                    Reset filters
-                  </button>
+                    Clear search and filters
+                  </SecondaryButton>
                 }
               />
             )}
           </div>
         </div>
         <AnimatePresence>
-          {mobileFilters && (
+          {mobileFilters && definitions.length > 0 && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -309,31 +294,26 @@ export function ProductBrowser({
               >
                 <div className="mb-8 flex items-center justify-between">
                   <h2 className="type-h3">Filter products</h2>
-                  <button
+                  <ButtonControl
                     type="button"
                     onClick={() => setMobileFilters(false)}
                     className="border-line grid size-11 place-items-center border"
                     aria-label="Close filters"
                   >
                     <X aria-hidden className="size-5" />
-                  </button>
+                  </ButtonControl>
                 </div>
                 {filters}
                 <div className="bg-surface sticky bottom-0 mt-8 grid grid-cols-2 gap-2 py-4">
-                  <button
-                    type="button"
-                    onClick={reset}
-                    className="border-graphite min-h-12 border px-4 font-semibold"
-                  >
+                  <SecondaryButton type="button" onClick={reset}>
                     Reset
-                  </button>
-                  <button
+                  </SecondaryButton>
+                  <PrimaryButton
                     type="button"
                     onClick={() => setMobileFilters(false)}
-                    className="bg-brand-900 min-h-12 px-4 font-semibold text-white"
                   >
                     Show {visible.length}
-                  </button>
+                  </PrimaryButton>
                 </div>
               </motion.div>
             </motion.div>

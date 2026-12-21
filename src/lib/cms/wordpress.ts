@@ -1,11 +1,15 @@
+import {readWordPress} from "@/lib/cms/read-wordpress";
 import "server-only";
 
-const endpoint = "https://onespace.onepws.com/graphql";
+const endpoint =
+  process.env.WORDPRESS_GRAPHQL_URL ?? "https://onespace.onepws.com/graphql";
 const origin = new URL(endpoint).origin;
 export const wordpressOrigin = origin;
 
 export function wordpressPageSlug(path: string) {
-  return path.split("/").filter(Boolean).join("-") || "home";
+  const segments = path.split("/").filter(Boolean);
+  if (segments[0] === "legal" && segments[1]) return segments[1];
+  return segments.join("-") || "home";
 }
 
 export function wordpressMediaUrl(value?: string | null) {
@@ -27,11 +31,11 @@ export async function wordpressQuery<T>(
   query: string,
   variables: Record<string, unknown> = {},
 ): Promise<T> {
-  const response = await fetch(endpoint, {
+  const response = await readWordPress(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
-    cache: "no-store",
+    next: { revalidate: 60 },
     signal: AbortSignal.timeout(12000),
   });
 

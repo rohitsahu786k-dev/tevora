@@ -1,11 +1,14 @@
-"use client";
+﻿"use client";
+import { SavedLink } from "@/components/products/saved";
 import Link from "next/link";
+import { ButtonControl, PrimaryButton } from "@/components/ui/button";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Home, LockKeyhole, Menu, X } from "lucide-react";
+import { ChevronDown, Home, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { GlobalSearch } from "@/components/search";
 import { BrandLogo } from "@/components/brand/brand-logo";
+import preview from "./preview-glass.module.css";
 import {
   mainNavigation,
   productMenuGroups,
@@ -51,7 +54,7 @@ function MegaMenu({ name, close }: { name: MenuName; close: () => void }) {
         duration: motionTokens.duration.component,
         ease: motionTokens.easing.enter,
       }}
-      className="border-line bg-surface text-graphite absolute inset-x-0 top-full border-y shadow-[0_16px_32px_rgb(16_32_29/10%)]"
+      className={cn(preview.glass, "text-graphite absolute inset-x-0 top-full")}
     >
       <motion.div
         initial="hidden"
@@ -143,7 +146,7 @@ function MobileGroup({
   const [open, setOpen] = useState(active);
   return (
     <div className="border-b border-white/15">
-      <button
+      <ButtonControl
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
@@ -157,7 +160,7 @@ function MobileGroup({
             open && "rotate-180",
           )}
         />
-      </button>
+      </ButtonControl>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -203,13 +206,24 @@ export function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null);
   const mobileRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
-  const transparent = pathname === "/" && !scrolled && !mobileOpen;
+  const productPreview =
+    pathname === "/" ||
+    pathname === routes.company ||
+    pathname === "/design-test" ||
+    pathname.startsWith("/product/");
+  const transparent = productPreview && !scrolled && !mobileOpen;
+  const hasWhiteProductHeader =
+    pathname === routes.products ||
+    pathname.startsWith(`${routes.products}/`) ||
+    pathname.startsWith("/product/") ||
+    /^\/accessories\/[^/]+/.test(pathname);
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
+    const update = () =>
+      setScrolled(window.scrollY > (productPreview ? 0 : 24));
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, []);
+  }, [productPreview]);
   useEffect(() => {
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -271,14 +285,30 @@ export function SiteHeader() {
         ref={headerRef}
         className={cn(
           "top-0 z-[var(--z-header)] w-full border-b transition-colors duration-200 motion-reduce:transition-none",
+          productPreview ? "fixed" : "sticky",
           transparent
-            ? "fixed border-white/20 bg-transparent text-white"
-            : "border-line bg-canvas/95 text-graphite sticky backdrop-blur-sm",
+            ? "border-white/20 text-white"
+            : scrolled || productPreview
+              ? "text-graphite border-transparent"
+              : cn(
+                  "border-line text-graphite",
+                  hasWhiteProductHeader ? "bg-white" : "bg-canvas",
+                ),
         )}
       >
+        {/* Keep the blur off the parent so the menu can sample the page behind it. */}
+        {!transparent && (scrolled || productPreview) && (
+          <div
+            aria-hidden
+            className={cn(
+              preview.glass,
+              "pointer-events-none absolute inset-0 -z-10",
+            )}
+          />
+        )}
         <div
           className={cn(
-            "site-content flex items-center gap-2 transition-[min-height] duration-300 motion-reduce:transition-none sm:gap-4",
+            "site-content flex items-center gap-2 transition-[min-height] duration-300 motion-reduce:transition-none min-[1390px]:max-[1480px]:gap-2 sm:gap-4",
             scrolled ? "min-h-16" : "min-h-16 sm:min-h-20",
           )}
         >
@@ -288,35 +318,37 @@ export function SiteHeader() {
             aria-label={`${brandSettings.brandName} home`}
           >
             <BrandLogo
-              variant={transparent ? "light" : "dark"}
+              variant="dark"
               priority
-              className="w-40 sm:w-52"
+              className={cn("w-52 max-w-full sm:w-64", transparent && "hidden")}
             />
-            <span
-              className={cn(
-                "type-caption -mt-0.5 hidden pl-[1.9rem] min-[23rem]:block sm:pl-[2.45rem]",
-                transparent ? "text-white/65" : "text-ink-muted",
-              )}
-            >
-              {brandSettings.brandDescriptor}
-            </span>
+            {productPreview && (
+              <BrandLogo
+                variant="light"
+                priority
+                className={cn(
+                  "w-52 max-w-full sm:w-64",
+                  !transparent && "hidden",
+                )}
+              />
+            )}
           </Link>
           <nav
             aria-label="Primary"
-            className="hidden h-20 items-stretch 2xl:flex"
+            className="hidden h-20 items-stretch min-[1390px]:flex max-[1480px]:[&>*]:px-1.5"
           >
             {mainNavigation
               .filter((item) => item.label !== "Contact")
               .map((item) =>
                 "menu" in item ? (
-                  <button
+                  <ButtonControl
                     key={item.label}
                     type="button"
                     aria-expanded={desktopMenu === item.menu}
                     aria-haspopup="true"
                     onClick={() => toggleMenu(item.menu)}
                     className={cn(
-                      "flex min-w-20 items-center justify-center gap-1 border-b-2 px-2 text-xs font-semibold",
+                      "flex min-w-16 items-center justify-center gap-1 border-b-2 px-2 text-xs font-semibold whitespace-nowrap min-[1700px]:min-w-20",
                       desktopMenu === item.menu || isActive(pathname, item.href)
                         ? "border-accent"
                         : "border-transparent",
@@ -324,7 +356,7 @@ export function SiteHeader() {
                   >
                     {item.label}
                     <ChevronDown aria-hidden className="size-3" />
-                  </button>
+                  </ButtonControl>
                 ) : (
                   <Link
                     key={item.label}
@@ -334,7 +366,7 @@ export function SiteHeader() {
                       isActive(pathname, item.href) ? "page" : undefined
                     }
                     className={cn(
-                      "flex min-w-20 items-center justify-center border-b-2 px-2 text-xs font-semibold",
+                      "flex min-w-16 items-center justify-center border-b-2 px-2 text-xs font-semibold whitespace-nowrap min-[1700px]:min-w-20",
                       isActive(pathname, item.href)
                         ? "border-accent"
                         : "border-transparent",
@@ -345,44 +377,29 @@ export function SiteHeader() {
                 ),
               )}
           </nav>
+          <SavedLink compact />
           <GlobalSearch inverse={transparent} />
-          <Link
-            href={routes.login as never}
-            className={cn(
-              "hidden min-h-11 items-center gap-2 border px-4 text-xs font-semibold lg:flex",
-              transparent
-                ? "hover:text-brand-950 border-white/55 text-white hover:bg-white"
-                : "border-line hover:border-brand-900 hover:bg-surface-muted",
-            )}
+          <PrimaryButton
+            asChild
+            inverse={transparent}
+            className="hidden min-h-11 shrink-0 px-4 text-xs lg:flex"
           >
-            <LockKeyhole aria-hidden className="size-4" />
-            Login
-          </Link>
-          <Link
-            href={routes.contact}
-            className={cn(
-              "hidden min-h-11 items-center border px-4 text-xs font-semibold lg:flex",
-              transparent
-                ? "text-brand-950 border-white bg-white"
-                : "border-brand-900 bg-brand-900 hover:bg-accent text-white",
-            )}
-          >
-            Discuss Your Project
-          </Link>
-          <button
+            <Link href={routes.contact}>Contact us</Link>
+          </PrimaryButton>
+          <ButtonControl
             ref={menuTriggerRef}
             type="button"
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMobileOpen(true)}
             className={cn(
-              "grid size-11 shrink-0 place-items-center border 2xl:hidden",
+              "grid size-11 shrink-0 place-items-center border min-[1390px]:hidden",
               transparent ? "border-white/30" : "border-line",
             )}
             aria-label="Open navigation"
           >
             <Menu aria-hidden className="size-5" />
-          </button>
+          </ButtonControl>
         </div>
         <AnimatePresence>
           {desktopMenu && <MegaMenu name={desktopMenu} close={close} />}
@@ -411,15 +428,15 @@ export function SiteHeader() {
                   href={routes.home}
                   aria-label={`${brandSettings.brandName} home`}
                 >
-                  <BrandLogo variant="light" className="w-36" />
+                  <BrandLogo variant="light" className="w-52 max-w-full" />
                 </Link>
-                <button
+                <ButtonControl
                   onClick={() => setMobileOpen(false)}
                   className="grid size-11 place-items-center border border-white/30"
                   aria-label="Close navigation"
                 >
                   <X aria-hidden className="size-5" />
-                </button>
+                </ButtonControl>
               </header>
               <nav aria-label="Mobile primary" className="mt-5">
                 <Link
@@ -483,21 +500,14 @@ export function SiteHeader() {
                       </Link>
                     ))}
                 </div>
-                <Link
-                  href={routes.contact}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-brand-950 mt-8 flex min-h-14 items-center justify-center bg-white px-5 font-semibold"
-                >
-                  Discuss Your Project
-                </Link>
-                <Link
-                  href={routes.login as never}
-                  onClick={() => setMobileOpen(false)}
-                  className="mt-3 flex min-h-14 items-center justify-center gap-2 border border-white/30 px-5 font-semibold"
-                >
-                  <LockKeyhole aria-hidden className="size-4" />
-                  Login for Downloads
-                </Link>
+                <PrimaryButton asChild inverse className="mt-8 w-full">
+                  <Link
+                    href={routes.contact}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    Discuss Your Project
+                  </Link>
+                </PrimaryButton>
               </nav>
             </div>
           </motion.div>

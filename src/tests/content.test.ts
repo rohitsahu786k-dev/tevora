@@ -32,7 +32,7 @@ describe("content models", () => {
       }),
     ).toEqual({
       families: 11,
-      products: 56,
+      products: 58,
       accessoryGroups: 12,
       accessories: 12,
     });
@@ -48,6 +48,7 @@ describe("content models", () => {
         ?.series.map(({ name }) => name),
     ).toEqual([
       "ARC",
+      "ARC Lite",
       "ARC Pro",
       "LIFT",
       "LIFT Access",

@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonControl } from "@/components/ui/button";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
@@ -103,21 +104,26 @@ export function ProductGallery({ items }: { items: GalleryItem[] }) {
       <div>
         <div className="relative">
           {imageView()}
-          <button
+          <ButtonControl
             ref={openRef}
             type="button"
             onClick={() => setOpen(true)}
             className="bg-surface absolute top-4 right-4 grid size-12 place-items-center border border-black/10"
             aria-label="Open full-screen gallery"
           >
-            <Expand aria-hidden className="size-4" />
-          </button>
+            <Expand aria-hidden className="size-6" />
+          </ButtonControl>
           <div className="bg-brand-950 absolute right-4 bottom-4 px-3 py-2 text-white">
             <span className="type-model">
               {active + 1} / {items.length}
             </span>
           </div>
         </div>
+        {image.label && (
+          <p className="type-body-sm text-ink-muted mt-3" aria-live="polite">
+            {image.label}
+          </p>
+        )}
         <div className="mt-3 flex items-center gap-3">
           <IconButton
             label="Previous image"
@@ -130,7 +136,7 @@ export function ProductGallery({ items }: { items: GalleryItem[] }) {
             aria-label="Select gallery image"
           >
             {items.map((item, index) => (
-              <button
+              <ButtonControl
                 key={`${item.src}-${index}`}
                 type="button"
                 aria-label={`Show image ${index + 1}: ${item.label ?? item.alt}`}
@@ -148,7 +154,7 @@ export function ProductGallery({ items }: { items: GalleryItem[] }) {
                   sizes="96px"
                   className="object-contain"
                 />
-              </button>
+              </ButtonControl>
             ))}
           </div>
           <IconButton
@@ -173,14 +179,14 @@ export function ProductGallery({ items }: { items: GalleryItem[] }) {
             <h2 id={titleId} className="sr-only">
               Product gallery
             </h2>
-            <button
+            <ButtonControl
               ref={closeRef}
               onClick={() => setOpen(false)}
               className="absolute top-5 right-5 grid size-12 place-items-center border border-white/30"
               aria-label="Close full-screen gallery"
             >
               <X aria-hidden className="size-5" />
-            </button>
+            </ButtonControl>
             <div className="w-full max-w-7xl">{imageView(true)}</div>
           </motion.div>
         )}

@@ -1,0 +1,3 @@
+Built-in ImageGen prompt for public/media/showroom.webp
+
+Photorealistic widescreen 21:9 empty luxury automotive photography studio for compositing a product later. NO object, no vehicle or furniture. Cinematic graphite and dark petrol green architectural interior, charcoal ribbed metal wall on far right, a broad diagonal shaft of diffused pale silver daylight sweeping from upper right across the dark smooth concrete back wall onto the satin concrete floor at right, subtle light reflections, one thin horizontal white LED strip at the wall floor seam on the right. Floor starts at 53% height and occupies lower half. Left 45 percent falls into nearly black shadow. Restrained, elegant, atmospheric, deep blacks. No text, logos or platform.

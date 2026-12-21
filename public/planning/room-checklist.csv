@@ -1,0 +1,13 @@
+Category,Item,Details to record,Your notes,Status
+Room,Floor plan,Length and width in mm plus door positions,,
+Room,Capacity,Number of seated and standing users,,
+Room,Clearances,Walkways and service access in mm,,
+Displays,Screen models,Manufacturer and model number of each display,,
+Displays,Screen size,Width and height in mm and weight in kg per display,,
+Displays,Mounting pattern,Horizontal and vertical mounting hole spacing in mm,,
+AV,Camera and audio,Device models and mounting positions,,
+AV,Equipment,Dimensions and ventilation requirements,,
+Services,Power and data,Socket locations and network points,,
+Services,Cable routing,Floor or wall entry points and cable paths,,
+Project,Schedule,Required installation date,,
+Project,Site access,Delivery route and lift dimensions,,

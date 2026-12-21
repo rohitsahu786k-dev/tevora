@@ -11,6 +11,10 @@ export const aspectRatios: Record<
   AspectRatioName,
   { width: number; height: number; ratio: number }
 > = {
+  "room-scene": { width: 8, height: 5, ratio: 8 / 5 },
+  "landscape-product": { width: 5, height: 4, ratio: 5 / 4 },
+  "portrait-product": { width: 2, height: 3, ratio: 2 / 3 },
+  "near-square-product": { width: 1235, height: 1274, ratio: 1235 / 1274 },
   "homepage-hero": { width: 16, height: 9, ratio: 16 / 9 },
   "product-family-hero": { width: 16, height: 9, ratio: 16 / 9 },
   "product-hero": { width: 4, height: 3, ratio: 4 / 3 },
@@ -20,6 +24,18 @@ export const aspectRatios: Record<
   "finish-swatch": { width: 1, height: 1, ratio: 1 },
   "mobile-hero": { width: 4, height: 5, ratio: 4 / 5 },
 };
+function studioRatio(width: number, height: number): AspectRatioName {
+  const formats: Record<string, AspectRatioName> = {
+    "1536x1024": "editorial-feature",
+    "1402x1122": "landscape-product",
+    "1395x1127": "landscape-product",
+    "1122x1402": "portrait-story",
+    "1024x1536": "portrait-product",
+    "1254x1254": "finish-swatch",
+    "1235x1274": "near-square-product",
+  };
+  return formats[`${width}x${height}`] ?? "product-tile";
+}
 export const mediaCategories: MediaCategory[] = [
   "product-cutout",
   "product-hero",
@@ -60,7 +76,7 @@ function accessoryConcept(
     alt,
     width: 1536,
     height: 1024,
-    aspectRatio: "product-tile",
+    aspectRatio: "editorial-feature",
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -84,7 +100,7 @@ function presentationStationImage(
     alt,
     width,
     height,
-    aspectRatio: "product-tile",
+    aspectRatio: studioRatio(width, height),
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -106,7 +122,7 @@ function learningFurnitureImage(
     alt,
     width: 1402,
     height: 1122,
-    aspectRatio: "product-tile",
+    aspectRatio: "landscape-product",
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -130,7 +146,7 @@ function displayStandImage(
     alt,
     width,
     height,
-    aspectRatio: "product-tile",
+    aspectRatio: studioRatio(width, height),
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -152,7 +168,7 @@ function mobileAvCartImage(
     alt,
     width: 1122,
     height: 1402,
-    aspectRatio: "product-tile",
+    aspectRatio: "portrait-story",
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -170,7 +186,7 @@ function mediaWallImage(id: string, filename: string, alt: string): MediaAsset {
     alt,
     width: 1402,
     height: 1122,
-    aspectRatio: "product-tile",
+    aspectRatio: "landscape-product",
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -194,7 +210,7 @@ function collaborationTableImage(
     alt,
     width,
     height,
-    aspectRatio: "product-tile",
+    aspectRatio: studioRatio(width, height),
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -216,7 +232,7 @@ function technicalWorkstationImage(
     alt,
     width: 1536,
     height: 1024,
-    aspectRatio: "product-tile",
+    aspectRatio: "editorial-feature",
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -238,7 +254,7 @@ function technologyCredenzaImage(
     alt,
     width: 1536,
     height: 1024,
-    aspectRatio: "product-tile",
+    aspectRatio: "editorial-feature",
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -262,7 +278,7 @@ function avEquipmentEnclosureImage(
     alt,
     width,
     height,
-    aspectRatio: "product-tile",
+    aspectRatio: studioRatio(width, height),
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -286,7 +302,7 @@ function roomControlImage(
     alt,
     width,
     height,
-    aspectRatio: "product-tile",
+    aspectRatio: studioRatio(width, height),
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -310,7 +326,7 @@ function interactiveKioskImage(
     alt,
     width,
     height,
-    aspectRatio: "product-tile",
+    aspectRatio: studioRatio(width, height),
     focalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
     caption:
@@ -409,7 +425,7 @@ export const mediaAssets = {
     alt: "Modern education technology space with presentation station, display stand, mobile AV cart, learning furniture and AV enclosure",
     width: 1586,
     height: 992,
-    aspectRatio: "homepage-hero",
+    aspectRatio: "room-scene",
     focalPoint: { x: 0.5, y: 0.52 },
     mobileFocalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
@@ -425,7 +441,7 @@ export const mediaAssets = {
     alt: "Modern corporate meeting room with collaboration table, display, technology credenza, room control panel and AV enclosure",
     width: 1586,
     height: 992,
-    aspectRatio: "homepage-hero",
+    aspectRatio: "room-scene",
     focalPoint: { x: 0.54, y: 0.5 },
     mobileFocalPoint: { x: 0.58, y: 0.5 },
     blurDataURL: blur,
@@ -441,7 +457,7 @@ export const mediaAssets = {
     alt: "Specialist operations room with technical workstations, media wall, technology credenza, AV racks and acoustic dividers",
     width: 1586,
     height: 992,
-    aspectRatio: "homepage-hero",
+    aspectRatio: "room-scene",
     focalPoint: { x: 0.55, y: 0.5 },
     mobileFocalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
@@ -457,7 +473,7 @@ export const mediaAssets = {
     alt: "Premium public self-service area with interactive kiosk, wayfinding display, scheduling panel and AV equipment enclosure",
     width: 1586,
     height: 992,
-    aspectRatio: "homepage-hero",
+    aspectRatio: "room-scene",
     focalPoint: { x: 0.52, y: 0.5 },
     mobileFocalPoint: { x: 0.5, y: 0.5 },
     blurDataURL: blur,
@@ -802,67 +818,78 @@ export const mediaAssets = {
   displayMountingAccessoryConcept: accessoryConcept(
     "display-mounting-accessory-concept",
     "Display Mounting.png",
-    "Representative graphite display-mounting accessory kit with rails and adjustable arms",
+    "Display rails, articulated arms and dual monitor supports",
   ),
   cameraMountingAccessoryConcept: accessoryConcept(
     "camera-mounting-accessory-concept",
     "Camera Mounting.png",
-    "Representative graphite camera-mounting accessory kit with rail and adjustable shelves",
+    "Camera wall arms, adjustable heads and mounting plates",
   ),
   soundbarMountingAccessoryConcept: accessoryConcept(
     "soundbar-mounting-accessory-concept",
     "Soundbar Mounting.png",
-    "Representative graphite soundbar-mounting accessory kit with adjustable brackets",
+    "Soundbar brackets, wall shelves and suspended supports",
   ),
   deviceShelvesAccessoryConcept: accessoryConcept(
     "device-shelves-accessory-concept",
     "Device Shelves.png",
-    "Representative family of graphite device shelves with ventilation and cable pass-through details",
+    "Wall-mounted device shelves with slotted, wood-effect and transparent surfaces",
   ),
   rackIntegrationAccessoryConcept: accessoryConcept(
     "rack-integration-accessory-concept",
     "Rack Integration.png",
-    "Representative empty graphite rack-integration frame with removable panels and service tray",
+    "Rack rails, sliding trays, ventilated shelves and cable guides",
   ),
   powerAccessoryConcept: accessoryConcept(
     "power-accessory-concept",
     "Power.png",
-    "Representative furniture-integrated power-module housings with blank faceplates",
+    "Recessed power modules, desktop outlets and power strips",
   ),
   connectivityAccessoryConcept: accessoryConcept(
     "connectivity-accessory-concept",
     "Connectivity.png",
-    "Representative furniture-integrated connectivity housings with interchangeable blank faceplates",
+    "Connection panels, desktop hubs, data sockets and cable adapters",
   ),
   cableManagementAccessoryConcept: accessoryConcept(
     "cable-management-accessory-concept",
     "Cable Management.png",
-    "Representative graphite cable-management kit with tray, cable spine, channels and clips",
+    "Cable trays, channels, flexible spines, sleeves and brush plates",
   ),
   mobilityAccessoryConcept: accessoryConcept(
     "mobility-accessory-concept",
     "Mobility.png",
-    "Representative graphite mobility kit with castors, stabilising feet and an oak push handle",
+    "Locking castors, twin wheels, levelling feet and mobile platforms",
   ),
   securityAccessoryConcept: accessoryConcept(
     "security-accessory-concept",
     "Security.png",
-    "Representative graphite physical-security accessory kit with panel latches and retention modules",
+    "Cabinet locks, keypads, access controls and locking furniture",
   ),
   accessibilityAccessoryConcept: accessoryConcept(
     "accessibility-accessory-concept",
     "Accessibility.png",
-    "Representative human-centred furniture accessory concepts with extended handles, shelves and tactile edge details",
+    "Seated workstation, height controls and accessible connection panels",
   ),
   equipmentCoolingAccessoryConcept: accessoryConcept(
     "equipment-cooling-accessory-concept",
     "Equipment Cooling.png",
-    "Representative graphite equipment-cooling accessory set with ventilation, intake and fan-module housings",
+    "Ventilated workstation, cabinet fans, top vents and air inlets",
   ),
 } satisfies Record<string, MediaAsset>;
 
 export const productConceptMediaBySlug: Partial<Record<string, MediaAsset>> = {
   arc: mediaAssets.arcConcept,
+  "arc-lite": {
+    id: "arc-lite-studio",
+    category: "product-detail",
+    kind: "image",
+    src: "/media/product-views/arc-lite-hero.webp",
+    alt: "ARC Lite lectern with an audience-facing display",
+    width: 1000,
+    height: 950,
+    aspectRatio: "near-square-product",
+    focalPoint: { x: 0.5, y: 0.5 },
+  },
   "arc-pro": mediaAssets.arcProConcept,
   lift: mediaAssets.liftConcept,
   "lift-access": mediaAssets.liftAccessConcept,
@@ -906,6 +933,13 @@ export const productConceptMediaBySlug: Partial<Record<string, MediaAsset>> = {
   forum: mediaAssets.forumTableConcept,
   converge: mediaAssets.convergeTableConcept,
   huddle: mediaAssets.huddleTableConcept,
+  "huddle-table": {
+    ...mediaAssets.huddleTableConcept,
+    src: "/media/products/huddle-table/hero.webp",
+    alt: "HUDDLE collaboration table with a rounded worktop and an upright display",
+    width: 1800,
+    height: 1013,
+  },
   link: mediaAssets.linkTableConcept,
   "link-modular": mediaAssets.linkModularTableConcept,
   touch: mediaAssets.touchKioskConcept,

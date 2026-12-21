@@ -1,13 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
-  <title id="title">ONESPACE elevated frame symbol</title>
-  <defs>
-    <linearGradient id="accent" x1="26" y1="8" x2="70" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#77dfc4"/>
-      <stop offset="1" stop-color="#2f7968"/>
-    </linearGradient>
-  </defs>
-  <rect x="14" y="44" width="68" height="40" rx="10" fill="#17211f"/>
-  <path d="M26 55h44v18H26Z" fill="#ffffff" opacity=".92"/>
-  <path d="M48 10 78 44H18Z" fill="url(#accent)"/>
-  <path d="M48 10v74" stroke="#ffffff" stroke-width="3" opacity=".48"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 282"><path fill="#46cfaa" d="M14 7H80Q100 7 114 22L213 121Q233 141 213 161L114 260Q100 275 80 275H14Q2 275 11 265L135 141 11 17Q2 7 14 7Z"/></svg>

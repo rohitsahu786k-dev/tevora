@@ -1,20 +1,17 @@
+import { ManagedHero } from "@/components/cms/managed-hero";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
-import { Container, Eyebrow, Section } from "@/components/ui/system";
+import { Container, Section } from "@/components/ui/system";
 import { sectors } from "@/content";
 import { sectorToSpaces } from "@/content/relationships";
 import { mediaAssets } from "@/content/media";
 import { routes } from "@/lib/routes";
 import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
-import {
-  MaskedHeading,
-  StaggerContainer,
-  StaggerItem,
-  ViewportReveal,
-} from "@/components/motion";
-import { SingleHeroImage } from "@/components/media/single-hero-image";
+import { StaggerContainer, StaggerItem } from "@/components/motion";
+import { HeroStudioImage } from "@/components/layout/inner-page-hero";
+
 export function generateMetadata() {
   return createWordPressMetadata({
     title: "Sectors",
@@ -28,35 +25,25 @@ export default function SectorsPage() {
   const sectorHeroImage = mediaAssets.sectorsMainHero;
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
-      <section className="bg-brand-950 text-white">
-        <Container className="py-10 md:py-14">
+      <ManagedHero
+        path="/sectors"
+        layout="studio"
+        headingId="sectors-title"
+        eyebrow="Sectors"
+        title="Technology furniture across sectors."
+        description="Choose your sector to explore room types, furniture and technology requirements for your project."
+        breadcrumbs={
           <Breadcrumbs
-            items={[{ label: "Home", href: "/" }, { label: "Sectors" }]}
+            items={[{ label: "Home", href: routes.home }, { label: "Sectors" }]}
           />
-          <div className="mt-8 grid items-end gap-8 lg:grid-cols-12 lg:gap-12">
-            <ViewportReveal className="flex min-w-0 flex-col justify-end lg:col-span-5">
-              <Eyebrow className="text-emerald-300">Sectors</Eyebrow>
-              <MaskedHeading as="h1" className="type-h2 mt-5">
-                Technology furniture across sectors.
-              </MaskedHeading>
-              <p className="type-body-lg mt-4 text-white/65">
-                Start with your customer sector and find the spaces, products
-                and technology furniture requirements most relevant to that
-                environment.
-              </p>
-            </ViewportReveal>
-            {sectorHeroImage && (
-              <SingleHeroImage
-                image={sectorHeroImage}
-                priority
-                fit="cover"
-                aspect="16/9"
-                className="min-w-0 border-white/10 bg-white/5 shadow-2xl shadow-black/25 lg:col-span-7"
-              />
-            )}
-          </div>
-        </Container>
-      </section>
+        }
+        media={
+          <HeroStudioImage
+            src={sectorHeroImage.src}
+            alt={sectorHeroImage.alt}
+          />
+        }
+      />
       <Section className="py-10 md:py-12">
         <Container>
           <StaggerContainer as="ol" className="border-line border-t">

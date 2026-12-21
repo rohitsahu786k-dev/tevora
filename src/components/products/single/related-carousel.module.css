@@ -1,0 +1,12 @@
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal 550ms ease-out both;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

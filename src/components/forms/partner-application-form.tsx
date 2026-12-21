@@ -27,7 +27,11 @@ import {
   TextField,
 } from "@/components/forms/controls";
 import { OnespaceMotionProvider } from "@/components/motion";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import {
+  ButtonControl,
+  PrimaryButton,
+  SecondaryButton,
+} from "@/components/ui/button";
 import { productFamilies, sectors } from "@/content";
 import { partnerTypeContent } from "@/content/partners";
 import { partnerAnalytics } from "@/lib/analytics/partners";
@@ -372,17 +376,25 @@ export function PartnerApplicationForm() {
       } catch {
         localStorage.removeItem(STORAGE_KEY);
       }
-      const requested = search.get("type") as PartnerType | null;
-      if (
-        requested &&
-        partnerTypeContent.some((type) => type.id === requested)
-      ) {
-        setValue("partnerInterest.partnerTypes", [requested]);
-        setValue("partnerInterest.primaryPartnerType", requested);
-      }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [reset, search, setValue]);
+  }, [reset]);
+
+  const requestedType = search.get("type");
+  useEffect(() => {
+    const requested = partnerTypeContent.find(
+      (type) => type.id === requestedType,
+    )?.id;
+    if (!requested) return;
+    const timer = window.setTimeout(() => {
+      const selected = getValues("partnerInterest.partnerTypes");
+      if (!selected.includes(requested)) {
+        setValue("partnerInterest.partnerTypes", [...selected, requested]);
+      }
+      setValue("partnerInterest.primaryPartnerType", requested);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [getValues, requestedType, setValue]);
 
   function focusErrorSummary() {
     document.getElementById("partner-application-status")?.focus();
@@ -484,7 +496,7 @@ export function PartnerApplicationForm() {
             <ol className="border-line mt-6 hidden border-t lg:block">
               {stepDefinitions.map((item, index) => (
                 <li key={item.title} className="border-line border-b">
-                  <button
+                  <ButtonControl
                     type="button"
                     onClick={() => index < step && setStep(index)}
                     disabled={index > step}
@@ -499,7 +511,7 @@ export function PartnerApplicationForm() {
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     {item.title}
-                  </button>
+                  </ButtonControl>
                 </li>
               ))}
             </ol>
@@ -992,14 +1004,14 @@ function CoverageStep({
               label="Office function"
               {...register(`coverage.offices.${index}.function`)}
             />
-            <button
+            <ButtonControl
               type="button"
               aria-label={`Remove office ${index + 1}`}
               onClick={() => remove(index)}
               className="min-h-12 px-3"
             >
               <Trash2 aria-hidden className="size-4" />
-            </button>
+            </ButtonControl>
           </div>
         ))}
       </div>
@@ -1374,13 +1386,13 @@ function ReferencesStep({
               )}
             />
           </div>
-          <button
+          <ButtonControl
             type="button"
             onClick={() => remove(index)}
             className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm"
           >
             <Trash2 aria-hidden className="size-4" /> Remove reference
-          </button>
+          </ButtonControl>
         </fieldset>
       ))}
       <div className="border-line mt-10 border p-6">
@@ -1590,13 +1602,13 @@ function ReviewStep({
           >
             <dt className="type-spec-label text-ink-muted">{label}</dt>
             <dd className="text-sm">{summary || "Not provided"}</dd>
-            <button
+            <ButtonControl
               type="button"
               onClick={() => edit(target)}
               className="motion-link min-h-11 text-sm font-semibold"
             >
               Edit
-            </button>
+            </ButtonControl>
           </div>
         ))}
       </dl>

@@ -14,6 +14,10 @@ export type MediaCategory =
   | "3d-poster";
 
 export type AspectRatioName =
+  | "room-scene"
+  | "landscape-product"
+  | "portrait-product"
+  | "near-square-product"
   | "homepage-hero"
   | "product-family-hero"
   | "product-hero"

@@ -101,14 +101,6 @@ export const searchIndex: SearchResult[] = [
     keywords: "brochures data sheets cad bim step guides downloads",
   },
   {
-    id: "login",
-    title: "ONESPACE Login",
-    description: "Access technical downloads with your ONESPACE account ID.",
-    href: routes.login,
-    category: "Resources" as const,
-    keywords: "login sign in downloads account onespace id access",
-  },
-  {
     id: "company",
     title: "Company",
     description:

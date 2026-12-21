@@ -13,14 +13,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { submitResourceAccessRequest } from "@/app/resources/actions";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
+import {
+  ButtonControl,
+  SecondaryButton,
+  PrimaryButton,
+} from "@/components/ui/button";
 import { SelectControl, TextField } from "@/components/forms/controls";
 import {
   accessories,
   productFamilies,
   products,
-  publishedResources,
-  resources,
   sectors,
   spaces,
 } from "@/content";
@@ -61,20 +63,20 @@ const filterKeys = [
 ] as const;
 
 export function ResourceBrowser({
-  demoAccess = false,
+  resources: browserResources,
 }: {
-  demoAccess?: boolean;
+  resources: Resource[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [gate, setGate] = useState<Resource | null>(null);
   const [notice, setNotice] = useState("");
-  const previewMode = publishedResources.length === 0;
-  const browserResources = previewMode ? resources : publishedResources;
+  const [limit, setLimit] = useState(9);
   const filters = Object.fromEntries(
     filterKeys.map((key) => [key, searchParams.get(key) ?? ""]),
   ) as Record<(typeof filterKeys)[number], string>;
   const updateFilter = (key: (typeof filterKeys)[number], value: string) => {
+    setLimit(9);
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -133,14 +135,7 @@ export function ResourceBrowser({
       ),
     ),
   ];
-  const openResource = (resource: Resource) => {
-    if (resource.accessLevel === "registered") setGate(resource);
-    else if (resource.accessLevel === "restricted")
-      setNotice(
-        "This download requires an approved ONESPACE login and project approval.",
-      );
-    else setGate(resource);
-  };
+  const openResource = (resource: Resource) => setGate(resource);
   const hasFilters = Object.values(filters).some(Boolean);
   return (
     <>
@@ -148,7 +143,7 @@ export function ResourceBrowser({
         <aside className="border-line bg-surface border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="type-eyebrow text-accent">Filter resources</p>
-            <button
+            <ButtonControl
               type="button"
               onClick={() =>
                 router.push(window.location.pathname as never, {
@@ -159,7 +154,7 @@ export function ResourceBrowser({
             >
               <RotateCcw aria-hidden className="size-4" />
               Reset
-            </button>
+            </ButtonControl>
           </div>
           <label className="mt-4 block">
             <span className="type-spec-label block">Search library</span>
@@ -239,16 +234,6 @@ export function ResourceBrowser({
           </details>
         </aside>
         <div>
-          {demoAccess && (
-            <div className="border-line bg-accent-light mb-4 flex items-start gap-3 border p-4">
-              <LockKeyhole aria-hidden className="text-accent mt-1 size-4" />
-              <p className="type-body-sm text-ink-muted">
-                Signed in with the ONESPACE demo ID. Registered resources are
-                visible for workflow testing; production downloads can be linked
-                after final files are uploaded.
-              </p>
-            </div>
-          )}
           <div className="border-line flex min-h-12 items-center justify-between border-b">
             <p className="type-body-sm">
               <strong>{filtered.length}</strong> resources
@@ -262,16 +247,27 @@ export function ResourceBrowser({
             </p>
           </div>
           {filtered.length ? (
-            <div className="bg-line grid gap-px md:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((resource) => (
-                <ResourceCard
-                  key={resource.id}
-                  resource={resource}
-                  onOpen={() => openResource(resource)}
-                  demoAccess={demoAccess}
-                />
-              ))}
-            </div>
+            <>
+              <div className="bg-line grid gap-px md:grid-cols-2 xl:grid-cols-3">
+                {filtered.slice(0, limit).map((resource) => (
+                  <ResourceCard
+                    key={resource.id}
+                    resource={resource}
+                    onOpen={() => openResource(resource)}
+                  />
+                ))}
+              </div>
+              {filtered.length > limit && (
+                <div className="mt-8 text-center">
+                  <SecondaryButton
+                    type="button"
+                    onClick={() => setLimit((n) => n + 9)}
+                  >
+                    Show more files ({filtered.length - limit} remaining)
+                  </SecondaryButton>
+                </div>
+              )}{" "}
+            </>
           ) : (
             <div className="py-20">
               <h2 className="type-h3">
@@ -340,11 +336,9 @@ function Filter({
 function ResourceCard({
   resource,
   onOpen,
-  demoAccess,
 }: {
   resource: Resource;
   onOpen: () => void;
-  demoAccess: boolean;
 }) {
   const product = products.find((item) => item.id === resource.product);
   const family = productFamilies.find(
@@ -353,8 +347,8 @@ function ResourceCard({
   const accessLabel =
     resource.accessLevel === "restricted"
       ? "Project approval required"
-      : resource.accessLevel === "registered" && !demoAccess
-        ? "ONESPACE login required"
+      : resource.accessLevel === "registered"
+        ? "Approval required"
         : "Current file request";
   return (
     <article className="bg-surface grid min-h-[15rem] content-between p-4">
@@ -394,16 +388,12 @@ function ResourceCard({
           <Meta label="Format" value={resource.fileFormat} />
           <Meta label="Access" value={formatAccess(resource.accessLevel)} />
         </dl>
-        <button
-          type="button"
-          onClick={onOpen}
-          className="border-graphite hover:bg-brand-950 mt-5 flex min-h-11 w-full items-center justify-between border px-4 text-sm font-semibold hover:text-white"
-        >
+        <SecondaryButton className="mt-5 w-full" type="button" onClick={onOpen}>
           <span>
             {resource.accessLevel === "restricted"
               ? "Request approved access"
-              : resource.accessLevel === "registered" && !demoAccess
-                ? "Request ONESPACE login"
+              : resource.accessLevel === "registered"
+                ? "Request file access"
                 : "Request current file"}
           </span>
           {resource.accessLevel === "restricted" ||
@@ -412,7 +402,7 @@ function ResourceCard({
           ) : (
             <FileText aria-hidden className="size-4" />
           )}
-        </button>
+        </SecondaryButton>
       </div>
     </article>
   );
@@ -438,7 +428,7 @@ function Meta({
 
 function formatAccess(accessLevel: Resource["accessLevel"]) {
   if (accessLevel === "restricted") return "Project approval";
-  if (accessLevel === "registered") return "ONESPACE ID";
+  if (accessLevel === "registered") return "By request";
   return "Request access";
 }
 
@@ -480,9 +470,9 @@ function ResourceGate({
       return;
     }
     setReference(result.reference);
-    setStatus("Your ONESPACE login request has been saved.");
+    setStatus("Your resource request has been saved.");
     complete(
-      "Thanks. Your ONESPACE login request has been saved for Design Support review.",
+      "Thanks. Your resource request has been saved for Design Support review.",
     );
   });
   useEffect(() => {
@@ -530,20 +520,20 @@ function ResourceGate({
             <p className="type-eyebrow text-accent">
               {resource.accessLevel === "public"
                 ? "Resource request"
-                : "Registered resource"}
+                : "Controlled resource"}
             </p>
             <h2 id="resource-gate-title" className="type-h3 mt-4">
               Request access to {resource.title}
             </h2>
           </div>
-          <button
+          <ButtonControl
             type="button"
             onClick={close}
             aria-label="Close resource request"
             className="border-line grid size-11 place-items-center border"
           >
             <X aria-hidden className="size-5" />
-          </button>
+          </ButtonControl>
         </div>
         <p className="type-body-sm text-ink-muted mt-5">
           Share these details so Design Support can confirm the right file,
@@ -580,10 +570,20 @@ function ResourceGate({
             {...form.register("workEmail")}
           />
           <TextField
-            label="Country"
-            error={errors.country?.message}
-            {...form.register("country")}
+            label="Phone number (optional)"
+            type="tel"
+            autoComplete="tel"
+            maxLength={30}
+            error={errors.phone?.message}
+            {...form.register("phone")}
           />
+          <div className="sm:col-span-2">
+            <TextField
+              label="Country"
+              error={errors.country?.message}
+              {...form.register("country")}
+            />
+          </div>
           <SelectControl
             label="Role"
             error={errors.role?.message}
@@ -613,7 +613,7 @@ function ResourceGate({
             <PrimaryButton type="submit" disabled={form.formState.isSubmitting}>
               {form.formState.isSubmitting
                 ? "Submitting…"
-                : "Request ONESPACE login"}
+                : "Request file access"}
               <Download aria-hidden className="size-4" />
             </PrimaryButton>
           </div>

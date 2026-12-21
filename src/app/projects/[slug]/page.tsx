@@ -1,17 +1,18 @@
+import { guideGrid } from "@/components/ui/guide-card";
+import { SaveButton } from "@/components/products/saved";
 import type { Metadata } from "next";
+import { ProjectCta } from "@/components/layout/project-cta";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { ProductCard } from "@/components/products/product-card";
-import { PrimaryButton } from "@/components/ui/button";
 import {
   Container,
   EmptyState,
   Eyebrow,
   MediaFrame,
-  ResponsiveGrid,
   Section,
   SectionHeader,
 } from "@/components/ui/system";
@@ -45,7 +46,7 @@ export async function generateMetadata({
           description: project.seo.description,
           path: routes.project(project.slug),
           type: "article",
-          noIndex: project.dataStatus !== "verified",
+          noIndex: project.dataStatus !== "verified" || project.seo.noIndex,
         },
         project.wordpress ? { type: "onespace_project", slug } : undefined,
       )
@@ -184,7 +185,7 @@ export default async function ProjectPage({
             title="Technology-furniture platforms"
           />
           {usedProducts.length ? (
-            <ResponsiveGrid columns={3}>
+            <div className={guideGrid}>
               {usedProducts.map((product) => (
                 <ProductCard
                   key={product.slug}
@@ -192,7 +193,7 @@ export default async function ProjectPage({
                   href={routes.product(product.slug)}
                 />
               ))}
-            </ResponsiveGrid>
+            </div>
           ) : (
             <EmptyState
               title="Product selections are project-specific"
@@ -210,9 +211,21 @@ export default async function ProjectPage({
                 title="Supporting components"
               />
               {usedAccessories.length ? (
-                <EditorialList
-                  items={usedAccessories.map((item) => item.name)}
-                />
+                <ul>
+                  {usedAccessories.map((item) => (
+                    <li
+                      key={item.slug}
+                      className="flex items-center justify-between gap-2 border-b border-white/20 py-3"
+                    >
+                      {item.name}
+                      <SaveButton
+                        accessory
+                        slug={item.slug}
+                        title={item.name}
+                      />
+                    </li>
+                  ))}
+                </ul>
               ) : (
                 <EmptyState
                   title="Integrations are confirmed during planning"
@@ -352,29 +365,10 @@ export default async function ProjectPage({
           )}
         </Container>
       </Section>
-      <Section tone="dark">
-        <Container>
-          <div className="grid gap-10 md:grid-cols-12">
-            <Eyebrow className="text-emerald-300 md:col-span-3">
-              Start a project
-            </Eyebrow>
-            <div className="md:col-span-8">
-              <h2 className="type-section">
-                Let’s create the right platform for your technology.
-              </h2>
-              <PrimaryButton
-                asChild
-                className="text-brand-950! hover:border-accent hover:bg-accent! mt-9 border-white bg-white! hover:text-white!"
-              >
-                <Link href={routes.contact}>
-                  Discuss Your Project{" "}
-                  <ArrowRight aria-hidden className="size-4" />
-                </Link>
-              </PrimaryButton>
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <ProjectCta
+        title="Start your project"
+        description="Let’s create the right platform for your technology."
+      />
       <WordPressPageContent path={routes.project(slug)} />
     </main>
   );

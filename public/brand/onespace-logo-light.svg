@@ -1,14 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 96" role="img" aria-labelledby="title">
-  <title id="title">ONESPACE</title>
-  <defs>
-    <linearGradient id="markAccent" x1="36" y1="10" x2="83" y2="68" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#77dfc4"/>
-      <stop offset="1" stop-color="#2f7968"/>
-    </linearGradient>
-  </defs>
-  <rect x="8" y="36" width="78" height="38" rx="9" fill="#ffffff"/>
-  <path d="M22 47h50v16H22Z" fill="#17211f" opacity=".9"/>
-  <path d="M47 8 80 36H14Z" fill="url(#markAccent)"/>
-  <path d="M47 8v66" stroke="#ffffff" stroke-width="3" opacity=".6"/>
-  <text x="116" y="68" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="700" letter-spacing="5.8">ONESPACE</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 330" role="img" aria-label="ONESPACE Technology Furniture, a subsidiary of OnePWS Pvt. Ltd.">
+  <path transform="translate(0 24)" fill="#46cfaa" d="M14 7H80Q100 7 114 22L213 121Q233 141 213 161L114 260Q100 275 80 275H14Q2 275 11 265L135 141 11 17Q2 7 14 7Z"/>
+  <g fill="#fff" fill-rule="evenodd" transform="translate(258 26)">
+    <path id="O" d="M60 0H121Q181 0 181 60V90Q181 150 121 150H60Q0 150 0 90V60Q0 0 60 0M64 32Q33 32 33 63V87Q33 118 64 118H117Q148 118 148 87V63Q148 32 117 32Z"/>
+    <g transform="translate(203)"><path id="N" d="M0 150V9Q0 0 10 0H28Q38 0 45 7L138 107V0H171V141Q171 150 161 150H142Q134 150 127 143L33 43V150Z"/></g>
+    <g transform="translate(397)"><path id="E" d="M150 0V31H47Q33 31 33 45V59H145V90H33V105Q33 119 47 119H150V150H43Q0 150 0 107V43Q0 0 43 0Z"/></g>
+    <g transform="translate(569)"><path id="S" d="M153 0V31H48C27 31 27 59 48 59H111C177 59 177 150 111 150H5V119H109C131 119 131 90 109 90H47C-16 90 -16 0 47 0Z"/></g>
+    <g transform="translate(747)"><path id="P" d="M0 150V0H108C172 0 172 101 108 101H33V150ZM33 31V70H105C130 70 130 31 105 31Z"/></g>
+    <g transform="translate(890)"><path id="A" d="M0 150L75 10Q80 0 92 0H100Q112 0 117 10L192 150H155L140 121H52L37 150ZM67 92H125L96 35Z"/></g>
+    <path transform="translate(1085)" d="M152 0V32H65Q33 32 33 65V85Q33 118 65 118H152V150H61Q0 150 0 89V61Q0 0 61 0Z"/>
+    <path transform="translate(1258)" d="M150 0V31H47Q33 31 33 45V59H145V90H33V105Q33 119 47 119H150V150H43Q0 150 0 107V43Q0 0 43 0Z"/>
+    <text x="8" y="230" font-family="Arial, sans-serif" font-size="66" font-weight="600" textLength="1398" lengthAdjust="spacing">TECHNOLOGY FURNITURE</text>
+    <defs>
+      <path id="U" d="M0 0H33V90Q33 118 62 118H109Q138 118 138 90V0H171V92Q171 150 111 150H60Q0 150 0 92Z"/>
+      <path id="B" d="M0 0H108C154 0 166 48 139 73C174 98 157 150 111 150H0ZM33 30V60H106C128 60 128 30 106 30ZM33 90V120H110C132 120 132 90 110 90Z"/>
+      <path id="I" d="M0 0H33V150H0Z"/>
+      <path id="D" d="M0 0H105Q170 0 170 64V86Q170 150 105 150H0ZM33 32V118H103Q137 118 137 85V65Q137 32 103 32Z"/>
+      <path id="R" d="M0 150V0H108C166 0 173 78 124 96L164 150H123L87 101H33V150ZM33 31V70H105C130 70 130 31 105 31Z"/>
+      <path id="Y" d="M0 0H43L88 60L133 0H176L105 93V150H71V93Z"/>
+      <path id="F" d="M0 150V43Q0 0 43 0H149V31H47Q33 31 33 45V63H140V94H33V150Z"/>
+      <path id="W" d="M0 0H35L68 105L102 0H137L171 105L204 0H239L189 150H153L119 50L86 150H50Z"/>
+      <path id="V" d="M0 0H38L90 111L143 0H181L105 150H76Z"/>
+      <path id="T" d="M0 0H158V32H96V150H62V32H0Z"/>
+      <path id="L" d="M0 0H33V105Q33 119 47 119H137V150H43Q0 150 0 107Z"/>
+      <path id="dot" d="M0 116H34V150H0Z"/>
+    </defs>
+    <g aria-label="A SUBSIDIARY OF ONEPWS PVT. LTD." transform="translate(217.7 242) scale(.216251 .34)">
+      <use href="#A" x="0"/>
+      <use href="#S" x="327"/>
+      <use href="#U" x="524"/>
+      <use href="#B" x="733"/>
+      <use href="#S" x="930"/>
+      <use href="#I" x="1127"/>
+      <use href="#D" x="1198"/>
+      <use href="#I" x="1406"/>
+      <use href="#A" x="1477"/>
+      <use href="#R" x="1707"/>
+      <use href="#Y" x="1909"/>
+      <use href="#O" x="2220"/>
+      <use href="#F" x="2439"/>
+      <use href="#O" x="2723"/>
+      <use href="#N" x="2942"/>
+      <use href="#E" x="3151"/>
+      <use href="#P" x="3339"/>
+      <use href="#W" x="3533"/>
+      <use href="#S" x="3810"/>
+      <use href="#P" x="4104"/>
+      <use href="#V" x="4298"/>
+      <use href="#T" x="4517"/>
+      <use href="#dot" x="4713"/>
+      <use href="#L" x="4882"/>
+      <use href="#T" x="5057"/>
+      <use href="#D" x="5253"/>
+      <use href="#dot" x="5461"/>
+    </g>
+  </g>
 </svg>

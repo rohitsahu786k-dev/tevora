@@ -1,3 +1,4 @@
+import {readWordPress} from "@/lib/cms/read-wordpress";
 import "server-only";
 import { cache } from "react";
 import { z } from "zod";
@@ -48,7 +49,7 @@ export type StorefrontProject = Project & {
 };
 
 async function request(path: string, query: Record<string, string>) {
-  const response = await fetch(
+  const response = await readWordPress(
     new URL(`${path}?${new URLSearchParams(query)}`, wordpressOrigin),
     {
       next: { revalidate: 60 },

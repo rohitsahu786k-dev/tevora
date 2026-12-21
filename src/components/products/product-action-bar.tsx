@@ -1,17 +1,30 @@
 "use client";
+import { SecondaryButton, PrimaryButton } from "@/components/ui/button";
+import { useSelectedModel } from "./showcase/variant-store";
 import Link from "next/link";
 import { useState } from "react";
-import { Bookmark, Check, Download, Share2 } from "lucide-react";
+import { SaveButton } from "./saved";
+import { Download, Share2 } from "lucide-react";
 import { routes } from "@/lib/routes";
+import { cn } from "@/lib/utils";
+import { QuoteRequestTrigger } from "./quote-request-modal";
 
 export function ProductActionBar({
+  accessory,
   productName,
   productSlug,
+  configurable = false,
+  hasDownloads = false,
+  className,
 }: {
+  accessory?: boolean;
   productName: string;
   productSlug: string;
+  configurable?: boolean;
+  hasDownloads?: boolean;
+  className?: string;
 }) {
-  const [saved, setSaved] = useState(false);
+  const [style] = useSelectedModel(productSlug, "");
   const [shared, setShared] = useState(false);
   const share = async () => {
     const data = { title: productName, url: window.location.href };
@@ -24,50 +37,50 @@ export function ProductActionBar({
     }
   };
   return (
-    <div className="glass-bar sticky bottom-0 z-40 border-t">
-      <div className="site-content flex min-h-16 items-center gap-1 overflow-x-auto">
-        <Link
-          href={`${routes.configure}?product=${productSlug}` as never}
-          className="bg-brand-900 flex min-h-11 shrink-0 items-center px-4 text-xs font-semibold text-white"
-        >
-          Configure
-        </Link>
-        <a
-          href="#resources"
-          className="flex min-h-11 shrink-0 items-center gap-2 px-3 text-xs font-semibold"
-        >
-          <Download aria-hidden className="size-4" />
-          Download
-        </a>
-        <button
-          type="button"
-          onClick={() => setSaved(!saved)}
-          aria-pressed={saved}
-          className="flex min-h-11 shrink-0 items-center gap-2 px-3 text-xs font-semibold"
-        >
-          {saved ? (
-            <Check aria-hidden className="size-4" />
-          ) : (
-            <Bookmark aria-hidden className="size-4" />
-          )}
-          {saved ? "Saved" : "Save"}
-        </button>
-        <button
+    <div className={cn("glass-bar sticky bottom-0 z-40 border-t", className)}>
+      <div className="site-content flex min-h-16 items-center gap-1.5 overflow-x-auto py-2">
+        {configurable && (
+          <SecondaryButton
+            asChild
+            className="min-h-10 shrink-0 gap-1.5 px-3 text-xs"
+          >
+            <Link href={`${routes.configure}?product=${productSlug}` as never}>
+              Configure
+            </Link>
+          </SecondaryButton>
+        )}
+        {hasDownloads && (
+          <SecondaryButton
+            asChild
+            className="min-h-10 shrink-0 gap-1.5 px-3 text-xs"
+          >
+            <a href="#resources">
+              <Download aria-hidden className="size-3.5" />
+              Download
+            </a>
+          </SecondaryButton>
+        )}
+        <SaveButton
+          accessory={accessory}
+          variant={accessory ? style : undefined}
+          slug={productSlug}
+          title={productName}
+        />
+        <SecondaryButton
+          className="min-h-10 shrink-0 gap-1.5 px-3 text-xs"
           type="button"
           onClick={share}
-          className="flex min-h-11 shrink-0 items-center gap-2 px-3 text-xs font-semibold"
         >
-          <Share2 aria-hidden className="size-4" />
-          {shared ? "Link copied" : "Share"}
-        </button>
-        <Link
-          href={routes.contact}
-          className="border-brand-900 ml-auto flex min-h-11 shrink-0 items-center border px-4 text-xs font-semibold"
+          <Share2 aria-hidden className="size-3.5" />
+          {shared ? "Copied" : "Share"}
+        </SecondaryButton>
+        <PrimaryButton
+          asChild
+          className="ml-auto min-h-10 shrink-0 px-4 text-xs"
         >
-          Discuss Your Project
-        </Link>
+          <QuoteRequestTrigger>Request quote</QuoteRequestTrigger>
+        </PrimaryButton>
         <span className="sr-only" aria-live="polite">
-          {saved ? "Product saved" : ""}
           {shared ? "Product link shared" : ""}
         </span>
       </div>

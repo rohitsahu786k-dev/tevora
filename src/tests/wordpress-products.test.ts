@@ -39,6 +39,38 @@ const product = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("WordPress product publication", () => {
+  it("loads public prices and descriptions for existing catalogue entries without verifying claims", async () => {
+    const price = { amount: 250, currency: "USD" };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json([
+          {
+            ...product,
+            slug: "arc",
+            catalogue_pricing: price,
+            acf: {
+              ...product.acf,
+              data_status: "placeholder",
+              technical_specifications: [
+                {
+                  name: "Size",
+                  items: [{ label: "Width", value: "1 m", verified: true }],
+                },
+              ],
+            },
+          },
+        ]),
+      ),
+    );
+    expect(await getStorefrontProduct("arc")).toMatchObject({
+      price,
+      summary: product.acf.summary,
+      dataStatus: "placeholder",
+      technicalSpecifications: [{ name: "Size", items: [] }],
+    });
+  });
+
   it("adds verified products, ignores drafts, and keeps existing storefront fallbacks", async () => {
     vi.stubGlobal(
       "fetch",

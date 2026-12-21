@@ -1,4 +1,5 @@
 "use client";
+import { SecondaryButton, ButtonControl } from "@/components/ui/button";
 import {
   useCallback,
   useEffect,
@@ -86,13 +87,9 @@ export function Modal({
   return (
     <OnespaceMotionProvider>
       <>
-        <button
-          ref={triggerRef}
-          className="border-graphite min-h-12 border px-5 text-sm font-semibold"
-          onClick={() => setOpen(true)}
-        >
+        <SecondaryButton ref={triggerRef} onClick={() => setOpen(true)}>
           {triggerLabel}
-        </button>
+        </SecondaryButton>
         <AnimatePresence>
           {open && (
             <motion.div
@@ -153,13 +150,9 @@ export function Drawer({
   return (
     <OnespaceMotionProvider>
       <>
-        <button
-          ref={triggerRef}
-          className="border-graphite min-h-12 border px-5 text-sm font-semibold"
-          onClick={() => setOpen(true)}
-        >
+        <SecondaryButton ref={triggerRef} onClick={() => setOpen(true)}>
           {triggerLabel}
-        </button>
+        </SecondaryButton>
         <AnimatePresence>
           {open && (
             <motion.div
@@ -212,7 +205,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
           return (
             <div key={item.title} className="border-line border-b">
               <h3>
-                <button
+                <ButtonControl
                   aria-expanded={active}
                   aria-controls={id}
                   onClick={() => setOpen(active ? null : index)}
@@ -226,7 +219,7 @@ export function Accordion({ items }: { items: AccordionItem[] }) {
                       active && "rotate-180",
                     )}
                   />
-                </button>
+                </ButtonControl>
               </h3>
               <AnimatePresence initial={false}>
                 {active && (
@@ -270,7 +263,7 @@ export function Tabs({ items }: { items: TabItem[] }) {
           className="border-line flex overflow-x-auto border-b"
         >
           {items.map((item, index) => (
-            <button
+            <ButtonControl
               key={item.label}
               ref={(el) => {
                 refs.current[index] = el;
@@ -292,7 +285,7 @@ export function Tabs({ items }: { items: TabItem[] }) {
               )}
             >
               {item.label}
-            </button>
+            </ButtonControl>
           ))}
         </div>
         <motion.div
@@ -321,7 +314,7 @@ export function FilterChip({
   onClick?: () => void;
 }) {
   return (
-    <button
+    <ButtonControl
       type="button"
       aria-pressed={selected}
       onClick={onClick}
@@ -334,6 +327,6 @@ export function FilterChip({
     >
       {selected && <Check aria-hidden className="mr-2 inline size-3" />}
       {children}
-    </button>
+    </ButtonControl>
   );
 }

@@ -1,113 +1,126 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
-import { Container, Eyebrow } from "@/components/ui/system";
-import { brandSettings } from "@/config/brand";
-import { mediaAssets } from "@/content/media";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import {
+  ButtonControl,
+  PrimaryButton,
+  SecondaryButton,
+} from "@/components/ui/button";
 import { routes } from "@/lib/routes";
-import { motionTokens } from "@/lib/motion/tokens";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
-export function HomeHero() {
-  const ref = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const mediaY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ["0%", reduced ? "0%" : "6%"],
-  );
-  const cueOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
-  const item = (delay: number) => ({
-    initial: reduced ? false : { opacity: 1, y: 12 },
-    animate: reduced ? undefined : { opacity: 1, y: 0 },
-    transition: {
-      delay,
-      duration: motionTokens.duration.section,
-      ease: motionTokens.easing.enter,
-    },
-  });
+const scenes = [
+  {
+    label: "Workplaces",
+    room: "Executive briefing centre",
+    slug: "executive-briefing-centre",
+    alt: "A meeting room with a shared display facing the conference table",
+  },
+  {
+    label: "Education",
+    room: "Lecture theatre",
+    slug: "lecture-theatre",
+    alt: "Tiered seating facing the teaching wall in a lecture theatre",
+  },
+  {
+    label: "Control rooms",
+    room: "Command centre",
+    slug: "command-centre",
+    alt: "Operator workstations arranged around a shared video wall",
+  },
+];
 
+export function HomeHero({
+  title,
+  description,
+}: {
+  title?: string;
+  description?: string;
+}) {
+  const [index, setIndex] = useState(0);
+  const scene = scenes[index];
   return (
     <section
-      ref={ref}
-      className="bg-brand-950 relative min-h-[100svh] overflow-hidden text-white"
+      aria-labelledby="home-title"
+      className="bg-brand-950 relative isolate flex min-h-[clamp(40rem,88svh,66rem)] flex-col justify-end overflow-hidden text-white"
     >
-      <motion.div
-        className="absolute inset-0"
-        style={{ y: mediaY }}
-        initial={
-          reduced ? false : { opacity: 0.7, scale: motionTokens.scale.media }
-        }
-        animate={reduced ? undefined : { opacity: 1, scale: 1 }}
-        transition={{
-          duration: motionTokens.duration.cinematic,
-          ease: motionTokens.easing.soft,
-        }}
-      >
+      {scenes.map(({ slug, alt }, i) => (
         <Image
-          src={mediaAssets.homepageHero.src}
-          alt={mediaAssets.homepageHero.alt}
+          key={slug}
+          src={`/media/spaces/generated/${slug}.png`}
           fill
-          priority
-          quality={68}
-          sizes="100vw"
-          className="object-cover object-[62%_center] md:object-center"
+          priority={i === 0}
+          sizes="(max-width: 768px) 1050px, 100vw"
+          alt={alt}
+          aria-hidden={index !== i}
+          className={`-z-30 object-cover object-[70%_center] motion-safe:transition-opacity motion-safe:duration-700 ${index === i ? "opacity-100" : "opacity-0"}`}
         />
-      </motion.div>
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,22,19,.9)_0%,rgba(10,22,19,.66)_40%,rgba(10,22,19,.08)_78%)]" />
-      <Container className="relative flex min-h-[100svh] flex-col justify-end pt-32 pb-12 md:pb-16">
-        <div className="max-w-4xl">
-          <motion.div {...item(0.08)}>
-            <Eyebrow className="text-emerald-300">
-              {brandSettings.brandName} {brandSettings.brandDescriptor}
-            </Eyebrow>
-          </motion.div>
-          <h1 className="type-hero mt-7 text-balance">
-            {brandSettings.brandLine}
-          </h1>
-          <motion.p
-            {...item(0.25)}
-            className="type-body-lg mt-7 max-w-2xl text-white/75"
-          >
-            {brandSettings.brandName} designs technology-integrated furniture
-            for presenting, teaching, meeting, collaborating and controlling.
-          </motion.p>
-          <motion.div {...item(0.34)} className="mt-9 flex flex-wrap gap-3">
-            <PrimaryButton
-              asChild
-              className="text-brand-950! hover:border-accent hover:bg-accent! border-white bg-white! hover:text-white!"
-            >
-              <Link href={routes.products}>
-                Explore Products{" "}
-                <ArrowRight aria-hidden className="motion-arrow size-4" />
-              </Link>
-            </PrimaryButton>
-            <SecondaryButton
-              asChild
-              className="hover:text-brand-950 border-white/55 text-white hover:border-white hover:bg-white"
-            >
-              <Link href={routes.spaces}>Explore Spaces</Link>
-            </SecondaryButton>
-          </motion.div>
-        </div>
-        <motion.div
-          {...item(0.45)}
-          style={{ opacity: cueOpacity }}
-          className="mt-14 flex items-center gap-3 text-white/55"
+      ))}
+      <div className="absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgba(3,14,12,.82),rgba(3,14,12,.08)_25%,rgba(3,14,12,.22)_47%,rgba(3,14,12,.94))]" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-r from-[#031512]/90 via-[#031512]/45 to-transparent max-md:bg-[linear-gradient(0deg,#031512_5%,rgba(3,21,18,.75)_48%,transparent_85%)]" />
+      <div className="mx-auto flex w-[90%] flex-1 flex-col justify-center pt-36 pb-14 max-md:justify-end max-md:pt-52 max-md:pb-8">
+        <p className="type-eyebrow flex items-center gap-3 text-[#beefd9] before:h-px before:w-9 before:bg-current">
+          ONESPACE Technology Furniture
+        </p>
+        <h1
+          id="home-title"
+          className="mt-6 max-w-[14ch] text-[clamp(2.65rem,6.45vw,8rem)] leading-[1.01] font-semibold tracking-[-.06em]"
         >
-          <ArrowDown aria-hidden className="size-4 text-emerald-300" />
-          <span className="type-model">EXPLORE {brandSettings.brandName}</span>
-        </motion.div>
-      </Container>
+          {title || (
+            <>
+              Technology, <br />
+              built into <em className="text-[#beefd9]">the space.</em>
+            </>
+          )}
+        </h1>
+        <p className="mt-6 max-w-[47ch] text-base leading-relaxed text-white/90 lg:text-xl">
+          {description ||
+            "We design furniture for classrooms, workplaces and control rooms, positioning screens for a clear view and keeping connections within reach."}
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3 max-sm:[&>a]:px-3 max-sm:[&>a]:text-[13px]">
+          <PrimaryButton asChild inverse>
+            <Link href={routes.products}>
+              Explore products <ArrowRight size={16} />
+            </Link>
+          </PrimaryButton>
+          <SecondaryButton asChild inverse>
+            <Link href={routes.designSupport}>Plan a space</Link>
+          </SecondaryButton>
+        </div>
+      </div>
+      <div className="mx-auto flex w-[90%] flex-wrap items-center justify-between gap-x-8 border-t border-white/30 pb-4 md:pb-0">
+        <div
+          role="group"
+          aria-label="Preview a space"
+          className="flex w-full justify-between gap-2 md:w-auto md:gap-12"
+        >
+          {scenes.map(({ label, slug }, i) => (
+            <ButtonControl
+              type="button"
+              key={slug}
+              aria-pressed={index === i}
+              onClick={() => setIndex(i)}
+              className="-mt-px min-h-14 cursor-pointer border-t-2 border-transparent text-xs font-medium text-white/75 hover:text-white aria-pressed:border-[#85e5c3] aria-pressed:text-white md:min-h-20 md:text-base"
+            >
+              <span className="mr-3 hidden font-mono text-xs opacity-70 md:inline">
+                0{i + 1}
+              </span>
+              {label}
+            </ButtonControl>
+          ))}
+        </div>
+        <div aria-live="polite">
+          <Link
+            href={routes.space(scene.slug)}
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#beefd9] hover:underline"
+          >
+            {scene.room}
+            <ArrowUpRight size={17} />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,11 +1,11 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentPropsWithRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group inline-flex min-h-12 items-center justify-center gap-3 px-5 text-sm font-semibold transition-[background-color,color,border-color,transform] duration-[var(--duration-base)] ease-[var(--ease-standard)] focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-45 active:scale-[.985] motion-reduce:transition-none motion-reduce:active:scale-100",
+  "group rounded-none inline-flex min-h-12 items-center justify-center gap-3 px-5 text-sm font-semibold transition-[background-color,color,border-color,transform] duration-[var(--duration-base)] ease-[var(--ease-standard)] focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-45 active:scale-[.985] motion-reduce:transition-none motion-reduce:active:scale-100",
   {
     variants: {
       variant: {
@@ -20,28 +20,50 @@ const buttonVariants = cva(
     defaultVariants: { variant: "primary" },
   },
 );
-type Props = ButtonHTMLAttributes<HTMLButtonElement> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean; arrow?: boolean };
+/** Native controls such as tabs, gallery thumbnails and menu toggles keep their own layout. */
+export function ButtonControl({
+  className,
+  ...props
+}: ComponentPropsWithRef<"button">) {
+  return <button className={cn(className, "rounded-none")} {...props} />;
+}
+
+type Props = ComponentPropsWithRef<"button"> &
+  VariantProps<typeof buttonVariants> & {
+    asChild?: boolean;
+    arrow?: boolean;
+    inverse?: boolean;
+  };
 export function Button({
   asChild,
   className,
-  variant,
+  variant = "primary",
+  inverse,
   arrow,
   children,
   ...props
 }: Props) {
+  const classes = cn(
+    buttonVariants({ variant }),
+    inverse &&
+      (variant === "primary"
+        ? "border-white bg-white text-brand-950 hover:border-[#beefd9] hover:bg-[#beefd9]"
+        : "border-white bg-transparent text-white hover:bg-white hover:text-brand-950"),
+    className,
+    "rounded-none",
+  );
   if (asChild) {
     return (
-      <Slot className={cn(buttonVariants({ variant }), className)} {...props}>
+      <Slot className={classes} {...props}>
         {children}
       </Slot>
     );
   }
   return (
-    <button className={cn(buttonVariants({ variant }), className)} {...props}>
+    <ButtonControl className={classes} {...props}>
       {children}
       {arrow && <ArrowRight aria-hidden className="motion-arrow size-4" />}
-    </button>
+    </ButtonControl>
   );
 }
 export const PrimaryButton = (props: Props) => (

@@ -37,7 +37,7 @@ describe("resources and global search", () => {
     );
   });
 
-  it("validates only the six approved gated-resource fields", () => {
+  it("accepts resource requests with or without a valid phone number", () => {
     const result = resourceAccessSchema.parse({
       name: "Project User",
       company: "Example Practice",
@@ -46,6 +46,11 @@ describe("resources and global search", () => {
       role: "Architect",
       projectType: "Education",
     });
-    expect(Object.keys(result)).toHaveLength(6);
+    expect(result.phone).toBeUndefined();
+    const phone = resourceAccessSchema.shape.phone;
+    expect(phone.parse("")).toBe("");
+    expect(phone.parse(" +91 98765 43210 ")).toBe("+91 98765 43210");
+    expect(phone.safeParse("123").success).toBe(false);
+    expect(phone.safeParse("invalid").success).toBe(false);
   });
 });

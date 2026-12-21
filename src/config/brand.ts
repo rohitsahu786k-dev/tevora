@@ -1,18 +1,17 @@
 import type { BrandSettings } from "@/types/content";
 
-/** Placeholder contact values must be replaced before production launch. */
 export const brandSettings: BrandSettings = {
   brandName: "ONESPACE",
   brandDescriptor: "Technology Furniture",
   brandLine: "Technology, built into the space.",
   shortDescription:
-    "Technology-integrated furniture for technology-led spaces.",
+    "Furniture for classrooms, meeting rooms and control centres.",
   longDescription:
     "Technology-integrated furniture for presenting, teaching, meeting, collaborating, communicating and controlling.",
-  logoLight: "/brand/onespace-logo-light.svg",
-  logoDark: "/brand/onespace-logo-dark.svg",
+  logoLight: "/identity/onespace-signature-light.png",
+  logoDark: "/identity/onespace-signature-dark.png",
   brandSymbol: "/brand/onespace-symbol.svg",
-  favicon: "/brand/onespace-favicon.svg",
+  favicon: "/identity/onespace-icon.svg",
   primaryColour: "#18302b",
   accentColour: "#2f7968",
   parentBrandName: "OnePWS",
@@ -21,8 +20,9 @@ export const brandSettings: BrandSettings = {
   legalCompanyName: "ONESPACE",
   contactDetails: {
     email: "marketing@onepws.com",
-    phone: "+00 0000 000000",
-    address: "Placeholder — regional contact details to be confirmed",
+    phone: "+91 92518 59361",
+    address:
+      "B-438, Road No. 18A, Bhamashah Industrial Area, Kaladwas, Udaipur, Rajasthan 313003, India",
   },
   socialLinks: [],
   regionalSettings: {
@@ -39,3 +39,8 @@ export const brandSettings: BrandSettings = {
 };
 
 export type BrandConfig = typeof brandSettings;
+
+export const companyPhoto = {
+  src: "/identity/pws-banner-img.webp",
+  alt: "OnePWS building in Udaipur with a palm-lined entrance and landscaped grounds",
+};

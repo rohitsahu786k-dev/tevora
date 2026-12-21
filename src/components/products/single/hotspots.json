@@ -1,0 +1,291 @@
+{
+  "vista-duo": [
+    {
+      "title": "Dual displays",
+      "description": "Keep the video call alongside shared content on two screens.",
+      "position": "-0.0195m 1.4175m -0.2036m"
+    },
+    {
+      "title": "Device shelf",
+      "description": "Place a laptop or controller on the shelf below the screens.",
+      "position": "-0.0195m 0.809m -0.2036m"
+    },
+    {
+      "title": "Lower cabinet",
+      "description": "Check the available equipment space and cable access inside the base.",
+      "position": "-0.0195m 0.2729m 0.1989m"
+    }
+  ],
+  "edu-station": [
+    {
+      "title": "Worktop",
+      "description": "Keep teaching notes close to the microphone.",
+      "position": "-0.0678m 1.0582m 0.3371m"
+    },
+    {
+      "title": "Front inlay",
+      "description": "A timber accent runs across the audience side of the station.",
+      "position": "-0.0678m 0.822m 0.2392m"
+    },
+    {
+      "title": "Front panel",
+      "description": "The upright front screens the teaching position from the audience.",
+      "position": "-0.0678m 0.3624m 0.2392m"
+    }
+  ],
+  "frame": [
+    {
+      "title": "Outer frame",
+      "description": "The open frame surrounds the display and shelves.",
+      "position": "0.0122m 2.0133m -0.0576m"
+    },
+    {
+      "title": "Display",
+      "description": "A single screen occupies the upper part of the frame.",
+      "position": "0.0122m 1.4902m 0.0486m"
+    },
+    {
+      "title": "Shelves",
+      "description": "Use the space below the screen for supporting devices.",
+      "position": "0.0122m 0.7696m -0.0091m"
+    }
+  ],
+  "check": [
+    {
+      "title": "Touchscreen",
+      "description": "The angled screen presents check-in steps to the visitor.",
+      "position": "-0.0015m 1.3842m -0.0587m"
+    },
+    {
+      "title": "Device panel",
+      "description": "Confirm which readers or peripherals the check-in process requires.",
+      "position": "-0.0015m 0.6313m 0.133m"
+    },
+    {
+      "title": "Floor base",
+      "description": "Allow a clear approach to the base of the kiosk.",
+      "position": "-0.0015m 0.0783m 0.1271m"
+    }
+  ],
+  "touch": [
+    {
+      "title": "Touchscreen",
+      "description": "Check the reach to the top and bottom of interactive forms.",
+      "position": "0.0249m 1.1426m 0.066m"
+    },
+    {
+      "title": "Pedestal",
+      "description": "The narrow column supports the display at a standing position.",
+      "position": "0.0249m 0.5276m 0.1326m"
+    },
+    {
+      "title": "Base",
+      "description": "Plan a cable route that keeps the approach clear.",
+      "position": "0.0249m 0.072m 0.195m"
+    }
+  ],
+  "way": [
+    {
+      "title": "Map display",
+      "description": "The portrait screen gives floor plans and directories room to stack vertically.",
+      "position": "-0.0261m 1.2401m 0.0545m"
+    },
+    {
+      "title": "Front inlay",
+      "description": "A contrasting insert finishes the lower part of the kiosk.",
+      "position": "-0.0261m 0.2419m 0.164m"
+    },
+    {
+      "title": "Floor base",
+      "description": "Check the approach from the main entrance.",
+      "position": "-0.0261m 0.0894m 0.1635m"
+    }
+  ],
+  "mediawall-mobile": [
+    {
+      "title": "Display wall",
+      "description": "The screen sits within a wide surround.",
+      "position": "-0.0089m 1.5559m -0.0669m"
+    },
+    {
+      "title": "Device ledge",
+      "description": "A ledge below the screen keeps controls within reach.",
+      "position": "-0.0089m 0.6329m -0.0362m"
+    },
+    {
+      "title": "Lower bays",
+      "description": "Plan the lower compartments around the devices that move with the wall.",
+      "position": "-0.0089m 0.1398m -0.112m"
+    }
+  ],
+  "move-edu": [
+    {
+      "title": "Class display",
+      "description": "Check the view from the last row before positioning the cart.",
+      "position": "0.1228m 1.7605m -0.2137m"
+    },
+    {
+      "title": "Work shelf",
+      "description": "Keep lesson equipment directly below the screen.",
+      "position": "0.1228m 0.7893m -0.2685m"
+    },
+    {
+      "title": "Equipment bay",
+      "description": "The lower enclosure provides space for supporting hardware.",
+      "position": "0.1228m 0.473m 0.3315m"
+    }
+  ],
+  "move": [
+    {
+      "title": "Display",
+      "description": "A single screen faces the group.",
+      "position": "0.0074m 1.5313m -0.3228m"
+    },
+    {
+      "title": "Shelf",
+      "description": "Position the source device below the screen.",
+      "position": "0.0074m 0.8462m -0.3773m"
+    },
+    {
+      "title": "Mobile base",
+      "description": "Check the space needed to turn between rows of chairs.",
+      "position": "0.0074m 0.3395m 0.2229m"
+    }
+  ],
+  "move-duo": [
+    {
+      "title": "Screen pair",
+      "description": "The two displays meet above the centre support.",
+      "position": "0.0413m 1.5897m 0.2134m"
+    },
+    {
+      "title": "Work shelf",
+      "description": "A shared shelf sits below the two screens.",
+      "position": "0.0413m 0.8917m 0.2702m"
+    },
+    {
+      "title": "Centre post",
+      "description": "The upright connects both displays to the wheeled base.",
+      "position": "0.0413m 0.2112m 0.1793m"
+    }
+  ],
+  "pivot": [
+    {
+      "title": "Controls",
+      "description": "The angled surface puts the controls in the presenter\u2019s line of sight.",
+      "position": "-0.0194m 1.2364m -0.0488m"
+    },
+    {
+      "title": "Upright",
+      "description": "The column keeps the footprint compact.",
+      "position": "-0.0194m 0.7166m 0.2232m"
+    },
+    {
+      "title": "Base",
+      "description": "Check the space needed to approach the station.",
+      "position": "-0.0194m 0.1332m 0.2914m"
+    }
+  ],
+  "arc-lite": [
+    {
+      "title": "Lectern top",
+      "description": "The upper lip defines the edge of the reading surface.",
+      "position": "0.0131m 1.1098m 0.2238m"
+    },
+    {
+      "title": "Front screen",
+      "description": "Show an event title or speaker graphic to the audience.",
+      "position": "0.0131m 0.5013m 0.0491m"
+    },
+    {
+      "title": "Base",
+      "description": "Allow room for the presenter to approach the lectern.",
+      "position": "0.0131m 0.0803m -0.0029m"
+    }
+  ],
+  "arc": [
+    {
+      "title": "Control area",
+      "description": "Place presentation controls alongside notes.",
+      "position": "-0.0719m 1.067m 0.0841m"
+    },
+    {
+      "title": "Front panel",
+      "description": "The front panel faces the audience.",
+      "position": "-0.0719m 0.6762m 0.1586m"
+    },
+    {
+      "title": "Lower body",
+      "description": "Plan connections near the bottom of the lectern.",
+      "position": "-0.0719m 0.1583m 0.1586m"
+    }
+  ],
+  "vista": [
+    {
+      "title": "Single screen",
+      "description": "Set the viewing position for everyone around the table.",
+      "position": "0.022m 1.5194m 0.0622m"
+    },
+    {
+      "title": "Shelf",
+      "description": "Keep a laptop near the display connections.",
+      "position": "0.022m 1.0609m 0.1704m"
+    },
+    {
+      "title": "Base",
+      "description": "Check the footprint against chairs and circulation paths.",
+      "position": "0.022m 0.1335m 0.0923m"
+    }
+  ],
+  "nexus-compact": [
+    {
+      "title": "Top panel",
+      "description": "Allow space above the cabinet for service access.",
+      "position": "0.0546m 0.6026m 0.1848m"
+    },
+    {
+      "title": "Door fronts",
+      "description": "Check the opening path against the furniture nearby.",
+      "position": "0.0546m 0.4315m 0.2219m"
+    },
+    {
+      "title": "Equipment bay",
+      "description": "Measure devices with plugs attached before selecting the cabinet depth.",
+      "position": "0.0546m 0.2456m 0.2219m"
+    }
+  ],
+  "nexus-edu": [
+    {
+      "title": "Top panel",
+      "description": "Allow space above the cabinet for service access.",
+      "position": "-0.0064m 0.6025m -0.0105m"
+    },
+    {
+      "title": "Door fronts",
+      "description": "Check the opening path against the furniture nearby.",
+      "position": "-0.0064m 0.362m -0.07m"
+    },
+    {
+      "title": "Equipment bay",
+      "description": "Measure devices with plugs attached before selecting the cabinet depth.",
+      "position": "-0.0064m 0.1273m -0.07m"
+    }
+  ],
+  "nexus-wall": [
+    {
+      "title": "Top panel",
+      "description": "Allow space above the cabinet for service access.",
+      "position": "0.0237m 0.6025m -0.2905m"
+    },
+    {
+      "title": "Door fronts",
+      "description": "Check the opening path against the furniture nearby.",
+      "position": "0.0237m 0.3785m 0.0029m"
+    },
+    {
+      "title": "Equipment bay",
+      "description": "Measure devices with plugs attached before selecting the cabinet depth.",
+      "position": "0.0237m 0.0945m 0.053m"
+    }
+  ]
+}

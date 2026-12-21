@@ -11,6 +11,7 @@ describe("global navigation accessibility contracts", () => {
   it("uses the required primary navigation language", () =>
     expect(mainNavigation.map(({ label }) => label)).toEqual([
       "Products",
+      "Accessories",
       "Spaces",
       "Sectors",
       "Configure",

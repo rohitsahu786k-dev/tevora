@@ -1,5 +1,6 @@
 "use client";
 
+import { ButtonControl, SecondaryButton } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, RotateCcw } from "lucide-react";
@@ -103,14 +104,14 @@ export function ProjectBrowser({
         <p className="type-body-sm">
           <strong>{filtered.length}</strong> projects
         </p>
-        <button
+        <ButtonControl
           type="button"
           onClick={reset}
           className="flex min-h-11 items-center gap-2 text-xs font-semibold"
         >
           <RotateCcw aria-hidden className="size-4" />
           Reset filters
-        </button>
+        </ButtonControl>
       </div>
       {filtered.length ? (
         <div className="mt-8 grid gap-12 md:grid-cols-2">
@@ -157,12 +158,11 @@ export function ProjectBrowser({
                     />
                     <Meta label="Project type" value={project.projectType} />
                   </dl>
-                  <Link
-                    href={routes.project(project.slug)}
-                    className="border-graphite mt-7 inline-flex min-h-11 items-center gap-2 border-b text-sm font-semibold"
-                  >
-                    View Project <ArrowRight aria-hidden className="size-4" />
-                  </Link>
+                  <SecondaryButton asChild className="mt-7">
+                    <Link href={routes.project(project.slug)}>
+                      View Project <ArrowRight aria-hidden className="size-4" />
+                    </Link>
+                  </SecondaryButton>
                 </div>
               </article>
             );

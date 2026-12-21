@@ -1,4 +1,5 @@
 "use client";
+import { ButtonControl } from "@/components/ui/button";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
@@ -168,7 +169,7 @@ export function GlobalSearch({
   let resultIndex = -1;
   return (
     <>
-      <button
+      <ButtonControl
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
@@ -183,7 +184,7 @@ export function GlobalSearch({
         aria-label="Search site"
       >
         <Search aria-hidden className="size-4" />
-      </button>
+      </ButtonControl>
       {typeof document !== "undefined" &&
         createPortal(
           <AnimatePresence>
@@ -219,13 +220,13 @@ export function GlobalSearch({
                         Search ONESPACE
                       </h2>
                     </div>
-                    <button
+                    <ButtonControl
                       onClick={() => setOpen(false)}
                       className="border-line grid size-11 place-items-center border"
                       aria-label="Close search"
                     >
                       <X aria-hidden className="size-5" />
-                    </button>
+                    </ButtonControl>
                   </header>
                   <div className="border-line relative border-b">
                     <Search
@@ -298,14 +299,14 @@ export function GlobalSearch({
                               <p className="type-spec-label">Recent searches</p>
                               <div className="mt-3 flex flex-wrap gap-2">
                                 {recent.map((term) => (
-                                  <button
+                                  <ButtonControl
                                     key={term}
                                     type="button"
                                     onClick={() => setQuery(term)}
                                     className="border-line hover:border-accent min-h-11 border px-4 text-sm"
                                   >
                                     {term}
-                                  </button>
+                                  </ButtonControl>
                                 ))}
                               </div>
                             </div>

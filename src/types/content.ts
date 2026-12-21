@@ -172,6 +172,7 @@ export interface ProductFamily {
 export type ProductStatus =
   "concept" | "coming-soon" | "available" | "discontinued" | "placeholder";
 export interface Product {
+  price?: import("@/lib/products/pricing").ProductPrice | null;
   id: ID;
   name: string;
   series: string;
