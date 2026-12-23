@@ -28,6 +28,8 @@ it("uses approved CMS quotes, escapes text and hides controls for a single quote
   );
   expect(html).toContain("Test &lt;sample&gt;");
   expect(html).toContain("Test attribution");
+  expect(html).toContain(">Testimonials</span>");
+  expect(html).not.toContain("Demo testimonials");
   expect(html).not.toContain("Next testimonial");
   expect(html).not.toContain("Illustrative project briefs");
 });
@@ -83,7 +85,7 @@ it("distinguishes illustrative cards from approved client statements", () => {
       quotes: [{ quote: "Example", credit: "Example client", role: "" }],
     }),
   );
-  expect(html).toContain("Illustrative reviews");
-  expect(html).toContain("fictional names");
-  expect(html).not.toContain("What our");
+  expect(html).toContain(">Demo testimonials</span>");
+  expect(html).not.toContain("fictional names");
+  expect(html.replace(/<[^>]+>/g, "")).toContain("What our clients say");
 });

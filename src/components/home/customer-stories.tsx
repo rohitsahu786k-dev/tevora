@@ -183,9 +183,7 @@ export function ClientReviews({
   return (
     <section
       id="client-reviews"
-      aria-label={
-        illustrative ? "Illustrative reviews" : "Customer testimonials"
-      }
+      aria-label={illustrative ? "Demo testimonials" : "Customer testimonials"}
       aria-roledescription="carousel"
       className={styles.section}
       tabIndex={moving ? 0 : undefined}
@@ -214,24 +212,11 @@ export function ClientReviews({
     >
       <header className="site-content text-center">
         <span className="bg-accent inline-block rounded-full px-4 py-1 text-xs tracking-wider text-white uppercase">
-          Testimonials
+          {illustrative ? "Demo testimonials" : "Testimonials"}
         </span>
         <h2 className="mt-4 text-[clamp(2.2rem,4.5vw,4.5rem)] leading-[1.06] tracking-[-.045em]">
-          {illustrative ? (
-            <>
-              Illustrative <span className="text-accent">reviews</span>
-            </>
-          ) : (
-            <>
-              What our <span className="text-accent">clients say</span>
-            </>
-          )}
+          What our <span className="text-accent">clients say</span>
         </h2>
-        {illustrative && (
-          <p className="text-ink-muted mt-3 text-sm">
-            These examples use fictional names, portraits and ratings.
-          </p>
-        )}
       </header>
       <div
         className={styles.rows}
