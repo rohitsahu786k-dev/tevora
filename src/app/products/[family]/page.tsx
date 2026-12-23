@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductFamilyCollectionPage } from "@/components/product-families/product-family-collection-page";
 import { accessories, productFamilies, spaces } from "@/content";
-import renderGallery from "@/content/product-render-gallery.json";
 import { productToAccessories, productToSpaces } from "@/content/relationships";
 import { getStorefrontProducts } from "@/lib/cms/wordpress-products";
 import { getWordPressCollectionConfig } from "@/lib/cms/wordpress-collections";
 import { getFamilyFilterDefinitions } from "@/lib/products/filtering";
 import { getProductImage, getProductStudioImage } from "@/lib/products/media";
+import { getLeadRender } from "@/lib/products/renders";
 import { routes } from "@/lib/routes";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
@@ -15,22 +15,9 @@ export const dynamicParams = false;
 
 // Heroes show a real product render; concept art is only the fallback.
 function getFamilyHeroImage(slugs: string[]) {
-  const render = slugs
-    .map(
-      (slug) =>
-        renderGallery[
-          (slug === "huddle-table"
-            ? "huddle"
-            : slug) as keyof typeof renderGallery
-        ]?.[0],
-    )
-    .find(Boolean);
-  if (!render) return slugs.map(getProductStudioImage).find(Boolean);
-  // The same content-hashed files are bundled in public/onespace-renders.
-  return {
-    src: `/onespace-renders/${render.src.split("/").pop()}`,
-    alt: render.alt,
-  };
+  return (
+    getLeadRender(slugs) ?? slugs.map(getProductStudioImage).find(Boolean)
+  );
 }
 
 export function generateStaticParams() {

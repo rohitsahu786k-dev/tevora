@@ -1,5 +1,6 @@
 import type { ProductFamily, Space } from "@/types/content";
 import { productConceptMediaBySlug } from "@/content/media";
+import { getLeadRender } from "@/lib/products/renders";
 import { routes } from "@/lib/routes";
 import type { Route } from "next";
 import { RelatedCarousel } from "@/components/products/single/related-carousel";
@@ -67,12 +68,17 @@ export function roomEntry(space: Space): Entry {
   };
 }
 export function familyEntry(family: ProductFamily): Entry {
+  const image =
+    family.thumbnailMedia?.image?.src ??
+    productConceptMediaBySlug[family.series[0]?.slug]?.src;
+  // Swap concept art for a real render where the family has one.
+  const render = image?.startsWith("/media/products/")
+    ? getLeadRender(family.series.map((series) => series.slug))
+    : undefined;
   return {
     name: family.name,
     href: routes.productFamily(family.slug),
-    image:
-      family.thumbnailMedia?.image?.src ??
-      productConceptMediaBySlug[family.series[0]?.slug]?.src,
+    image: render?.src ?? image,
     caption: `${family.series.length} series`,
     description: family.shortDescription,
   };
