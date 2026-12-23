@@ -28,7 +28,6 @@ export function RelatedCarousel({
   noun = "product",
   nounPlural = "products",
   allLink,
-  nameClassName = "text-accent",
 }: {
   items: RelatedItem[];
   id?: string;
@@ -36,7 +35,6 @@ export function RelatedCarousel({
   noun?: string;
   nounPlural?: string;
   allLink?: { href: string; label: string };
-  nameClassName?: string;
 }) {
   const frame = useRef<HTMLElement>(null);
   const comparison = useRef<HTMLDialogElement>(null);
@@ -106,9 +104,7 @@ export function RelatedCarousel({
         <span className="sr-only">
           {index + 1} of {items.length}
         </span>
-        <h3
-          className={`${nameClassName} mx-auto mt-6 flex min-h-[2em] max-w-[92%] items-center justify-center text-[clamp(2rem,6vw,6rem)] leading-none font-bold tracking-[-0.05em] uppercase md:min-h-[1.25em]`}
-        >
+        <h3 className="text-accent mx-auto mt-6 flex min-h-[2em] max-w-[92%] items-center justify-center text-[clamp(2rem,6vw,6rem)] leading-none font-bold tracking-[-0.05em] uppercase md:min-h-[1.25em]">
           <span key={position} className={styles.reveal}>
             {current.name}
           </span>

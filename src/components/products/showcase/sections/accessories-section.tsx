@@ -50,7 +50,6 @@ export function AccessoryRail({
       noun="accessory"
       nounPlural="accessories"
       items={items}
-      nameClassName="text-accent/50"
       allLink={{ href: routes.accessories, label: "All accessories" }}
     />
   );

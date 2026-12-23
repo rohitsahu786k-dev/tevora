@@ -92,7 +92,7 @@ export default function ContactPage() {
               <QuickContactForm />
             </div>
 
-            <aside className="bg-brand-950 overflow-hidden rounded-[20px] p-6 text-white md:p-9">
+            <aside className="green-section-pattern bg-brand-950 overflow-hidden rounded-[20px] p-6 text-white md:p-9">
               <div className="relative flex h-full flex-col">
                 <Eyebrow className="text-emerald-300">Direct contact</Eyebrow>
                 <h2 className="mt-5 text-4xl leading-[1.05] font-semibold tracking-[-.045em]">
@@ -100,7 +100,7 @@ export default function ContactPage() {
                   <br />
                   the right team.
                 </h2>
-                <p className="mt-4 max-w-sm text-sm leading-6 text-white/65">
+                <p className="mt-4 max-w-sm text-sm leading-6 text-white/80">
                   Get in touch for product details, project requirements or
                   business enquiries.
                 </p>
@@ -115,7 +115,7 @@ export default function ContactPage() {
                         <Icon aria-hidden className="size-[18px]" />
                       </span>
                       <span className="min-w-0">
-                        <small className="block text-[11px] text-white/55">
+                        <small className="block text-[11px] text-white/75">
                           {label}
                         </small>
                         <strong className="block text-base font-semibold break-words">
@@ -124,12 +124,12 @@ export default function ContactPage() {
                       </span>
                       <ArrowUpRight
                         aria-hidden
-                        className="ml-auto size-4 shrink-0 text-white/45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        className="ml-auto size-4 shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       />
                     </a>
                   ))}
                 </div>
-                <div className="mt-auto flex items-center gap-2 pt-7 text-xs text-white/60">
+                <div className="mt-auto flex items-center gap-2 pt-7 text-xs text-white/75">
                   <span className="size-2 rounded-full bg-emerald-300" />
                   Based in Udaipur, Rajasthan, India
                 </div>

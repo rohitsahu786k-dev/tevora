@@ -165,7 +165,7 @@ export function ResourceBrowser({
                 value={filters.q}
                 onChange={(event) => updateFilter("q", event.target.value)}
                 placeholder="Product, file type or format"
-                className="placeholder:text-ink-muted/65 w-full bg-transparent text-base outline-none"
+                className="w-full bg-transparent text-base outline-none"
               />
             </span>
           </label>
@@ -502,7 +502,7 @@ function ResourceGate({
   }, [close]);
   return (
     <div
-      className="bg-brand-950/80 fixed inset-0 z-[120] grid place-items-center p-4"
+      className="bg-brand-950/60 fixed inset-0 z-[120] grid grid-rows-[minmax(0,1fr)] place-items-center p-3 backdrop-blur-sm sm:p-6"
       role="presentation"
       onMouseDown={(event) => {
         if (event.currentTarget === event.target) close();
@@ -513,7 +513,7 @@ function ResourceGate({
         role="dialog"
         aria-modal="true"
         aria-labelledby="resource-gate-title"
-        className="glass-panel-strong max-h-full w-full max-w-2xl overflow-y-auto p-6 sm:p-9"
+        className="text-brand-950 max-h-full w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[20px] bg-white p-5 shadow-2xl sm:p-9"
       >
         <div className="flex items-start justify-between gap-5">
           <div>
@@ -530,7 +530,7 @@ function ResourceGate({
             type="button"
             onClick={close}
             aria-label="Close resource request"
-            className="border-line grid size-11 place-items-center border"
+            className="border-line text-brand-950 hover:bg-accent-light grid size-11 shrink-0 place-items-center border"
           >
             <X aria-hidden className="size-5" />
           </ButtonControl>
@@ -547,7 +547,10 @@ function ResourceGate({
             <p className="type-body-sm">{status}</p>
           </div>
         )}
-        <form onSubmit={submit} className="mt-8 grid gap-6 sm:grid-cols-2">
+        <form
+          onSubmit={submit}
+          className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-6"
+        >
           <input
             type="text"
             hidden

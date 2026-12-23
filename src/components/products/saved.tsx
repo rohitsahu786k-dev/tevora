@@ -84,11 +84,13 @@ export function SaveButton({
   slug,
   title,
   variant,
+  inverse = false,
   accessory = false,
 }: {
   slug: string;
   title: string;
   variant?: string;
+  inverse?: boolean;
   accessory?: boolean;
 }) {
   const id = accessory ? accessoryKey(slug, variant) : slug;
@@ -103,7 +105,8 @@ export function SaveButton({
     );
   return (
     <SecondaryButton
-      className="aria-pressed:bg-accent-light aria-pressed:text-accent min-h-10 gap-2 px-3 text-xs"
+      inverse={inverse}
+      className="aria-pressed:bg-accent-light aria-pressed:text-brand-700 min-h-10 gap-2 px-3 text-xs"
       type="button"
       aria-pressed={active}
       aria-label={active ? "Remove " + label + " from saved" : "Save " + label}

@@ -115,6 +115,7 @@ export function ExplorerControls({
 
           <div className="flex flex-wrap gap-2">
             <PrimaryButton
+              inverse
               asChild
               className="min-h-11 flex-1 px-3 whitespace-nowrap"
             >
@@ -122,7 +123,7 @@ export function ExplorerControls({
                 View product <ArrowRight aria-hidden className="size-4" />
               </Link>
             </PrimaryButton>
-            <SaveButton slug={active.slug} title={active.name} />
+            <SaveButton inverse slug={active.slug} title={active.name} />
           </div>
         </div>
       </div>

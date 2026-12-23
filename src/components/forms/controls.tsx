@@ -25,7 +25,7 @@ export const TextField = forwardRef<
         aria-invalid={!!error}
         aria-describedby={hint || error ? descriptionId : undefined}
         className={cn(
-          "bg-surface placeholder:text-ink-muted/65 focus:border-accent mt-2 min-h-12 w-full border px-4 text-base transition-colors outline-none",
+          "bg-surface focus:border-accent mt-2 min-h-12 w-full border px-4 text-base transition-colors outline-none",
           error ? "border-error" : "border-line",
           className,
         )}

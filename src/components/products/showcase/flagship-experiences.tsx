@@ -375,7 +375,7 @@ export function EngineeringBlueprintSection({
             {/* Corner technical registration hairlines */}
             <div
               aria-hidden
-              className="pointer-events-none absolute top-5 left-5 flex items-center gap-2 font-mono text-[11px] tracking-widest text-white/45 uppercase"
+              className="pointer-events-none absolute top-5 left-5 flex items-center gap-2 font-mono text-[11px] tracking-widest text-white/75 uppercase"
             >
               <Layers className="size-3.5 text-[#6ee7b7]" />
               <span>
@@ -384,7 +384,7 @@ export function EngineeringBlueprintSection({
             </div>
             <div
               aria-hidden
-              className="pointer-events-none absolute top-5 right-5 hidden font-mono text-[11px] tracking-widest text-white/35 uppercase sm:block"
+              className="pointer-events-none absolute top-5 right-5 hidden font-mono text-[11px] tracking-widest text-white/75 uppercase sm:block"
             >
               Dimensions confirmed per project
             </div>
@@ -411,7 +411,7 @@ export function EngineeringBlueprintSection({
             </div>
 
             {/* Bottom architectural datum line */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 font-mono text-xs text-white/50">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-4 font-mono text-xs text-white/75">
               <span>{activeModel.kind}</span>
               <span>
                 {activeModel.hotspots.length} inspectable zones in 3D Studio
