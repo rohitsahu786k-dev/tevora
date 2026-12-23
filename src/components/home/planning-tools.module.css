@@ -133,36 +133,10 @@
     /* Half a card at each end, excluding the four gaps. */
     inset-block: calc((100% - 4rem) / 10);
     width: 2px;
-    background: #2f79682e;
+    background: radial-gradient(circle, #2f796895 1px, transparent 1.2px) center
+      top / 2px 7px repeat-y;
     pointer-events: none;
   }
-  .fill {
-    height: 100%;
-    background: var(--brand-accent);
-    transform-origin: top;
-  }
-  .carrier {
-    position: absolute;
-    inset: 0;
-  }
-  .pointer {
-    z-index: 1;
-    top: 0;
-    position: absolute;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    color: white;
-    transform: translate(-50%, -50%) rotate(90deg);
-    background: linear-gradient(120deg, #398e79, #184b40);
-    box-shadow:
-      0 0 0 4px #ffffffbd,
-      3px 0 14px #17443540;
-  }
-
   .node {
     width: 12px;
     height: 12px;
@@ -322,7 +296,7 @@
     left: 50%;
     height: 26px;
     top: 100%;
-    border-left: 1px dashed var(--brand-accent);
+    border-left: 1px dotted var(--brand-accent);
     opacity: 0.6;
   }
   .step:nth-of-type(even)::before {

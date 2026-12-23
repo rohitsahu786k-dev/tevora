@@ -12,15 +12,7 @@ import {
   Files,
   ClipboardList,
 } from "lucide-react";
-import {
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useReducedMotion,
-  type MotionValue,
-} from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { routes } from "@/lib/routes";
 import styles from "./planning-tools.module.css";
 
@@ -76,99 +68,7 @@ const curve =
   "M100 36 C200 -20 200 60 300 116 C400 172 400 92 500 36 C600 -20 600 60 700 116 C800 172 800 92 900 36";
 const number = (i: number) => String(i + 1).padStart(2, "0");
 
-function Wave({ progress }: { progress: MotionValue<number> }) {
-  const path = useRef<SVGPathElement>(null);
-  const plane = useRef<SVGGElement>(null);
-  const verticalPosition = useTransform(progress, [0, 1], ["0%", "100%"]);
-  useEffect(() => {
-    const line = path.current,
-      marker = plane.current;
-    if (!line || !marker) return;
-    const desktop = window.matchMedia("(min-width: 768px)");
-    const length = line.getTotalLength();
-    const draw = (t: number) => {
-      if (!desktop.matches) return;
-      t = Math.min(1, Math.max(0, t));
-      const point = line.getPointAtLength(t * length);
-      const before = line.getPointAtLength(t * length - 1);
-      const after = line.getPointAtLength(t * length + 1);
-      const angle = Math.atan2(after.y - before.y, after.x - before.x);
-      line.style.strokeDashoffset = String(1 - t);
-      marker.setAttribute(
-        "transform",
-        `translate(${point.x} ${point.y}) rotate(${(angle * 180) / Math.PI})`,
-      );
-    };
-    const redraw = () => draw(progress.get());
-    redraw();
-    desktop.addEventListener("change", redraw);
-    const unsubscribe = progress.on("change", draw);
-    return () => {
-      desktop.removeEventListener("change", redraw);
-      unsubscribe();
-    };
-  }, [progress]);
-  return (
-    <>
-      <div className={styles.rail} aria-hidden="true">
-        <motion.div className={styles.fill} style={{ scaleY: progress }} />
-        <motion.span className={styles.carrier} style={{ y: verticalPosition }}>
-          <span className={styles.pointer}>
-            <ArrowRight size={17} strokeWidth={2} />
-          </span>
-        </motion.span>
-      </div>
-      <svg
-        aria-hidden="true"
-        className={styles.wave}
-        viewBox="0 0 1000 152"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <path
-          d={curve}
-          stroke="currentColor"
-          strokeOpacity=".35"
-          strokeWidth="2"
-          strokeDasharray="6 8"
-          vectorEffect="non-scaling-stroke"
-        />
-        <path
-          d={curve}
-          ref={path}
-          pathLength="1"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeDasharray="1"
-          strokeDashoffset="1"
-        />
-        <g ref={plane} transform="translate(100 36)">
-          <path
-            d="M14 0 -11 -10 -6 0 -11 10Z"
-            fill="currentColor"
-            stroke="white"
-            strokeWidth="1.4"
-          />
-        </g>
-      </svg>
-    </>
-  );
-}
-
 export function PlanningTools() {
-  const timeline = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: timeline,
-    offset: ["start 72%", "end 38%"],
-  });
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 155,
-    damping: 25,
-    mass: 0.85,
-    restDelta: 0.00005,
-    restSpeed: 0.0005,
-  });
-  const reduced = useReducedMotion();
   const [active, setActive] = useState(steps.length - 1);
   const dialog = useRef<HTMLDialogElement>(null);
   const current = steps[active]!;
@@ -189,8 +89,25 @@ export function PlanningTools() {
         <p className="text-ink-muted mt-4 text-base lg:text-lg">
           Explore the tools you need to go from floor plan to quote.
         </p>
-        <div ref={timeline} className={styles.timeline}>
-          <Wave progress={reduced ? scrollYProgress : smooth} />
+        <div className={styles.timeline}>
+          <div className={styles.rail} aria-hidden="true" />
+          <svg
+            className={styles.wave}
+            aria-hidden="true"
+            viewBox="0 0 1000 152"
+            preserveAspectRatio="none"
+            fill="none"
+          >
+            <path
+              d={curve}
+              stroke="currentColor"
+              strokeOpacity=".55"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="0.1 8"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
           {steps.map((step, i) => (
             <button
               key={step.href}
