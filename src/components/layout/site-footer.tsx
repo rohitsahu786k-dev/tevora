@@ -1,6 +1,6 @@
 import { CopyrightYear, RegionControls } from "./region-controls";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import type { ReactNode } from "react";
 import { brandSettings } from "@/config/brand";
 import { productFamilies, sectors } from "@/content";
@@ -60,6 +60,8 @@ export function SiteFooter() {
                 />
                 <a
                   href="https://onepws.com/wp-content/uploads/2026/04/ISO_9001-ENG-C706530-4-20260317_page-0001.webp"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="shrink-0 transition-opacity hover:opacity-80"
                 >
                   <Image

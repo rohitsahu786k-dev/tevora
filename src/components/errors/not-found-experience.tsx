@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowLeft } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/button";
 import { routes } from "@/lib/routes";

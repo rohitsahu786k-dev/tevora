@@ -2,7 +2,7 @@
 
 import { SecondaryButton } from "@/components/ui/button";
 import { accessoryKey } from "@/content/accessory-guides";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { Bookmark } from "lucide-react";
 import { useMemo, useSyncExternalStore } from "react";
 

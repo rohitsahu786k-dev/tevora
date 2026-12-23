@@ -2,7 +2,7 @@
 
 import { ButtonControl } from "@/components/ui/button";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { useState } from "react";
 import styles from "@/components/motion/showroom.module.css";
 

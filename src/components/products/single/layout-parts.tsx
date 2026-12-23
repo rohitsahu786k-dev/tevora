@@ -1,5 +1,5 @@
 import { formatPrice, type ProductPrice } from "@/lib/products/pricing";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import { ArrowUpRight, Box } from "lucide-react";
 import { QuoteRequestTrigger } from "@/components/products/quote-request-modal";

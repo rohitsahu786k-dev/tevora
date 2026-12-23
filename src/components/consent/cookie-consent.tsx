@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { Cookie, X } from "lucide-react";
 import {
   useCallback,

@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonControl, SecondaryButton } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import Image from "next/image";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";

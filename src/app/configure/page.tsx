@@ -5,7 +5,7 @@ import { ProductBrowserSkeleton } from "@/components/products/product-browser-sk
 
 import { PrimaryButton } from "@/components/ui/button";
 import { Container, Section } from "@/components/ui/system";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { routes } from "@/lib/routes";

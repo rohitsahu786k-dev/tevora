@@ -1,6 +1,6 @@
 ﻿import Image from "next/image";
 import { companyPhoto } from "@/config/brand";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { SecondaryButton } from "@/components/ui/button";
 import { ArrowUpRight } from "lucide-react";
 import { familyEntry, roomEntry } from "@/components/sectors/sector-gallery";

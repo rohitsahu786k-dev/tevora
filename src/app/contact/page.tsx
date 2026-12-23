@@ -1,7 +1,7 @@
 import { ManagedHero } from "@/components/cms/managed-hero";
 import Image from "next/image";
 import { companyPhoto } from "@/config/brand";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import {
   ArrowUpRight,
   Building2,

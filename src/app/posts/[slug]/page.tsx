@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";

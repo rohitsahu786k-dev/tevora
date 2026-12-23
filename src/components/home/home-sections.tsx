@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { SecondaryButton, PrimaryButton } from "@/components/ui/button";
 import { ArrowUpRight, Box, ScanLine, Calculator } from "lucide-react";
 import { productFamilies, sectors, spaces } from "@/content";

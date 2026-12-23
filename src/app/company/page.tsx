@@ -1,7 +1,7 @@
 ﻿import { getPageSettings } from "@/lib/cms/page-settings";
 import { roomEntry } from "@/components/sectors/sector-gallery";
 import { spaces } from "@/content";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import Image from "next/image";
 import { Collection, CompanyStory } from "@/components/layout/collection";
 import { ProjectCta } from "@/components/layout/project-cta";

@@ -1,5 +1,5 @@
 import type { Route } from "next";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowRight } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { PrimaryButton } from "@/components/ui/button";

@@ -8,7 +8,7 @@ import {
 } from "@/lib/products/pricing";
 import { ProductCard } from "@/components/products/product-card";
 import { SaveButton } from "@/components/products/saved";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {

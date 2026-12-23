@@ -1,6 +1,6 @@
 ﻿import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowRight, Rotate3d } from "lucide-react";
 import {
   QuoteRequestModal,

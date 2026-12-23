@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { Suspense, type ComponentType } from "react";
 import {
   Accessibility,

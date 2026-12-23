@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { Check } from "lucide-react";
 import { getPartnerApplicationReceipt } from "@/app/partners/application-success/actions";
 import { partnerTypeContent } from "@/content/partners";

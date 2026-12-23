@@ -2,7 +2,7 @@ import { guideGrid } from "@/components/ui/guide-card";
 import { SaveButton } from "@/components/products/saved";
 import type { Metadata } from "next";
 import { ProjectCta } from "@/components/layout/project-cta";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";

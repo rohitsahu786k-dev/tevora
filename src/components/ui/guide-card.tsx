@@ -1,6 +1,6 @@
 import { SecondaryButton } from "@/components/ui/button";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode, CSSProperties } from "react";
 import { cn } from "@/lib/utils";

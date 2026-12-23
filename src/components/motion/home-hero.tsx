@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import {

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowRight } from "lucide-react";
 import { PostCard } from "@/components/posts/post-card";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";

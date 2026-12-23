@@ -1,6 +1,6 @@
 import { ManagedHero } from "@/components/cms/managed-hero";
 import { guideGrid } from "@/components/ui/guide-card";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
 import { HeroStudioImage } from "@/components/layout/inner-page-hero";

@@ -3,7 +3,7 @@
 import { ButtonControl } from "@/components/ui/button";
 import { useSelectedModel } from "./showcase/variant-store";
 import { useSaved } from "./saved";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { QuickContactForm } from "@/components/contact/quick-contact-form";

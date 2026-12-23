@@ -1,5 +1,5 @@
 import { ButtonControl } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { ArrowRight, Download, ImageIcon, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";

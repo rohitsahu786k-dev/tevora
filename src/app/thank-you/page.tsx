@@ -2,7 +2,7 @@ import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import receipt from "./enquiry-received.svg";
 import { getConfirmationContent } from "@/lib/cms/thank-you";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowUpRight, Check } from "lucide-react";
 
 export const generateMetadata = () =>

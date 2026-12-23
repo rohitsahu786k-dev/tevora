@@ -1,7 +1,7 @@
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { hasEmailConfig } from "@/lib/server/email";
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { quoteItems } from "@/lib/products/quote-items";
 import { QuoteForm } from "@/components/products/saved-quote";
 export const generateMetadata = () =>

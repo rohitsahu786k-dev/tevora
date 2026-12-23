@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowUpRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";

@@ -1,7 +1,7 @@
 ﻿import { getPageSettings } from "@/lib/cms/page-settings";
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { SecondaryButton, PrimaryButton } from "@/components/ui/button";
 import { Suspense } from "react";
 

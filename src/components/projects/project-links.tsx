@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+﻿import Link from "@/components/navigation/page-link";
 import { ArrowUpRight } from "lucide-react";
 import { routes } from "@/lib/routes";
 import { Container, Eyebrow, Section } from "@/components/ui/system";

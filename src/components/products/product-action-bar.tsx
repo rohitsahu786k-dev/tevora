@@ -1,7 +1,7 @@
 "use client";
 import { SecondaryButton, PrimaryButton } from "@/components/ui/button";
 import { useSelectedModel } from "./showcase/variant-store";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { useState } from "react";
 import { SaveButton } from "./saved";
 import { Download, Share2 } from "lucide-react";

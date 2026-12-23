@@ -2,7 +2,7 @@
 
 import { SaveButton } from "@/components/products/saved";
 import { formatPrice, type ProductPrice } from "@/lib/products/pricing";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import {
   ArrowLeft,
   ArrowRight,

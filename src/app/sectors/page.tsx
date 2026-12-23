@@ -1,5 +1,5 @@
 import { ManagedHero } from "@/components/cms/managed-hero";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs } from "@/components/navigation/breadcrumbs";
 import { Container, Section } from "@/components/ui/system";

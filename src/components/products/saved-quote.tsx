@@ -4,7 +4,7 @@ import { formatPrice } from "@/lib/products/pricing";
 import type { QuoteItem } from "@/lib/products/quote-items";
 import { HeroStudioImage } from "@/components/layout/inner-page-hero";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { useState, useTransition, type FormEvent } from "react";
 import { requestCatalogueQuote } from "@/app/products/quote-action";
 import { ButtonControl, PrimaryButton } from "@/components/ui/button";

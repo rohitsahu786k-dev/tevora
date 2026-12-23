@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ChevronRight } from "lucide-react";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
 export type BreadcrumbItem = { label: string; href?: string };

@@ -1,6 +1,6 @@
 ﻿"use client";
 import { SavedLink } from "@/components/products/saved";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ButtonControl, PrimaryButton } from "@/components/ui/button";
 import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useRef, useState } from "react";

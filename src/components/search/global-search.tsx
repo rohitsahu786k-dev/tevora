@@ -1,6 +1,6 @@
 "use client";
 import { ButtonControl } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";

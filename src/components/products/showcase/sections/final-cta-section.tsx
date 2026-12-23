@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/navigation/page-link";
 import { ArrowRight } from "lucide-react";
 import { ProjectCta } from "@/components/layout/project-cta";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
