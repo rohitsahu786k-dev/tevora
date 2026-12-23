@@ -1,13 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SecondaryButton, PrimaryButton } from "@/components/ui/button";
-import {
-  ArrowUpRight,
-  Cable,
-  DraftingCompass,
-  Files,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowUpRight, Box, ScanLine, Calculator } from "lucide-react";
 import { productFamilies, sectors, spaces } from "@/content";
 import { routes } from "@/lib/routes";
 import {
@@ -90,9 +84,27 @@ export function Industries() {
   );
 }
 
-export function WhyOnespace() {
+const defaultBenefits = [
+  {
+    heading: "Preview the furniture in 3D",
+    body: "Rotate supported models to see the presenter’s side, equipment shelves and cable access before deciding on a layout.",
+  },
+  {
+    heading: "Check the equipment fit",
+    body: "Share the display size, camera model and mounting pattern so the team can check compatibility before you order.",
+  },
+  {
+    heading: "Plan a room budget",
+    body: "Compare estimated unit prices, save the models you need and send one list for an itemised quote.",
+  },
+];
+export function WhyOnespace({
+  benefits = defaultBenefits,
+}: {
+  benefits?: typeof defaultBenefits;
+}) {
   return (
-    <section className="mx-auto grid w-[90%] items-center gap-10 py-16 lg:grid-cols-2 lg:gap-[7%] lg:py-24">
+    <section className="mx-auto grid w-[90%] items-center gap-10 py-16 lg:grid-cols-2 lg:gap-x-[7%] lg:py-24">
       <div>
         <p className="type-eyebrow text-accent mb-5">Our approach</p>
         <h2 className={heading}>Why ONESPACE?</h2>
@@ -148,65 +160,28 @@ export function WhyOnespace() {
           className="object-cover"
         />
       </div>
-    </section>
-  );
-}
-
-export function PlanningTools() {
-  const tools = [
-    [
-      DraftingCompass,
-      "Design support",
-      "Review your floor plan, equipment list and installation requirements.",
-      routes.designSupport,
-    ],
-    [
-      Cable,
-      "Accessories",
-      "Find camera mounts, power modules, equipment shelves and cable trays.",
-      routes.accessories,
-    ],
-    [
-      SlidersHorizontal,
-      "Product configurator",
-      "Select models, review options and build a project list for a quote.",
-      routes.configure,
-    ],
-    [
-      Files,
-      "Resource library",
-      "Browse brochures and request product drawings, data sheets and BIM files.",
-      routes.resources,
-    ],
-  ] as const;
-  return (
-    <section id="resources" className="bg-[#f5f6f4] py-16 lg:py-20">
-      <div className="mx-auto w-[90%]">
-        <p className="type-eyebrow text-accent mb-4">Project resources</p>
-        <h2 className={heading}>Plan your installation</h2>
-        <div className="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {tools.map(([Icon, title, description, href]) => (
-            <Link
-              key={title}
-              href={href}
-              className="group hover:bg-brand-900 rounded-2xl bg-white p-6 hover:text-white"
-            >
-              <Icon
-                className="text-accent mb-9 group-hover:text-emerald-200"
-                size={30}
-                strokeWidth={1.5}
-              />
-              <h3 className="flex items-center justify-between gap-2 text-xl font-semibold tracking-tight">
-                {title}
-                <ArrowUpRight size={18} />
-              </h3>
-              <p className="text-ink-muted mt-3 leading-relaxed group-hover:text-white/80">
-                {description}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </div>
+      <ul className="border-line grid gap-7 border-t pt-8 sm:grid-cols-3 lg:col-span-2 lg:gap-12">
+        {(benefits.length ? benefits : defaultBenefits).map(
+          ({ heading, body }, i) => {
+            const Icon = [Box, ScanLine, Calculator][i % 3]!;
+            return (
+              <li key={i} className="min-w-0 wrap-anywhere">
+                <Icon
+                  aria-hidden
+                  className="text-accent mb-4 size-8"
+                  strokeWidth={1.5}
+                />
+                <h3 className="text-xl font-semibold tracking-tight">
+                  {heading}
+                </h3>
+                <p className="text-ink-muted mt-2 max-w-md leading-relaxed">
+                  {body}
+                </p>
+              </li>
+            );
+          },
+        )}
+      </ul>
     </section>
   );
 }
