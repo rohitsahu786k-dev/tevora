@@ -89,6 +89,13 @@
 * {
   box-sizing: border-box;
 }
+/* Keep utility classes, semantic emphasis and CMS text at regular weight. */
+body,
+body *,
+body *::before,
+body *::after {
+  font-weight: 400 !important;
+}
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
@@ -395,65 +402,54 @@ textarea {
 
 .type-hero {
   font-size: clamp(3.25rem, 8vw, 7.75rem);
-  font-weight: 470;
   letter-spacing: 0;
   line-height: 0.92;
 }
 .type-section {
   font-size: clamp(2.35rem, 5vw, 5rem);
-  font-weight: 470;
   letter-spacing: 0;
   line-height: 0.98;
 }
 .type-h1 {
   font-size: clamp(2.6rem, 5vw, 4.75rem);
-  font-weight: 480;
   letter-spacing: 0;
   line-height: 1;
 }
 .type-editorial-hero {
   font-size: clamp(3.75rem, 8vw, 7rem);
-  font-weight: 600;
-  letter-spacing: -0.075em;
-  line-height: 0.86;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
 }
 .type-h2 {
-  font-size: clamp(2rem, 3.5vw, 3.25rem);
-  font-weight: 500;
+  font-size: clamp(2.125rem, 3.6vw, 3.5rem);
   letter-spacing: 0;
   line-height: 1.05;
 }
 .type-h3 {
-  font-size: clamp(1.5rem, 2vw, 2rem);
-  font-weight: 520;
+  font-size: clamp(1.625rem, 2vw, 2.125rem);
   letter-spacing: 0;
   line-height: 1.15;
 }
 .type-h4 {
   font-size: 1.25rem;
-  font-weight: 540;
   line-height: 1.25;
 }
 .type-h5 {
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.125rem;
   line-height: 1.35;
 }
 .type-h6 {
-  font-size: 0.875rem;
-  font-weight: 650;
+  font-size: 1rem;
   letter-spacing: 0.02em;
   line-height: 1.4;
 }
 .type-product {
   font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 500;
   letter-spacing: 0;
   line-height: 1.05;
 }
 .type-series {
   font-size: 0.75rem;
-  font-weight: 650;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -468,8 +464,7 @@ textarea {
   letter-spacing: 0.06em;
 }
 .type-eyebrow {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -490,8 +485,7 @@ textarea {
   line-height: 1.55;
 }
 .type-spec-label {
-  font-size: 0.68rem;
-  font-weight: 650;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
