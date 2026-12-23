@@ -1,3 +1,4 @@
+import { ManagedHero } from "@/components/cms/managed-hero";
 import {
   PartnerApplicationSection,
   PartnerNetworkFaq,
@@ -17,6 +18,20 @@ export function generateMetadata() {
 export default function PartnersPage() {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
+      <ManagedHero
+        path={routes.partners}
+        headingId="partners-title"
+        eyebrow="ONESPACE partner network"
+        title={
+          <>
+            Partner with
+            <br />
+            <span className="text-ink-muted">ONESPACE</span>
+          </>
+        }
+        description="Get drawings and design support for your AV furniture projects."
+        className="max-md:[&_.site-content]:[padding-inline:5%]!"
+      />
       <PartnerApplicationSection />
       <PartnerNetworkFaq />
     </main>

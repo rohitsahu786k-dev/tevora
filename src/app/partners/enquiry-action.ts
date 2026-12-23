@@ -11,9 +11,9 @@ const enquirySchema = z.object({
   email: z.email().max(254),
   company: z.string().trim().min(2).max(150),
   location: z.string().trim().min(2).max(120),
-  phone: z.string().trim().max(40),
+  phone: z.string().trim().min(1).max(40),
   categories: z.array(z.enum(categoryIds)).min(1).max(categoryIds.length),
-  message: z.string().trim().max(1200),
+  message: z.string().trim().min(1).max(1200),
   website: z.literal(""),
 });
 
@@ -31,7 +31,7 @@ export async function sendPartnerEnquiry(form: FormData) {
   if (!result.success)
     return {
       error:
-        "Check your contact details and select at least one partnership category.",
+        "Complete all required fields and select at least one partnership interest.",
     };
 
   const { name, email, company, location, phone, categories, message } =
@@ -43,9 +43,10 @@ export async function sendPartnerEnquiry(form: FormData) {
     `Work email: ${email}`,
     `Company: ${company}`,
     `Location: ${location}`,
-    `Phone: ${phone || "Not provided"}`,
+    `Phone: ${phone}`,
     `Partnership interests: ${selected.map(([, label]) => label).join(", ")}`,
-    ...(message ? ["", message] : []),
+    "",
+    message,
   ].join("\n");
 
   const recipient = process.env.INTERNAL_NOTIFICATION_EMAIL;

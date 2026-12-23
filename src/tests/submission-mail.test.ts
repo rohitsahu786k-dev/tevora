@@ -164,10 +164,21 @@ it("saves partnership interests before notifying both parties", async () => {
   form.set("company", "Example");
   form.set("location", "Delhi");
   form.set("categories", opportunities[0][0]);
+  form.set("phone", "+91 90000 00000");
   form.set("website", "bot");
   expect(await sendPartnerEnquiry(form)).toHaveProperty("error");
   expect(recordEnquiry).not.toHaveBeenCalled();
   form.set("website", "");
+  for (const field of ["phone", "message"]) {
+    const value = form.get(field)!;
+    for (const empty of ["", "   "]) {
+      form.set(field, empty);
+      expect(await sendPartnerEnquiry(form)).toHaveProperty("error");
+    }
+    form.set(field, value);
+  }
+  expect(recordEnquiry).not.toHaveBeenCalled();
+  expect(sendEmail).not.toHaveBeenCalled();
   expect(await sendPartnerEnquiry(form)).toEqual({ sent: true });
   expect(recordEnquiry).toHaveBeenCalledWith(
     "partnership enquiry",

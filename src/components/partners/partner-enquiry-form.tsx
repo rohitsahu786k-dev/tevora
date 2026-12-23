@@ -121,29 +121,24 @@ export function PartnerEnquiryForm() {
           ))}
         </div>
       </fieldset>
-      <details className="group border-line border-y py-3">
-        <summary className="text-accent cursor-pointer text-sm font-semibold">
-          Add a phone number or message{" "}
-          <span className="text-ink-muted font-normal">(optional)</span>
-        </summary>
-        <div className="mt-4 grid gap-4">
-          <TextField
-            label="Phone (optional)"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            maxLength={40}
-            className="rounded-lg"
-          />
-          <TextArea
-            label="Tell us about your business (optional)"
-            name="message"
-            maxLength={1200}
-            rows={3}
-            className="min-h-24 rounded-lg"
-          />
-        </div>
-      </details>
+      <TextField
+        label="Phone *"
+        required
+        name="phone"
+        type="tel"
+        autoComplete="tel"
+        maxLength={40}
+        className="mt-1.5 min-h-11 rounded-lg"
+      />
+      <TextArea
+        label="Tell us about your business *"
+        required
+        name="message"
+        maxLength={1200}
+        rows={3}
+        className="min-h-24 rounded-lg"
+      />
+
       <div hidden>
         <input
           name="website"
