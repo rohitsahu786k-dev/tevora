@@ -123,7 +123,7 @@ export default async function HomePage() {
       <Industries />
       <CompanyStory />
       <ClientReviews
-        illustrative={illustrative}
+        illustrative={illustrative && process.env.NODE_ENV !== "development"}
         quotes={illustrative ? previewReviews : highlights.quotes}
       />
       <PlanningTools />

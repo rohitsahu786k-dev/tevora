@@ -223,8 +223,7 @@ export function ClientReviews({
             </>
           ) : (
             <>
-              What customers say
-              <br /> about <span className="text-accent">ONESPACE</span>
+              What our <span className="text-accent">clients say</span>
             </>
           )}
         </h2>

@@ -96,6 +96,10 @@ body *::before,
 body *::after {
   font-weight: 400 !important;
 }
+#home-title em {
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
 html {
   scroll-behavior: smooth;
   overflow-x: clip;

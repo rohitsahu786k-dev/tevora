@@ -85,5 +85,5 @@ it("distinguishes illustrative cards from approved client statements", () => {
   );
   expect(html).toContain("Illustrative reviews");
   expect(html).toContain("fictional names");
-  expect(html).not.toContain("What customers say");
+  expect(html).not.toContain("What our");
 });
