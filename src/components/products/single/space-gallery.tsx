@@ -94,7 +94,7 @@ export function SpaceGallery({
                     loading="lazy"
                     fetchPriority="low"
                     sizes={
-                      count === 4 ? "(max-width:639px) 47vw, 24vw" : "47vw"
+                      count === 4 ? "(max-width:639px) 70vw, 36vw" : "70vw"
                     }
                     className="object-cover"
                   />

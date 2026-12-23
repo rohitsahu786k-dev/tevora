@@ -58,7 +58,7 @@ export function GuideCard({
             alt={image.alt}
             fill
             draggable={false}
-            sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
+            sizes="(min-width:1024px) 40vw, (min-width:640px) 50vw, 100vw"
             className={cn(
               "transition-transform duration-[var(--duration-slow)] ease-[var(--ease-soft)] group-hover:scale-[1.015] motion-reduce:transition-none",
               cover ? "object-cover" : "bg-white object-contain",

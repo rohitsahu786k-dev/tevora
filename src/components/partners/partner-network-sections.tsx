@@ -13,7 +13,7 @@ export function PartnerApplicationSection() {
             src="/media/spaces/generated/boardroom.png"
             alt=""
             fill
-            sizes="(min-width: 1024px) 42vw, 0px"
+            sizes="(min-width: 1024px) 100vw, 0px"
             className="absolute inset-0 -z-20 object-cover"
           />
           <div className="from-brand-950 via-brand-950/60 absolute inset-0 -z-10 bg-gradient-to-t to-transparent to-65%" />

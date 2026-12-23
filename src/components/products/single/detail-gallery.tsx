@@ -225,7 +225,6 @@ export function DetailGallery({
                   fill
                   sizes="144px"
                   draggable={false}
-                  unoptimized={file.includes("/onespace-renders/")}
                 />
               </span>
               {photos.length <= 3 && (

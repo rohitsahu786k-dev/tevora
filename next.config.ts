@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
   },
   typedRoutes: true,
   images: {
-    qualities: [68, 75, 78],
+    qualities: [68, 75, 78, 100],
     remotePatterns: [
       {
         protocol: "https",

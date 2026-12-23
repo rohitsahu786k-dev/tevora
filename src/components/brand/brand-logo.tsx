@@ -17,9 +17,10 @@ export function BrandLogo({
         variant === "dark" ? brandSettings.logoDark : brandSettings.logoLight
       }
       alt={`${brandSettings.brandName}, a subsidiary of OnePWS Pvt. Ltd.`}
-      width={2112}
-      height={384}
-      unoptimized
+      width={288}
+      height={52}
+      // Resized on the server: shrinking the 2112px file in the browser looks soft.
+      quality={100}
       priority={priority}
       className={cn("h-auto w-48", className)}
     />
