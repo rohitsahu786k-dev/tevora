@@ -87,7 +87,7 @@ const previewReviews = [
   quote: quote!,
   role: "",
   rating: 5,
-  avatar,
+  sampleAvatar: avatar,
 }));
 
 export function generateMetadata() {
@@ -99,7 +99,6 @@ export default async function HomePage() {
     getPageSettings("/"),
     getHomeHighlights(),
   ]);
-  const illustrative = !highlights.quotes.length;
   const featuredFamilies = (copy.families ?? familySlugs).flatMap((slug) =>
     productFamilies.filter((f) => f.slug === slug),
   );
@@ -123,8 +122,7 @@ export default async function HomePage() {
       <Industries />
       <CompanyStory />
       <ClientReviews
-        illustrative={illustrative && process.env.NODE_ENV !== "development"}
-        quotes={illustrative ? previewReviews : highlights.quotes}
+        quotes={highlights.quotes.length ? highlights.quotes : previewReviews}
       />
       <PlanningTools />
       <Suspense

@@ -13,12 +13,12 @@ type Testimonial = {
   quote: string;
   image?: string | null;
   alt?: string;
-  avatar?: number;
+  sampleAvatar?: number;
   rating?: number;
 };
 
 function ReviewCard({ review }: { review: Testimonial }) {
-  const { avatar, credit, image, rating } = review;
+  const { sampleAvatar: avatar, credit, image, rating } = review;
   return (
     <figure className="flex h-full min-w-0 flex-col rounded-[1.25rem] p-6 text-left wrap-anywhere xl:p-7">
       <figcaption className="flex items-center gap-3.5">
@@ -58,21 +58,28 @@ function ReviewCard({ review }: { review: Testimonial }) {
       <blockquote className="text-brand-800 mt-5 mb-6 flex-1 text-base leading-relaxed">
         {review.quote}
       </blockquote>
-      {rating && (
-        <div
-          role="img"
-          aria-label={`${rating} out of 5 stars`}
-          className="border-brand-900/10 flex gap-1 border-t pt-4"
-        >
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Star
-              key={n}
-              aria-hidden
-              size={17}
-              strokeWidth={0}
-              fill={n <= rating ? "var(--brand-accent)" : "var(--border)"}
-            />
-          ))}
+      {(rating || avatar !== undefined) && (
+        <div className="border-brand-900/10 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+          {rating && (
+            <div
+              role="img"
+              aria-label={`${rating} out of 5 stars`}
+              className="flex gap-1"
+            >
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star
+                  key={n}
+                  aria-hidden
+                  size={17}
+                  strokeWidth={0}
+                  fill={n <= rating ? "var(--brand-accent)" : "var(--border)"}
+                />
+              ))}
+            </div>
+          )}
+          {avatar !== undefined && (
+            <span className="text-brand-800 text-xs">Sample review</span>
+          )}
         </div>
       )}
     </figure>
@@ -152,13 +159,7 @@ function ReviewRow({
   );
 }
 
-export function ClientReviews({
-  quotes,
-  illustrative = false,
-}: {
-  quotes: Testimonial[];
-  illustrative?: boolean;
-}) {
+export function ClientReviews({ quotes }: { quotes: Testimonial[] }) {
   const [columns, setColumns] = useState(4);
   const [hover, setHover] = useState(false);
   const [touching, setTouching] = useState(false);
@@ -183,7 +184,7 @@ export function ClientReviews({
   return (
     <section
       id="client-reviews"
-      aria-label={illustrative ? "Demo testimonials" : "Customer testimonials"}
+      aria-label="Customer testimonials"
       aria-roledescription="carousel"
       className={styles.section}
       tabIndex={moving ? 0 : undefined}
@@ -212,7 +213,7 @@ export function ClientReviews({
     >
       <header className="site-content text-center">
         <span className="bg-accent inline-block rounded-full px-4 py-1 text-xs tracking-wider text-white uppercase">
-          {illustrative ? "Demo testimonials" : "Testimonials"}
+          Testimonials
         </span>
         <h2 className="mt-4 text-[clamp(2.2rem,4.5vw,4.5rem)] leading-[1.06] tracking-[-.045em]">
           What our <span className="text-accent">clients say</span>
