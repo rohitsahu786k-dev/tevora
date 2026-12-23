@@ -4,7 +4,7 @@ import { PrimaryButton } from "@/components/ui/button";
 import { ArrowUpRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-const contactEmail = "marketing@onepws.com";
+import { submitQuickEnquiry } from "@/app/contact/actions";
 
 export function QuickContactForm({
   productName,
@@ -13,30 +13,33 @@ export function QuickContactForm({
   productName?: string;
   enquiryType?: string;
 } = {}) {
+  const review = initialEnquiryType === "Client review";
   const [status, setStatus] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const enquiryType = String(
-      data.get("interest") ?? initialEnquiryType ?? "Project enquiry",
-    );
-    const body = [
-      `Name: ${data.get("name") ?? ""}`,
-      `Email: ${data.get("email") ?? ""}`,
-      `Company: ${data.get("company") ?? ""}`,
-      `Phone: ${data.get("phone") ?? ""}`,
-      `Enquiry type: ${enquiryType}`,
-      ...(productName ? [`Product: ${productName}`] : []),
-      "",
-      "Project details:",
-      String(data.get("message") ?? ""),
-    ].join("\n");
-
-    setStatus(
-      "Your email application should open. Send the prepared message to complete your enquiry.",
-    );
-    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent(`ONESPACE enquiry: ${enquiryType}`)}&body=${encodeURIComponent(body)}`;
+    if (pending) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    data.set("product", productName ?? "");
+    setPending(true);
+    setFailed(false);
+    setStatus("");
+    try {
+      const result = await submitQuickEnquiry(data);
+      setFailed(!result.ok);
+      if (result.ok) {
+        form.reset();
+        window.location.replace("/thank-you");
+      } else setStatus(result.message);
+    } catch {
+      setFailed(true);
+      setStatus("Please try again or contact marketing@onepws.com.");
+    } finally {
+      setPending(false);
+    }
   }
 
   const inputClass =
@@ -44,6 +47,13 @@ export function QuickContactForm({
 
   return (
     <form onSubmit={handleSubmit} className="mt-7">
+      <input
+        name="website"
+        type="text"
+        hidden
+        tabIndex={-1}
+        autoComplete="off"
+      />
       <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
         <label className="text-xs font-semibold">
           Full name *
@@ -99,35 +109,44 @@ export function QuickContactForm({
               <option value="" disabled>
                 Select enquiry type
               </option>
-              <option>Product enquiry</option>
-              <option>Project consultation</option>
-              <option>Custom furniture requirements</option>
-              <option>Dealer or partnership enquiry</option>
-              <option>Marketing and media</option>
-              <option>Other</option>
+              <option value="Product enquiry">Product enquiry</option>
+              <option value="Project consultation">Project consultation</option>
+              <option value="Custom furniture requirements">
+                Custom furniture requirements
+              </option>
+              <option value="Dealer or partnership enquiry">
+                Dealer or partnership enquiry
+              </option>
+              <option value="Marketing and media">Marketing and media</option>
+              <option value="Other">Other</option>
             </select>
           </label>
         )}
         <label className="text-xs font-semibold sm:col-span-2">
-          Project details *
+          {review ? "Your review" : "Project details"} *
           <textarea
             className={`${inputClass} min-h-28 resize-y py-3`}
             name="message"
-            placeholder="Tell us about your space, requirements or project..."
+            maxLength={5000}
+            placeholder={
+              review
+                ? "Which product did you use and how did it work for your team?"
+                : "Tell us about your space, requirements or project..."
+            }
             required
           />
         </label>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-4">
-        <PrimaryButton type="submit">
-          Send enquiry <ArrowUpRight aria-hidden className="size-4" />
+        <PrimaryButton type="submit" disabled={pending}>
+          {pending ? "Sending..." : review ? "Submit review" : "Send enquiry"}{" "}
+          <ArrowUpRight aria-hidden className="size-4" />
         </PrimaryButton>
-        <span className="type-caption text-ink-muted max-w-56">
-          Opens your email application with your enquiry details.
-        </span>
       </div>
       <p
-        className="text-success mt-3 min-h-5 text-xs"
+        className={
+          (failed ? "text-red-700" : "text-success") + " mt-3 min-h-5 text-sm"
+        }
         role="status"
         aria-live="polite"
       >

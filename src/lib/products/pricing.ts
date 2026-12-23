@@ -1,12 +1,19 @@
-export type ProductPrice = { amount: number; currency: string };
+export type ProductPrice = {
+  amount: number;
+  currency: string;
+  estimate?: boolean;
+};
 
 export function formatPrice(price?: ProductPrice | null) {
   if (!price) return "Price on request";
-  return new Intl.NumberFormat("en-IN", {
+  const amount = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: price.currency,
     currencyDisplay: price.currency === "INR" ? "symbol" : "code",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(price.amount);
+  return price.estimate ? "Estimated " + amount : amount;
 }
 
 export function linePrice(price: ProductPrice | null, quantity: number) {
@@ -23,5 +30,7 @@ export function basketSubtotal(
     if (item.unitPrice?.currency !== currency) return null;
     amount += item.unitPrice.amount * item.quantity;
   }
-  return { amount, currency };
+  return items.some((item) => item.unitPrice?.estimate)
+    ? { amount, currency, estimate: true }
+    : { amount, currency };
 }

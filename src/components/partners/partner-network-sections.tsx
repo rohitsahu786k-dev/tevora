@@ -1,268 +1,74 @@
-import { ManagedHero } from "@/components/cms/managed-hero";
-import Link from "next/link";
+import Image from "next/image";
 import { Suspense } from "react";
-import {
-  ArrowUpRight,
-  Boxes,
-  CircuitBoard,
-  DraftingCompass,
-  Handshake,
-  Megaphone,
-  SlidersHorizontal,
-} from "lucide-react";
-import { RelatedCarousel } from "@/components/products/single/related-carousel";
-import { sectors } from "@/content";
+import { Accordion } from "@/components/ui/disclosure";
+import { networkFaqs } from "@/content/partner-network";
+import { getPageSettings } from "@/lib/cms/page-settings";
 import { PartnerEnquiryForm } from "./partner-enquiry-form";
 
-import { ProjectCta } from "@/components/layout/project-cta";
-import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
-import { Accordion } from "@/components/ui/disclosure";
-import {
-  Container,
-  Eyebrow,
-  Section,
-  SectionHeader,
-} from "@/components/ui/system";
-import {
-  advantages,
-  journey,
-  networkFaqs,
-  opportunities,
-  partnerIndustries,
-} from "@/content/partner-network";
-import { routes } from "@/lib/routes";
-
-const applicationAnchor = "#partner-application";
-const benefitIcons = [
-  Boxes,
-  CircuitBoard,
-  DraftingCompass,
-  Megaphone,
-  SlidersHorizontal,
-  Handshake,
-];
-
-export function PartnerNetworkHero() {
+export async function PartnerApplicationSection() {
+  const copy = await getPageSettings("/partners");
   return (
-    <ManagedHero
-      path="/partners"
-      headingId="partner-network-title"
-      eyebrow="ONESPACE Partner Network"
-      title={
-        <>
-          Better Spaces.{" "}
-          <span className="text-ink-muted block">Stronger Partnerships.</span>
-        </>
-      }
-      description="Grow your business with ONESPACE technology-integrated furniture and expert support for workplaces, learning environments and specialist spaces."
-      actions={
-        <>
-          <PrimaryButton asChild>
-            <Link href={applicationAnchor}>
-              Become a Partner <ArrowUpRight aria-hidden className="size-4" />
-            </Link>
-          </PrimaryButton>
-          <SecondaryButton asChild>
-            <Link href="#partner-types">Explore Partnership Opportunities</Link>
-          </SecondaryButton>
-        </>
-      }
-    />
-  );
-}
-
-export function PartnerAdvantages() {
-  return (
-    <Section tone="white">
-      <Container>
-        <SectionHeader
-          eyebrow="The ONESPACE Advantage"
-          title="Designed for Your Business to Grow."
-          description="We bring furniture, engineering and technology integration together to help our partners deliver better solutions to their customers."
-        />
-        <ul className="border-line bg-line grid gap-px overflow-hidden rounded-xl border sm:grid-cols-2 lg:grid-cols-3">
-          {advantages.map(([title, description], index) => {
-            const Icon = benefitIcons[index];
-            return (
-              <li key={title} className="bg-surface p-6 md:p-8">
-                {Icon && <Icon aria-hidden className="text-accent size-6" />}
-                <h3 className="type-h4 mt-5">{title}</h3>
-                <p className="type-body-sm text-ink-muted mt-2">
-                  {description}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
-      </Container>
-    </Section>
-  );
-}
-
-export function PartnershipOpportunities() {
-  return (
-    <Section id="partner-types" className="scroll-mt-24">
-      <Container>
-        <SectionHeader
-          eyebrow="Find Your Partnership"
-          title="Different Businesses. One Shared Vision."
-          description="Whether you sell, distribute, design, specify or integrate technology solutions, ONESPACE offers partnership opportunities aligned with your business capabilities."
-        />
-        <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {opportunities.map(
-            ([id, title, description, audience, action], index) => (
-              <li
-                key={id}
-                id={id}
-                className="border-line bg-surface flex scroll-mt-24 flex-col rounded-xl border p-6 md:p-8"
-              >
-                <span aria-hidden className="type-model text-accent">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="type-h4 mt-4">{title}</h3>
-                <p className="type-body-sm text-ink-muted mt-3">
-                  {description}
-                </p>
-                <p className="type-body-sm mt-4 mb-5">
-                  <strong>Ideal for:</strong> {audience}
-                </p>
-                <Link
-                  href={{
-                    pathname: routes.partners,
-                    query: { type: id },
-                    hash: applicationAnchor,
-                  }}
-                  className="motion-link text-accent mt-auto inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold"
-                >
-                  {action}{" "}
-                  <ArrowUpRight aria-hidden className="size-4 shrink-0" />
-                </Link>
-              </li>
-            ),
-          )}
-        </ol>
-      </Container>
-    </Section>
-  );
-}
-
-export function PartnerIndustries() {
-  return (
-    <RelatedCarousel
-      id="industries"
-      title="One Portfolio. Diverse Possibilities."
-      noun="industry"
-      nounPlural="industries"
-      allLink={{ href: routes.sectors, label: "Explore Our Solutions" }}
-      items={partnerIndustries.map(([industry, slug, image]) => ({
-        slug,
-        name: industry,
-        src: image,
-        alt: industry,
-        use: "Multiple sectors. More opportunities.",
-        detail: sectors.find((sector) => sector.slug === slug)?.summary ?? "",
-        href: routes.sector(slug),
-      }))}
-    />
-  );
-}
-
-export function PartnershipJourney() {
-  return (
-    <Section tone="white">
-      <Container>
-        <SectionHeader
-          eyebrow="Let's Get Started"
-          title="Your Journey to Becoming a Partner."
-        />
-        <ol className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {journey.map(([title, description], index) => (
-            <li key={title} className="border-accent border-t-2 pt-5">
-              <span aria-hidden className="type-model text-accent">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <h3 className="type-h4 mt-3">{title}</h3>
-              <p className="type-body-sm text-ink-muted mt-2">{description}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="type-body-sm text-ink-muted mt-8 max-w-3xl">
-          We welcome organisations with relevant industry experience, technical
-          expertise, strong market knowledge and a commitment to professional
-          business practices.
-        </p>
-      </Container>
-    </Section>
-  );
-}
-
-export function PartnerApplicationSection() {
-  return (
-    <Section id="partner-application" tone="muted" className="scroll-mt-24">
-      <Container className="grid items-start gap-8 lg:grid-cols-[.65fr_1.35fr] lg:gap-14">
-        <header>
-          <Eyebrow>Partner Enquiry</Eyebrow>
-          <h2 className="type-section mt-4">Become a Partner</h2>
-          <p className="type-body-lg text-ink-muted mt-5 max-w-md">
-            Share your basic business details and the partnerships you’re
-            interested in. Our team will review your enquiry and follow up on
-            next steps.
+    <section
+      id="partner-application"
+      className="scroll-mt-24 bg-[#f3f6f4] px-[5%] py-4 md:py-10 lg:py-14"
+    >
+      <div className="border-line mx-auto grid max-w-[1376px] overflow-hidden rounded-3xl border bg-white shadow-[0_18px_55px_#102f2609] lg:grid-cols-[.85fr_1.15fr]">
+        <header className="bg-brand-950 relative isolate flex flex-col overflow-hidden px-5 py-5 text-white sm:p-10 lg:p-[clamp(2rem,3.5vw,4rem)]">
+          <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-[62%] lg:block">
+            <Image
+              src="/media/spaces/generated/boardroom.png"
+              alt=""
+              fill
+              priority
+              sizes="45vw"
+              className="object-cover"
+            />
+            <div className="from-brand-950 via-brand-950/35 absolute inset-0 bg-gradient-to-b to-transparent" />
+          </div>
+          <p className="type-eyebrow text-emerald-200">
+            {copy.eyebrow ?? "ONESPACE partner network"}
           </p>
-          <Link
-            href={routes.legal("privacy-policy")}
-            className="motion-link mt-5 inline-block text-sm font-semibold"
-          >
-            Privacy Policy <span aria-hidden>↗</span>
-          </Link>
+          <h1 className="mt-3 max-w-xl text-[clamp(2.25rem,4.5vw,4.7rem)] leading-[1.03] font-semibold tracking-[-.055em] text-balance">
+            {copy.title ?? (
+              <>
+                Partner with <span className="text-emerald-200">ONESPACE</span>
+              </>
+            )}
+          </h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85 sm:text-lg">
+            {copy.description ??
+              "Get drawings and design support for your AV furniture projects."}
+          </p>
+          <p className="mt-7 hidden max-w-sm border-t border-white/25 pt-5 text-sm leading-relaxed text-white/85 lg:block">
+            We welcome dealers, distributors, integrators and design teams in
+            India and abroad.
+          </p>
         </header>
-        <div className="border-line bg-surface min-w-0 rounded-2xl border p-5 sm:p-8">
+        <div className="min-w-0 px-5 py-5 sm:p-9 xl:p-11">
+          <h2 className="mb-4 text-2xl font-semibold tracking-tight sm:text-3xl lg:mb-0">
+            Partner enquiry
+          </h2>
+          <p className="text-ink-muted mt-2 mb-6 hidden text-sm leading-relaxed lg:block">
+            Tell us about your company and the work you’d like to do together.
+          </p>
           <Suspense fallback={<p role="status">Loading partner enquiry…</p>}>
             <PartnerEnquiryForm />
           </Suspense>
         </div>
-      </Container>
-    </Section>
+      </div>
+    </section>
   );
 }
 
 export function PartnerNetworkFaq() {
   return (
-    <Section tone="white">
-      <Container className="grid items-start gap-8 lg:grid-cols-[.85fr_1.15fr]">
-        <header>
-          <Eyebrow>Frequently Asked Questions</Eyebrow>
-          <h2 className="type-section mt-4">Everything You Need to Know.</h2>
-        </header>
-        <Accordion items={networkFaqs} />
-      </Container>
-    </Section>
-  );
-}
-
-export function PartnerNetworkCta() {
-  return (
-    <ProjectCta
-      title="Let's Build Better"
-      accent="Spaces Together."
-      description="Connect with ONESPACE to explore new markets, expand your capabilities and deliver technology-ready spaces that create lasting value for your customers."
-      actions={
-        <>
-          <PrimaryButton
-            asChild
-            className="shrink-0 max-md:w-full lg:px-7 lg:py-5 lg:text-base"
-          >
-            <Link href={applicationAnchor}>
-              Become a Partner <ArrowUpRight aria-hidden className="size-4" />
-            </Link>
-          </PrimaryButton>
-          <SecondaryButton
-            asChild
-            className="shrink-0 max-md:w-full lg:px-7 lg:py-5 lg:text-base"
-          >
-            <Link href={routes.contact}>Contact Our Team</Link>
-          </SecondaryButton>
-        </>
-      }
-    />
+    <section className="bg-white px-[5%]">
+      <div className="mx-auto grid max-w-[1376px] gap-5 py-9 lg:grid-cols-[.85fr_1.15fr] lg:gap-12 lg:py-14">
+        <h2 className="text-3xl font-semibold tracking-tight lg:text-4xl">
+          Partnership FAQs
+        </h2>
+        <Accordion items={[networkFaqs[0], networkFaqs[2], networkFaqs[5]]} />
+      </div>
+    </section>
   );
 }

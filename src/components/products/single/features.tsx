@@ -8,59 +8,63 @@ import type { BannerModel } from "./banner-models";
 import styles from "./features.module.css";
 
 const display = Bebas_Neue({ subsets: ["latin"], weight: "400" });
-const views = [
-  ["hero", 30, 73],
-  ["front", 0, 88],
-  ["left", -40, 60],
-  ["side", -90, 83],
-  ["rear", -160, 70],
-  ["hero", -330, 73],
-] as const;
-
-export function Features({ model }: { model: BannerModel }) {
-  const list = useRef<HTMLOListElement>(null);
+export function Features({
+  model,
+  fallbackSrc,
+}: {
+  model: BannerModel;
+  fallbackSrc?: string;
+}) {
+  const stage = useRef<HTMLDivElement>(null);
   const viewer = useRef<ModelViewerElement>(null);
-  const orbit = useRef("30deg 73deg 103%");
+  const rotation = useRef(0);
   const [active, setActive] = useState(0);
   const [live, setLive] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [useFallback, setUseFallback] = useState(false);
+  const src = useFallback ? fallbackSrc : model.src;
+  const angles = Object.keys(model.views);
+  const count = angles.length;
 
   useEffect(() => {
-    const rows = list.current!;
+    const sticky = stage.current!;
+    const section = sticky.parentElement!;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let visible = false;
     let disposed = false;
+    let target = 0;
+    let previous = 0;
 
-    function update() {
+    function animate(time: number) {
       frame = 0;
-      const first = rows.children[0].getBoundingClientRect();
-      const center = innerHeight * (innerWidth < 768 ? 0.72 : 0.54);
-      const progress = Math.max(
-        0,
-        Math.min(
-          model.features.length - 1,
-          (center - first.top) / first.height - 0.5,
-        ),
-      );
-      const index = Math.floor(progress);
-      const from = views[index % views.length];
-      const to =
-        views[Math.min(index + 1, model.features.length - 1) % views.length];
-      const mix = (a: number, b: number) => a + (b - a) * (progress - index);
-      setActive(Math.round(progress));
-      if (!motion.matches) {
-        orbit.current = `${mix(from[1], to[1])}deg ${mix(from[2], to[2])}deg 103%`;
-        if (viewer.current) viewer.current.cameraOrbit = orbit.current;
-      }
+      if (!visible) return;
+      const elapsed = previous ? Math.min(64, time - previous) : 16;
+      previous = time;
+      const delta = target - rotation.current;
+      rotation.current =
+        Math.abs(delta) < 0.001
+          ? target
+          : rotation.current + delta * (1 - Math.exp(-elapsed / 65));
+      if (viewer.current?.loaded)
+        viewer.current.resetTurntableRotation(rotation.current);
+      if (rotation.current !== target) frame = requestAnimationFrame(animate);
     }
 
-    function schedule() {
-      if (visible && !frame) frame = requestAnimationFrame(update);
+    function measure() {
+      if (!visible) return;
+      // The stage is pinned from its CSS top inset until it reaches the section bottom.
+      const rect = section.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(sticky).top) || 0;
+      const travel = Math.max(1, rect.height - sticky.offsetHeight);
+      const progress = Math.max(0, Math.min(1, (inset - rect.top) / travel));
+      setActive(Math.round(progress * Math.max(0, count - 1)));
+      target = progress * 2 * Math.PI;
+      if (!frame && !motion.matches) frame = requestAnimationFrame(animate);
     }
 
     function enableViewer() {
-      if (!model.src || motion.matches) {
+      if (!src || motion.matches) {
         setLive(false);
         setLoaded(false);
       } else if (visible) {
@@ -68,52 +72,67 @@ export function Features({ model }: { model: BannerModel }) {
           .then(() => {
             if (!disposed && !motion.matches) setLive(true);
           })
-          .catch(() => setLive(false));
+          .catch(() => {
+            if (!disposed) setLive(false);
+          });
       }
+      measure();
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        schedule();
         enableViewer();
       },
-      { rootMargin: "400px" },
+      { rootMargin: "1000px 0px" },
     );
-    observer.observe(rows);
+    const resize = new ResizeObserver(measure);
+    resize.observe(section);
+    observer.observe(section);
     motion.addEventListener("change", enableViewer);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
     return () => {
       disposed = true;
       observer.disconnect();
+      resize.disconnect();
       cancelAnimationFrame(frame);
       motion.removeEventListener("change", enableViewer);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
     };
-  }, [model]);
+  }, [src, count]);
 
   useEffect(() => {
-    const model = viewer.current;
-    if (!model) return;
-    function showModel() {
-      if (viewer.current) viewer.current.cameraOrbit = orbit.current;
+    const element = viewer.current;
+    if (!element || !src) return;
+    let timeout: number | undefined;
+    const showModel = () => {
+      window.clearTimeout(timeout);
+      element.resetTurntableRotation(rotation.current);
       setLoaded(true);
-    }
-    function showRender() {
-      setLoaded(false);
-    }
-    model.addEventListener("load", showModel);
-    model.addEventListener("error", showRender);
-    if (model.loaded) showModel();
-    return () => {
-      model.removeEventListener("load", showModel);
-      model.removeEventListener("error", showRender);
     };
-  }, [live]);
+    const showRender = () => {
+      window.clearTimeout(timeout);
+      setLoaded(false);
+      if (fallbackSrc && src !== fallbackSrc) setUseFallback(true);
+    };
+    element.addEventListener("load", showModel);
+    element.addEventListener("error", showRender);
+    // The studio may already have cached a failed request for the same file.
+    // Install both listeners before starting even a cached load.
+    if (fallbackSrc && src !== fallbackSrc)
+      timeout = window.setTimeout(showRender, 12000);
+    element.src = src;
+    if (element.loaded) showModel();
+    return () => {
+      window.clearTimeout(timeout);
+      element.removeEventListener("load", showModel);
+      element.removeEventListener("error", showRender);
+    };
+  }, [live, src, fallbackSrc]);
 
-  const view = views[active % views.length][0];
+  const view = angles[active];
   const features = model.features;
   return (
     <section
@@ -121,7 +140,7 @@ export function Features({ model }: { model: BannerModel }) {
       aria-label={model.name + " features"}
       className={styles.features}
     >
-      <div className={styles.stage}>
+      <div className={styles.stage} ref={stage}>
         <div className={styles.product}>
           {!loaded && (
             <Image
@@ -137,7 +156,8 @@ export function Features({ model }: { model: BannerModel }) {
           {live && (
             <model-viewer
               ref={viewer}
-              src={model.src}
+              key={src}
+              loading="eager"
               alt={model.name}
               interaction-prompt="none"
               camera-orbit="30deg 73deg 103%"
@@ -148,7 +168,7 @@ export function Features({ model }: { model: BannerModel }) {
         </div>
       </div>
       <div className="site-content">
-        <ol className={styles.list} ref={list}>
+        <ol className={styles.list}>
           {features.map(({ title, description }, index) => (
             <li key={title}>
               <div className={styles.copy}>

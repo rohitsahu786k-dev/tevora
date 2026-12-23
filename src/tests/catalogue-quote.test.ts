@@ -1,4 +1,10 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("next/server", () => ({ after: vi.fn() }));
+import { recordEnquiry } from "@/lib/server/enquiry-store";
+vi.mock("@/lib/server/enquiry-store", () => ({
+  recordEnquiry: vi.fn(async () => 12),
+  updateDelivery: vi.fn(async () => {}),
+}));
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { requestCatalogueQuote } from "@/app/products/quote-action";
 import { sendEmail } from "@/lib/server/email";
 
@@ -24,6 +30,11 @@ function form(website = "") {
 }
 
 describe("catalogue quotations", () => {
+  beforeEach(() => {
+    vi.stubEnv("FORM_DELIVERY_MODE", "email");
+    vi.stubEnv("SMTP_USER", "test");
+    vi.stubEnv("SMTP_PASSWORD", "test");
+  });
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.clearAllMocks();
@@ -49,7 +60,7 @@ describe("catalogue quotations", () => {
     await expect(
       requestCatalogueQuote([line, line], form()),
     ).resolves.toHaveProperty("reference", expect.any(String));
-    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(sendEmail).toHaveBeenCalledTimes(2);
     expect(sendEmail).toHaveBeenCalledWith(
       expect.objectContaining({
         replyTo: "quote@example.invalid",
@@ -65,10 +76,14 @@ describe("catalogue quotations", () => {
       requestCatalogueQuote([{ ...line, slug: "removed-product" }], form()),
     ).resolves.toHaveProperty("error", expect.stringContaining("basket items"));
     expect(sendEmail).not.toHaveBeenCalled();
-    vi.mocked(sendEmail).mockRejectedValueOnce(new Error("SMTP unavailable"));
-    await expect(requestCatalogueQuote([line], form())).resolves.toHaveProperty(
+    vi.mocked(recordEnquiry).mockRejectedValueOnce(
+      new Error("storage unavailable"),
+    );
+    const retry = form();
+    retry.set("email", "retry@example.invalid");
+    await expect(requestCatalogueQuote([line], retry)).resolves.toHaveProperty(
       "error",
-      expect.stringContaining("still available"),
+      expect.stringContaining("could not save"),
     );
   });
 });

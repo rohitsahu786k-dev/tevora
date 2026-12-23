@@ -4,7 +4,8 @@ import { sanitizeWordPressContent } from "@/lib/cms/wordpress-html";
 
 export async function WordPressPageContent({ path }: { path: string }) {
   const page = await getWordPressPage(path).catch(() => null);
-  const html = sanitizeWordPressContent(page?.content ?? "").trim();
+  if (typeof page?.content !== "string") return null;
+  const html = sanitizeWordPressContent(page.content).trim();
   if (!html) return null;
 
   return (

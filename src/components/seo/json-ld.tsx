@@ -69,7 +69,7 @@ export function buildProductStructuredData(
     url: getCanonicalUrl(`/product/${product.slug}`),
     brand: { "@type": "Brand", name: brandSettings.brandName },
     category: familyName,
-    ...(product.price
+    ...(product.price && !product.price.estimate
       ? {
           offers: {
             "@type": "Offer",

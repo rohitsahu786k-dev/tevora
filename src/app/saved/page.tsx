@@ -1,16 +1,17 @@
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 import { hasEmailConfig } from "@/lib/server/email";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { quoteItems } from "@/lib/products/quote-items";
 import { QuoteForm } from "@/components/products/saved-quote";
-export const metadata = createPageMetadata({
-  title: "Saved items",
-  description:
-    "Review your saved products and accessories and request a project quote.",
-  path: "/saved",
-  noIndex: true,
-});
+export const generateMetadata = () =>
+  createWordPressMetadata({
+    title: "Saved items",
+    description:
+      "Review your saved products and accessories and request a project quote.",
+    path: "/saved",
+    noIndex: true,
+  });
 export default async function SavedPage() {
   const directory = Object.fromEntries(await quoteItems());
   return (

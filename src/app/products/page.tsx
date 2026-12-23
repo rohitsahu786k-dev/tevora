@@ -101,7 +101,7 @@ export default async function ProductsPage() {
             </h1>
             <p className="text-brand-800 max-w-md leading-relaxed">
               {copy.description ??
-                "Compare lecterns, display stands, tables and workstations. Choose a product to see its details and plan your installation."}
+                "Compare lecterns, display stands, meeting tables and team desks. Choose a product to see its details and plan your installation."}
             </p>
             <PrimaryButton asChild className="mt-5">
               <Link href="#catalogue">

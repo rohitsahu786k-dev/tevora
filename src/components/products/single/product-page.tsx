@@ -1,4 +1,6 @@
 ﻿import type { Product } from "@/types/content";
+import renderGallery from "@/content/product-render-gallery.json";
+import { studioViews } from "@/content/media";
 import { getProductImage } from "@/lib/products/media";
 import {
   getRelatedStorefrontProducts,
@@ -98,6 +100,12 @@ const plans: Record<string, [string, string, string, string]> = {
     "Draw the equipment at its actual size, including stands and connectors. Allow space for maintenance without interrupting the neighbouring workstation.",
   ],
 };
+// Only use bundled copies for known, content-hashed WordPress renders.
+const bundledRenders = new Map(
+  Object.values(renderGallery)
+    .flat()
+    .map(({ src }) => [src, "/onespace-renders/" + src.split("/").pop()]),
+);
 const supplied = [
   "frame",
   "check",
@@ -110,15 +118,29 @@ const supplied = [
 ];
 const keyFor = (slug: string) => (slug === "huddle-table" ? "huddle" : slug);
 const modelPath = (key: string) =>
-  key === "huddle"
-    ? "/models/web/huddle-table.glb"
-    : key in pins
-      ? (["way", "vista-duo"].includes(key)
-          ? "/design-test/models/"
-          : "/models/web/") +
-        key +
-        ".glb"
-      : "";
+  [
+    "core",
+    "core-compact",
+    "flexi-desk-type-01",
+    "flexi-desk-type-02",
+    "forum-d",
+    "forum-e",
+    "forum-h",
+    "forum-q",
+    "forum-t",
+    "forum-x",
+    "forum-y",
+  ].includes(key)
+    ? "/models/web/" + key + ".glb"
+    : key === "huddle"
+      ? "/models/web/huddle-table.glb"
+      : key in pins
+        ? (["way", "vista-duo"].includes(key)
+            ? "/design-test/models/"
+            : "/models/web/") +
+          key +
+          ".glb"
+        : "";
 const viewPath = (key: string, view: string) =>
   "/media/product-views/" + key + "-" + view + ".webp";
 
@@ -127,17 +149,19 @@ export function productImage(product: Product) {
   const fallback = getProductImage(product);
   if (
     fallback?.kind === "image" &&
-    fallback.src.includes("/onespace-" + key + "-poster.")
+    (fallback.src.includes("/onespace-" + key + "-poster.") ||
+      fallback.src.includes("/onespace-renders/"))
   )
     return fallback;
   const src =
-    key === "huddle"
+    studioViews[key]?.hero ??
+    (key === "huddle"
       ? "/design-test/huddle-standard.webp"
       : supplied.includes(key)
         ? "/media/product-views/" + key + ".webp"
         : key in pins
           ? viewPath(key, "hero")
-          : null;
+          : null);
   if (src) return { src, alt: product.name + " product view" };
   return fallback?.kind === "image" ? fallback : undefined;
 }
@@ -181,17 +205,25 @@ export async function ProductExperiencePage({
   const alt = managed?.poster
     ? name + " " + (editorial?.title || family)
     : linked?.alt || detail.heroAlt || name;
-  const views: Record<string, string> = huddle
-    ? Object.fromEntries(
-        showcaseModels["huddle-table"].views.map((v) => [v.key, v.src]),
-      )
-    : local
-      ? {
-          hero: viewPath(key, "hero"),
-          front: viewPath(key, "front"),
-          rear: viewPath(key, "rear"),
-        }
-      : {};
+  const sources: Record<string, string> =
+    studioViews[key] ??
+    (huddle
+      ? Object.fromEntries(
+          showcaseModels["huddle-table"].views.map((v) => [v.key, v.src]),
+        )
+      : local
+        ? {
+            hero: viewPath(key, "hero"),
+            front: viewPath(key, "front"),
+            rear: viewPath(key, "rear"),
+          }
+        : {});
+  const views = Object.fromEntries(
+    Object.entries(sources).map(([angle, url]) => [
+      angle,
+      bundledRenders.get(url) ?? url,
+    ]),
+  );
   const hotspots = managed?.hotspots.length
     ? managed.hotspots
     : huddle
@@ -201,24 +233,30 @@ export async function ProductExperiencePage({
           id: "part-" + i,
           order: i + 1,
         }));
-  const featureCopy = hotspots.length
-    ? hotspots.map((h) => ({
-        title: h.id === "rail" ? "Foot rail" : h.title,
-        description: h.description,
-      }))
-    : detail.featureStories
-        .filter(
-          (s) =>
-            s.title &&
-            s.explanation &&
-            ![
-              "Technology integration",
-              "Adaptable accessories",
-              "Equipment and cable access",
-            ].includes(s.title),
-        )
-        .slice(0, 3)
-        .map((s) => ({ title: s.title, description: s.explanation }));
+  const featureCopy =
+    !hotspots.length && product.keyFeatures.length >= 2
+      ? [
+          { title: product.keyFeatures[0]!, description: planning },
+          { title: product.keyFeatures[1]!, description: connections },
+        ]
+      : hotspots.length
+        ? hotspots.map((h) => ({
+            title: h.id === "rail" ? "Foot rail" : h.title,
+            description: h.description,
+          }))
+        : detail.featureStories
+            .filter(
+              (s) =>
+                s.title &&
+                s.explanation &&
+                ![
+                  "Technology integration",
+                  "Adaptable accessories",
+                  "Equipment and cable access",
+                ].includes(s.title),
+            )
+            .slice(0, 3)
+            .map((s) => ({ title: s.title, description: s.explanation }));
   const model: BannerModel = {
     name,
     category: family,
@@ -227,7 +265,10 @@ export async function ProductExperiencePage({
     poster: image,
     views,
     hotspots,
-    finishes: local ? [["corian", "corian.001"], ["ral 9005"]] : [[], []],
+    finishes:
+      local && key in pins
+        ? [["corian", "corian.001"], ["ral 9005"]]
+        : [[], []],
     features: [
       huddle
         ? {
@@ -245,54 +286,67 @@ export async function ProductExperiencePage({
         : []),
     ],
   };
-  const photos = (
-    huddle
-      ? [
-          {
-            file:
-              gallery.find((g) => g.label === "Alternate view")?.src ||
-              "/design-test/huddle-alternate.webp",
-            title: "HUDDLE collaboration table",
-            alt: "Rounded worktop and silver foot rail",
-          },
-          {
-            file: "/media/products/3d/huddle-table/detail-screen.webp",
-            title: "Display and camera",
-            alt: "Camera centred above the HUDDLE screen",
-          },
-          {
-            file: "/media/products/3d/huddle-table/detail-modules.webp",
-            title: "Tabletop connections",
-            alt: "Circular modules along the centre of the worktop",
-          },
-        ]
-      : [
-          { file: image, title: name, alt },
-          ...Object.entries(views)
-            .filter(([v]) => v !== "hero")
-            .map(([v, file]) => ({
-              file,
-              title: v === "front" ? "Front view" : "Rear view",
-              alt: name + " " + v + " view",
+  const publishedRenders = gallery.filter((g) =>
+    g.src.includes("/onespace-renders/"),
+  );
+  const renders = publishedRenders.length
+    ? publishedRenders
+    : (renderGallery[key as keyof typeof renderGallery] ?? []);
+  const photos = renders.length
+    ? renders.map((g) => ({
+        file: bundledRenders.get(g.src) ?? g.src,
+        title: g.label || name,
+        alt: g.alt || name,
+      }))
+    : (huddle
+        ? [
+            {
+              file:
+                gallery.find((g) => g.label === "Alternate view")?.src ||
+                "/design-test/huddle-alternate.webp",
+              title: "HUDDLE collaboration table",
+              alt: "Rounded worktop and silver foot rail",
+            },
+            {
+              file: "/media/products/3d/huddle-table/detail-screen.webp",
+              title: "Display and camera",
+              alt: "Camera centred above the HUDDLE screen",
+            },
+            {
+              file: "/media/products/3d/huddle-table/detail-modules.webp",
+              title: "Tabletop connections",
+              alt: "Circular modules along the centre of the worktop",
+            },
+          ]
+        : [
+            { file: image, title: name, alt },
+            ...Object.entries(views)
+              .filter(([v]) => v !== "hero")
+              .map(([v, file]) => ({
+                file,
+                title: v === "front" ? "Front view" : "Rear view",
+                alt: name + " " + v + " view",
+              })),
+          ]
+      )
+        .concat(
+          gallery
+            .filter(
+              (g) =>
+                g.src.startsWith("https://") &&
+                (!local ||
+                  g.label === "Alternate view" ||
+                  product.dataStatus === "verified"),
+            )
+            .map((g) => ({
+              file: g.src,
+              title: g.label || name,
+              alt: g.alt || name,
             })),
-        ]
-  )
-    .concat(
-      gallery
-        .filter(
-          (g) =>
-            g.src.startsWith("https://") &&
-            (!local ||
-              g.label === "Alternate view" ||
-              product.dataStatus === "verified"),
         )
-        .map((g) => ({
-          file: g.src,
-          title: g.label || name,
-          alt: g.alt || name,
-        })),
-    )
-    .filter((p, i, a) => p.file && a.findIndex((q) => p.file === q.file) === i);
+        .filter(
+          (p, i, a) => p.file && a.findIndex((q) => p.file === q.file) === i,
+        );
   const rooms = (
     product.supportedSpaces.length
       ? product.supportedSpaces
@@ -369,7 +423,7 @@ export async function ProductExperiencePage({
       experience.relatedSlugs.length
         ? experience.relatedSlugs
         : huddle
-          ? ["forum", "converge", "link-modular"]
+          ? ["forum-d", "forum-q", "forum-t"]
           : [],
       6,
     )
@@ -423,14 +477,15 @@ export async function ProductExperiencePage({
     >
       <ProductJsonLd product={product} familyName={family} image={image} />
       <Banner
-          views={views}
+        price={product.price}
+        views={views}
         family={family}
         name={name}
         image={image}
         alt={alt}
         interactive={!!src}
-        summary={editorial?.title || product.summary}
-          cutout={huddle ? "/media/products/3d/huddle-table/hero.webp" : views.hero}
+        summary={editorial?.title || product.descriptor || product.summary}
+        cutout={views.hero}
       />
       <SectionLinks hidden={hidden} />
       <ProductOverview
@@ -444,7 +499,7 @@ export async function ProductExperiencePage({
       />
       <ProductSpecs name={name} specifications={specs} />
       {src && <Studio model={model} />}
-      <Features model={model} />
+      <Features key={model.src} model={model} fallbackSrc={local} />
       {photos.length > 0 && <DetailGallery name={name} photos={photos} />}
       <Accessories name={name} slugs={groups} />
       {rooms.length > 0 && (

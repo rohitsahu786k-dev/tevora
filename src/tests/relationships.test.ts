@@ -53,9 +53,9 @@ describe("space and sector relationships", () => {
       0,
     );
     expect(
-      getRelatedSectors("forum").some(({ slug }) => slug === "corporate"),
+      getRelatedSectors("forum-d").some(({ slug }) => slug === "corporate"),
     ).toBe(true);
-    expect(getRelatedAccessories("forum").length).toBeGreaterThan(0);
+    expect(getRelatedAccessories("forum-d").length).toBeGreaterThan(0);
   });
   it("varies and diversifies the first six space recommendations", () => {
     const recommendationSets = spaces.map((space) =>
@@ -106,7 +106,7 @@ describe("space and sector relationships", () => {
     ).toHaveLength(3);
     expect(generateFilters("spaces")).toHaveLength(4);
     expect(generateFilters("sectors")).toHaveLength(12);
-    expect(generateFilters("products")).toHaveLength(11);
+    expect(generateFilters("products")).toHaveLength(9);
   });
   it("builds breadcrumbs and canonical URLs", () => {
     expect(getContentBreadcrumbs("space", "boardroom").at(-1)?.label).toBe(
@@ -120,6 +120,6 @@ describe("space and sector relationships", () => {
     expect(relationshipGraph.projectRelationships["example-project"]).toEqual({
       sector: "corporate",
       spaces: ["boardroom"],
-      products: ["forum"],
+      products: ["forum-d"],
     }));
 });

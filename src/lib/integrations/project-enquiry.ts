@@ -69,7 +69,7 @@ export const projectEnquiryAdapters: {
   },
   crm: { createEnquiry: async () => undefined },
   email: {
-    sendProjectEnquiry: async (input, context) => {
+    sendProjectEnquiry: async (input) => {
       const { sendEmail } = await import("@/lib/server/email");
       const to = process.env.INTERNAL_NOTIFICATION_EMAIL;
       if (!to)
@@ -79,7 +79,6 @@ export const projectEnquiryAdapters: {
         replyTo: input.workEmail,
         subject: `New ONESPACE project enquiry — ${input.projectName}`,
         text: [
-          `Reference: ${context.enquiryId}`,
           `Project: ${input.projectName}`,
           `Company: ${input.company}`,
           `Contact: ${input.name} (${input.workEmail})`,

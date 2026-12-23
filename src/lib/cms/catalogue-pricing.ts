@@ -3,6 +3,7 @@ import { z } from "zod";
 // WordPress exposes only approved unit prices through this public field.
 export const publicPrice = z
   .object({
+    estimate: z.boolean().optional(),
     amount: z.number().positive().finite(),
     currency: z.string().regex(/^[A-Z]{3}$/),
   })

@@ -1,5 +1,5 @@
 "use client";
-import { Bookmark, CheckCircle2, Minus, Plus, Trash2 } from "lucide-react";
+import { Bookmark, Minus, Plus, Trash2 } from "lucide-react";
 import { formatPrice } from "@/lib/products/pricing";
 import type { QuoteItem } from "@/lib/products/quote-items";
 import { HeroStudioImage } from "@/components/layout/inner-page-hero";
@@ -7,11 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { requestCatalogueQuote } from "@/app/products/quote-action";
-import {
-  SecondaryButton,
-  ButtonControl,
-  PrimaryButton,
-} from "@/components/ui/button";
+import { ButtonControl, PrimaryButton } from "@/components/ui/button";
 import { TextArea, TextField } from "@/components/forms/controls";
 import { routes } from "@/lib/routes";
 import { brandSettings } from "@/config/brand";
@@ -71,33 +67,14 @@ export function QuoteForm({
           })),
           fields,
         );
-        setResult(response);
+        if (response.reference) window.location.replace("/thank-you");
+        else setResult(response);
       } catch {
         setResult({ error: "Quote delivery failed. Please try again." });
       }
     });
   }
   const units = items.reduce((sum, item) => sum + item.quantity, 0);
-  if (result?.reference)
-    return (
-      <div
-        role="status"
-        className="border-line rounded-2xl border bg-white p-8"
-      >
-        <CheckCircle2 aria-hidden className="text-accent mb-4 size-8" />
-        <h2 className="type-h4">Quote request sent</h2>
-        <p className="text-ink-muted mt-2 break-words">
-          Your reference is {result.reference}. Your items are still saved.
-        </p>
-        <SecondaryButton
-          className="mt-5"
-          type="button"
-          onClick={() => setResult(undefined)}
-        >
-          Back to saved items
-        </SecondaryButton>
-      </div>
-    );
   if (!items.length)
     return (
       <div className="border-line grid justify-items-center rounded-2xl border bg-white px-5 py-20 text-center">

@@ -1,8 +1,9 @@
 "use server";
 
+import { deliverSubmission } from "@/lib/server/submission-mail";
 import { z } from "zod";
 import { opportunities } from "@/content/partner-network";
-import { hasEmailConfig, sendEmail } from "@/lib/server/email";
+import { hasEmailConfig } from "@/lib/server/email";
 
 const categoryIds = opportunities.map(([id]) => id);
 const enquirySchema = z.object({
@@ -58,7 +59,21 @@ export async function sendPartnerEnquiry(form: FormData) {
     };
 
   try {
-    await sendEmail({ to: recipient, replyTo: email, subject, text });
+    const saved = await deliverSubmission(
+      "partnership enquiry",
+      crypto.randomUUID(),
+      email,
+      {
+        name,
+        email,
+        company,
+        location,
+        phone,
+        interests: selected.map(([, label]) => label),
+        message,
+      },
+    );
+    if (!saved.ok) return { error: saved.message };
     return { sent: true };
   } catch {
     return {

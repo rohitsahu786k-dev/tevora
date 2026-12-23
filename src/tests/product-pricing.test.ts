@@ -21,6 +21,27 @@ describe("WordPress product pricing", () => {
     ).toMatchObject({ price: 123.45, priceCurrency: "INR" });
   });
 
+  it("keeps estimates labelled through basket totals and excludes them from offers", () => {
+    const estimate = { ...price, estimate: true };
+    const item = publishedPrices([{ ...row, catalogue_pricing: estimate }]).get(
+      "forum",
+    )!;
+    expect(formatPrice(item)).toContain("Estimated");
+    expect(formatPrice(linePrice(item, 2))).toContain("Estimated");
+    expect(
+      formatPrice(
+        basketSubtotal([
+          { unitPrice: price, quantity: 1 },
+          { unitPrice: item, quantity: 2 },
+        ]),
+      ),
+    ).toContain("Estimated");
+    expect(
+      buildProductStructuredData({ ...products[0]!, price: item }, "Test")
+        .offers,
+    ).toBeUndefined();
+  });
+
   it("excludes private, malformed and unpublished prices", () => {
     expect(
       publishedPrices([

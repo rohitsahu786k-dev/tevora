@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import ProductLoading from "./product-loading";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { productFamilies } from "@/content";
@@ -61,6 +63,8 @@ export default async function ProductPage({
   );
   if (!family) notFound();
   return (
-    <ProductExperiencePage key={slug} product={product} family={family.name} />
+    <Suspense key={slug} fallback={<ProductLoading />}>
+      <ProductExperiencePage product={product} family={family.name} />
+    </Suspense>
   );
 }

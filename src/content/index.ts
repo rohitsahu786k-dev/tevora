@@ -1,3 +1,4 @@
+import collection from "./collection.json";
 import type {
   Accessory,
   AccessoryGroup,
@@ -270,8 +271,23 @@ const productFamilySeeds: FamilySeed[] = [
   },
 ];
 
-export const productFamilies: ProductFamily[] =
-  productFamilySeeds.map(createFamily);
+export const productFamilies: ProductFamily[] = productFamilySeeds.flatMap(
+  (seed) => {
+    const series = Object.entries(collection)
+      .filter(([, item]) => item.family === seed.slug)
+      .map(([slug, item]) => ({ slug, name: item.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    return series.length
+      ? [
+          createFamily({
+            ...seed,
+            series,
+            productTypes: series.map((item) => item.name),
+          }),
+        ]
+      : [];
+  },
+);
 
 export const accessoryGroups: AccessoryGroup[] = series(
   "Display Mounting",
@@ -621,7 +637,9 @@ const seriesPositioning: Record<string, { summary: string; overview: string }> =
 
 export const products: Product[] = productFamilies.flatMap((family) =>
   family.series.map((item) => {
-    const positioning = seriesPositioning[item.slug];
+    const entry = collection[item.slug as keyof typeof collection];
+    const positioning =
+      "summary" in entry ? entry : seriesPositioning[item.slug];
     const summary =
       positioning?.summary ??
       `${item.name} helps ${family.title.toLowerCase()} projects organise technology, furniture and service access in one planned product.`;
@@ -643,7 +661,7 @@ export const products: Product[] = productFamilies.flatMap((family) =>
       heroMedia: null,
       gallery: [],
       featureStories: [],
-      keyFeatures: [],
+      keyFeatures: "features" in entry ? entry.features : [],
       technicalSpecifications: [],
       dimensions: null,
       equipmentCapacity: null,
@@ -683,49 +701,6 @@ export const products: Product[] = productFamilies.flatMap((family) =>
     };
   }),
 );
-
-const huddleTableBase = products.find(({ slug }) => slug === "huddle");
-if (huddleTableBase) {
-  products.push({
-    ...huddleTableBase,
-    id: "product-huddle-table",
-    slug: "huddle-table",
-    title: "HUDDLE Collaboration Table",
-    name: "HUDDLE Collaboration Table",
-    series: "HUDDLE",
-    descriptor:
-      "A rounded meeting table with a shared display at one end and room for laptops on both sides.",
-    summary:
-      "HUDDLE pairs a rounded worktop with an upright display panel for small meetings, video calls and design reviews.",
-    overview:
-      "Teams can follow a presentation on the end panel while keeping notes and devices on the table.",
-    heroMedia: {
-      type: "image",
-      image: {
-        src: "/media/products/huddle-table/hero.webp",
-        alt: "HUDDLE collaboration table with a rounded white worktop and upright display panel",
-        width: 1800,
-        height: 1013,
-      },
-    },
-    keyFeatures: [
-      "End panel with a shared display",
-      "Rounded worktop with a central strip",
-      "Pedestal base with a wraparound foot rail",
-    ],
-    features: [
-      "End panel with a shared display",
-      "Rounded worktop with a central strip",
-      "Pedestal base with a wraparound foot rail",
-    ],
-    seo: {
-      title: "HUDDLE Collaboration Table | ONESPACE",
-      description:
-        "Explore the HUDDLE collaboration table with a rounded worktop, shared display panel and pedestal base.",
-      noIndex: true,
-    },
-  });
-}
 
 const accessoryCopy: Record<string, string> = {
   "display-mounting":
@@ -1316,7 +1291,7 @@ export const projects: Project[] = [
     approach:
       "Plan the collaboration table, display position, equipment storage, power and cable routing as one coordinated furniture package.",
     technologyRequirements: [],
-    productsUsed: ["product-forum"],
+    productsUsed: ["product-forum-d"],
     accessoriesUsed: [],
     outcomes: [],
     gallery: [],
@@ -1378,7 +1353,7 @@ const resourceSeeds: ResourceSeed[] = [
     fileFormat: "PDF",
     accessLevel: "registered",
     productFamily: "family-technology-credenzas",
-    product: "product-nexus",
+    product: "product-nexus-compact",
   },
   {
     title: "VISTA Display Stand CAD Drawing",
@@ -1411,18 +1386,18 @@ const resourceSeeds: ResourceSeed[] = [
     fileFormat: "RVT",
     accessLevel: "registered",
     productFamily: "family-collaboration-tables",
-    product: "product-forum",
+    product: "product-forum-d",
   },
   {
-    title: "MOVE Pro STEP Model",
+    title: "MOVE STEP Model",
     slug: "step-model",
     summary:
-      "STEP model for reviewing MOVE Pro clearances, component fit and integration requirements with project teams or fabrication partners.",
+      "STEP model for reviewing MOVE clearances, component fit and integration requirements with project teams or fabrication partners.",
     resourceType: "step",
     fileFormat: "STEP",
     accessLevel: "registered",
     productFamily: "family-mobile-av-carts",
-    product: "product-move-pro",
+    product: "product-move",
   },
   {
     title: "Mobile AV Cart Installation Guide",

@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Keep concurrent page reads within the WordPress host capacity.
   experimental: {
+    serverActions: { bodySizeLimit: "4.4mb" },
     staticGenerationMaxConcurrency: 2,
     staticGenerationMinPagesPerWorker: 80,
   },

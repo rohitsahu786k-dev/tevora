@@ -70,11 +70,13 @@ describe("local 3D showcase models", () => {
 
   it("makes every supplied model available to every product", () => {
     expect(
-      getProductShowcase({ slug: "studio", family: "technical-workstations" })
-        ?.defaultId,
-    ).toBe("dynamic-xe");
+      getProductShowcase(
+        { slug: "studio", family: "technical-workstations" },
+        "family",
+      ),
+    ).toBeNull();
     expect(
-      getProductShowcase({ slug: "forum", family: "collaboration-tables" })
+      getProductShowcase({ slug: "forum-d", family: "collaboration-tables" })
         ?.defaultId,
     ).toBe("center-hub");
     const arc = getProductShowcase({

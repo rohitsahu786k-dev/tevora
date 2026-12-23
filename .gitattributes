@@ -1,0 +1,2 @@
+# Match the byte hashes in the WordPress asset manifest on every platform.
+public/** -text whitespace=cr-at-eol

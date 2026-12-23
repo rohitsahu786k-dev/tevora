@@ -1,8 +1,9 @@
 "use server";
 
+import { deliverSubmission } from "@/lib/server/submission-mail";
 import { z } from "zod";
 import { quoteItems } from "@/lib/products/quote-items";
-import { hasEmailConfig, sendEmail } from "@/lib/server/email";
+import { hasEmailConfig } from "@/lib/server/email";
 
 const quoteSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -62,25 +63,22 @@ export async function requestCatalogueQuote(items: unknown, form: FormData) {
           "Some basket items are unavailable or exceed the quantity limit. Review your basket and try again.",
       };
     const reference = crypto.randomUUID();
-    await sendEmail({
-      to: recipient,
-      replyTo: email,
-      subject: `ONESPACE catalogue quotation ${reference}`,
-      text: [
-        `Reference: ${reference}`,
-        `Name: ${name}`,
-        `Work email: ${email}`,
-        `Company: ${company}`,
-        "",
-        ...[...quantities].map(
-          ([slug, quantity]) =>
-            `${quantity} × ${products.get(slug)?.title} (${slug})`,
+
+    const saved = await deliverSubmission(
+      "quotation request",
+      reference,
+      email,
+      {
+        name,
+        email,
+        company,
+        products: [...quantities].map(
+          ([slug, qty]) => qty + " × " + products.get(slug)?.title,
         ),
-        "",
         details,
-      ].join("\n"),
-    });
-    return { reference };
+      },
+    );
+    return saved.ok ? { reference } : { error: saved.message };
   } catch {
     return {
       error:

@@ -1,0 +1,466 @@
+{
+  "arc-lite": {
+    "name": "ARC Lite",
+    "family": "presentation-stations",
+    "rooms": [
+      "lecture-theatre",
+      "auditorium",
+      "seminar-room",
+      "conference-room"
+    ],
+    "sectors": [
+      "higher-education",
+      "corporate",
+      "government"
+    ]
+  },
+  "mediawall-mobile": {
+    "name": "MEDIAWALL Mobile",
+    "family": "media-walls-space-dividers",
+    "rooms": [
+      "conference-room",
+      "collaboration-space",
+      "corporate-training-room",
+      "town-hall"
+    ],
+    "sectors": [
+      "corporate",
+      "higher-education"
+    ]
+  },
+  "check": {
+    "name": "CHECK",
+    "family": "interactive-kiosks",
+    "rooms": [
+      "visitor-registration",
+      "self-service-zone",
+      "reception"
+    ],
+    "sectors": [
+      "public-spaces",
+      "hospitality",
+      "corporate"
+    ]
+  },
+  "way": {
+    "name": "WAY",
+    "family": "interactive-kiosks",
+    "rooms": [
+      "wayfinding-point",
+      "reception",
+      "digital-information-point"
+    ],
+    "sectors": [
+      "public-spaces",
+      "hospitality"
+    ]
+  },
+  "touch": {
+    "name": "TOUCH",
+    "family": "interactive-kiosks",
+    "rooms": [
+      "visitor-registration",
+      "self-service-zone",
+      "reception"
+    ],
+    "sectors": [
+      "public-spaces",
+      "hospitality",
+      "corporate"
+    ]
+  },
+  "huddle": {
+    "name": "HUDDLE",
+    "family": "collaboration-tables",
+    "rooms": [
+      "huddle-room",
+      "collaboration-space"
+    ],
+    "sectors": [
+      "corporate",
+      "higher-education"
+    ]
+  },
+  "nexus-wall": {
+    "name": "NEXUS Wall",
+    "family": "technology-credenzas",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "executive-briefing-centre"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ]
+  },
+  "nexus-edu": {
+    "name": "NEXUS Edu",
+    "family": "technology-credenzas",
+    "rooms": [
+      "lecture-theatre",
+      "classroom",
+      "teaching-laboratory"
+    ],
+    "sectors": [
+      "higher-education",
+      "schools"
+    ]
+  },
+  "nexus-compact": {
+    "name": "NEXUS Compact",
+    "family": "technology-credenzas",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "executive-briefing-centre"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ]
+  },
+  "move-edu": {
+    "name": "MOVE Edu",
+    "family": "mobile-av-carts",
+    "rooms": [
+      "classroom",
+      "collaborative-learning-space",
+      "seminar-room"
+    ],
+    "sectors": [
+      "schools",
+      "higher-education"
+    ]
+  },
+  "move-duo": {
+    "name": "MOVE Duo",
+    "family": "mobile-av-carts",
+    "rooms": [
+      "conference-room",
+      "collaboration-space",
+      "corporate-training-room",
+      "town-hall"
+    ],
+    "sectors": [
+      "corporate",
+      "higher-education"
+    ]
+  },
+  "move": {
+    "name": "MOVE",
+    "family": "mobile-av-carts",
+    "rooms": [
+      "conference-room",
+      "collaboration-space",
+      "corporate-training-room",
+      "town-hall"
+    ],
+    "sectors": [
+      "corporate",
+      "higher-education"
+    ]
+  },
+  "frame": {
+    "name": "FRAME",
+    "family": "display-stands",
+    "rooms": [
+      "conference-room",
+      "boardroom",
+      "huddle-room",
+      "executive-briefing-centre"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ]
+  },
+  "vista-duo": {
+    "name": "VISTA Duo",
+    "family": "display-stands",
+    "rooms": [
+      "conference-room",
+      "boardroom",
+      "huddle-room",
+      "executive-briefing-centre"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ]
+  },
+  "vista": {
+    "name": "VISTA",
+    "family": "display-stands",
+    "rooms": [
+      "conference-room",
+      "boardroom",
+      "huddle-room",
+      "executive-briefing-centre"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ]
+  },
+  "edu-station": {
+    "name": "EDU Station",
+    "family": "presentation-stations",
+    "rooms": [
+      "classroom",
+      "lecture-theatre",
+      "teaching-laboratory"
+    ],
+    "sectors": [
+      "higher-education",
+      "schools"
+    ]
+  },
+  "pivot": {
+    "name": "PIVOT",
+    "family": "presentation-stations",
+    "rooms": [
+      "lecture-theatre",
+      "auditorium",
+      "seminar-room",
+      "conference-room"
+    ],
+    "sectors": [
+      "higher-education",
+      "corporate",
+      "government"
+    ]
+  },
+  "arc": {
+    "name": "ARC",
+    "family": "presentation-stations",
+    "rooms": [
+      "lecture-theatre",
+      "auditorium",
+      "seminar-room",
+      "conference-room"
+    ],
+    "sectors": [
+      "higher-education",
+      "corporate",
+      "government"
+    ]
+  },
+  "core": {
+    "name": "CORE",
+    "family": "av-equipment-enclosures",
+    "rooms": [
+      "control-room",
+      "conference-room",
+      "lecture-theatre",
+      "broadcast-studio"
+    ],
+    "sectors": [
+      "corporate",
+      "higher-education",
+      "broadcast-media"
+    ],
+    "summary": "Wide AV equipment cabinet. Two banks of shelves organise equipment behind paired front doors. Perforated side panels give the cabinet a distinctive profile.",
+    "overview": "Two banks of shelves organise equipment behind paired front doors. Perforated side panels give the cabinet a distinctive profile.",
+    "features": [
+      "Double bay",
+      "Perforated panels"
+    ]
+  },
+  "core-compact": {
+    "name": "CORE Compact",
+    "family": "av-equipment-enclosures",
+    "rooms": [
+      "control-room",
+      "conference-room",
+      "lecture-theatre",
+      "broadcast-studio"
+    ],
+    "sectors": [
+      "corporate",
+      "higher-education",
+      "broadcast-media"
+    ],
+    "summary": "Compact AV equipment cabinet. A narrow enclosure groups AV equipment behind two front doors. The shelves are accessible from the front, with ventilation openings on the sides.",
+    "overview": "A narrow enclosure groups AV equipment behind two front doors. The shelves are accessible from the front, with ventilation openings on the sides.",
+    "features": [
+      "Single bay",
+      "Perforated panels"
+    ]
+  },
+  "flexi-desk-type-01": {
+    "name": "FLEXI Desk Type 01",
+    "family": "learning-furniture",
+    "rooms": [
+      "classroom",
+      "collaborative-learning-space",
+      "education-training-room",
+      "corporate-training-room"
+    ],
+    "sectors": [
+      "higher-education",
+      "schools",
+      "corporate"
+    ],
+    "summary": "Facing team desks. Two rows of work surfaces face across a central spine. The straight layout lets teams share a work area while keeping individual desk positions.",
+    "overview": "Two rows of work surfaces face across a central spine. The straight layout lets teams share a work area while keeping individual desk positions.",
+    "features": [
+      "Facing desks",
+      "Central spine"
+    ]
+  },
+  "flexi-desk-type-02": {
+    "name": "FLEXI Desk Type 02",
+    "family": "learning-furniture",
+    "rooms": [
+      "classroom",
+      "collaborative-learning-space",
+      "education-training-room",
+      "corporate-training-room"
+    ],
+    "sectors": [
+      "higher-education",
+      "schools",
+      "corporate"
+    ],
+    "summary": "Angled team desks. Angled work surfaces wrap around an open centre. The layout suits group instruction and workshops where participants need a shared sightline.",
+    "overview": "Angled work surfaces wrap around an open centre. The layout suits group instruction and workshops where participants need a shared sightline.",
+    "features": [
+      "Angled desks",
+      "Central spine"
+    ]
+  },
+  "forum-d": {
+    "name": "FORUM-D",
+    "family": "collaboration-tables",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "council-chamber"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ],
+    "summary": "Rectangular boardroom table. A continuous rectangular inset follows the edge of the tabletop. The recessed base leaves the corners clear for seating.",
+    "overview": "A continuous rectangular inset follows the edge of the tabletop. The recessed base leaves the corners clear for seating.",
+    "features": [
+      "Rectangular top",
+      "Recessed base"
+    ]
+  },
+  "forum-e": {
+    "name": "FORUM-E",
+    "family": "collaboration-tables",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "council-chamber"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ],
+    "summary": "Segmented conference table. Angled corners frame a segmented work surface. Two parallel rows of desktop openings run along the centre of the table.",
+    "overview": "Angled corners frame a segmented work surface. Two parallel rows of desktop openings run along the centre of the table.",
+    "features": [
+      "Angled corners",
+      "Desktop openings"
+    ]
+  },
+  "forum-h": {
+    "name": "FORUM-H",
+    "family": "collaboration-tables",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "council-chamber"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ],
+    "summary": "Extended conference table. An elongated rectangular top places a narrow inset within reach of both rows of seats. The long central base follows the seating layout.",
+    "overview": "An elongated rectangular top places a narrow inset within reach of both rows of seats. The long central base follows the seating layout.",
+    "features": [
+      "Rectangular top",
+      "Extended layout"
+    ]
+  },
+  "forum-q": {
+    "name": "FORUM-Q",
+    "family": "collaboration-tables",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "council-chamber"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ],
+    "summary": "Oval conference table. Curved sides and rounded ends form an oval seating arrangement around an open centre. The inset edge follows the curve of the worktop.",
+    "overview": "Curved sides and rounded ends form an oval seating arrangement around an open centre. The inset edge follows the curve of the worktop.",
+    "features": [
+      "Oval top",
+      "Open centre"
+    ]
+  },
+  "forum-t": {
+    "name": "FORUM-T",
+    "family": "collaboration-tables",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "council-chamber"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ],
+    "summary": "Table with an end presentation position. A broad end position faces two rows of angled displays. A rounded surface at the opposite end completes the conference layout.",
+    "overview": "A broad end position faces two rows of angled displays. A rounded surface at the opposite end completes the conference layout.",
+    "features": [
+      "Individual screens",
+      "End presentation position"
+    ]
+  },
+  "forum-x": {
+    "name": "FORUM-X",
+    "family": "collaboration-tables",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "council-chamber"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ],
+    "summary": "Open-centre conference table. Two facing rows of individual screen positions flank an open centre. The split end leaves a clear approach to the middle of the table.",
+    "overview": "Two facing rows of individual screen positions flank an open centre. The split end leaves a clear approach to the middle of the table.",
+    "features": [
+      "Individual screens",
+      "Open centre"
+    ]
+  },
+  "forum-y": {
+    "name": "FORUM-Y",
+    "family": "collaboration-tables",
+    "rooms": [
+      "boardroom",
+      "conference-room",
+      "council-chamber"
+    ],
+    "sectors": [
+      "corporate",
+      "government"
+    ],
+    "summary": "Tapered conference table. Two rows of display positions follow the tapered tabletop towards a rounded end. A wider surface at the other end provides a presentation position.",
+    "overview": "Two rows of display positions follow the tapered tabletop towards a rounded end. A wider surface at the other end provides a presentation position.",
+    "features": [
+      "Individual screens",
+      "Tapered top"
+    ]
+  }
+}

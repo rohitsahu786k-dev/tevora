@@ -1,3 +1,4 @@
+import collection from "@/content/collection.json";
 import { readWordPress } from "@/lib/cms/read-wordpress";
 import "server-only";
 
@@ -175,7 +176,10 @@ function mapProduct(record: Record): CatalogProduct | null {
   const title = record.title.rendered.replace(/<[^>]*>/g, "").trim();
   if (!title) return null;
   const image = mediaImage(record._embedded?.["wp:featuredmedia"]?.[0]);
+  const item = collection[slug as keyof typeof collection];
   const features = values(acf.key_features);
+  if (!features.length && item && "features" in item)
+    features.push(...item.features);
   return {
     id: fallback?.id ?? `product-${slug}`,
     slug,

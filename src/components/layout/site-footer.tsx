@@ -1,3 +1,4 @@
+import { CopyrightYear, RegionControls } from "./region-controls";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -31,42 +32,6 @@ const partnerLinks = [
   { label: "Become a Partner", href: routes.partnerApply },
 ];
 
-const countryOptions = [
-  "Global",
-  "Australia",
-  "Bahrain",
-  "Bangladesh",
-  "Bhutan",
-  "Canada",
-  "China",
-  "France",
-  "Germany",
-  "India",
-  "Indonesia",
-  "Italy",
-  "Japan",
-  "Kuwait",
-  "Malaysia",
-  "Maldives",
-  "Nepal",
-  "Netherlands",
-  "New Zealand",
-  "Oman",
-  "Pakistan",
-  "Philippines",
-  "Qatar",
-  "Saudi Arabia",
-  "Singapore",
-  "South Africa",
-  "South Korea",
-  "Sri Lanka",
-  "Thailand",
-  "United Arab Emirates",
-  "United Kingdom",
-  "United States",
-  "Vietnam",
-] as const;
-
 export function SiteFooter() {
   return (
     <footer className="bg-brand-950 relative isolate overflow-clip border-t border-white/15 text-white">
@@ -91,7 +56,7 @@ export function SiteFooter() {
                   width={467}
                   height={213}
                   unoptimized
-                  className="h-auto w-44 min-w-0 grayscale invert contrast-125"
+                  className="h-auto w-44 min-w-0 contrast-125 grayscale invert"
                 />
                 <a
                   href="https://onepws.com/wp-content/uploads/2026/04/ISO_9001-ENG-C706530-4-20260317_page-0001.webp"
@@ -155,27 +120,7 @@ export function SiteFooter() {
                     </FooterLink>
                   ))}
                 </FooterGroup>
-                <div>
-                  <p className="type-eyebrow text-white/70">Country / Region</p>
-                  <label className="sr-only" htmlFor="region-selector">
-                    Select your country or region
-                  </label>
-                  <select
-                    id="region-selector"
-                    defaultValue={brandSettings.regionalSettings.region}
-                    className="mt-4 min-h-12 w-full border border-white/25 bg-transparent px-3 text-sm text-white"
-                  >
-                    {countryOptions.map((country) => (
-                      <option
-                        key={country}
-                        value={country}
-                        className="text-graphite"
-                      >
-                        {country}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <RegionControls />
                 {brandSettings.socialLinks.length > 0 && (
                   <FooterGroup title="Social">
                     {brandSettings.socialLinks.map((item) => (
@@ -200,8 +145,11 @@ export function SiteFooter() {
           )}
           <div className="flex flex-col gap-5 pt-8 text-xs text-white/70 md:flex-row md:items-center md:justify-between">
             <p>
-              © {new Date().getFullYear()} {brandSettings.legalCompanyName}. All
-              rights reserved.
+              <bdi translate="no">
+                © <CopyrightYear initialYear={new Date().getFullYear()} />{" "}
+                {brandSettings.legalCompanyName}.
+              </bdi>{" "}
+              <span>All rights reserved.</span>
             </p>
             <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1">
               {legalLinks.map((item) => (

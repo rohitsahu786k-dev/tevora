@@ -80,11 +80,11 @@ type BasketItem = {
 
 const defaultRecommendationSlugs = [
   "vista-duo",
-  "move-pro",
-  "forum",
-  "nexus",
+  "move",
+  "forum-d",
+  "nexus-compact",
   "arc",
-  "dock",
+  "check",
 ];
 
 export function ConfigureExperience({ products }: { products: Product[] }) {

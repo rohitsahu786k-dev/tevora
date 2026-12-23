@@ -1,7 +1,8 @@
 "use client";
 
+import { attachmentsTooLarge } from "@/lib/validation/attachments";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ArrowRight, Check, Paperclip } from "lucide-react";
+import { ArrowLeft, ArrowRight, Paperclip } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { type FieldPath, useForm } from "react-hook-form";
@@ -78,7 +79,7 @@ export function ContactForm() {
   const [step, setStep] = useState(0);
   const [files, setFiles] = useState<File[]>([]);
   const [status, setStatus] = useState("");
-  const [reference, setReference] = useState("");
+
   const form = useForm<ProjectEnquiryInput>({
     resolver: zodResolver(projectEnquirySchema),
     defaultValues: defaults,
@@ -142,6 +143,10 @@ export function ContactForm() {
       setStep((current) => Math.min(current + 1, steps.length - 1));
   };
   const submit = form.handleSubmit(async (input) => {
+    if (attachmentsTooLarge(files)) {
+      setStatus("Please keep all attachments together under 4 MB.");
+      return;
+    }
     setStatus("Submitting…");
     const data = new FormData();
     data.set("payload", JSON.stringify(input));
@@ -157,33 +162,8 @@ export function ContactForm() {
       return;
     }
     localStorage.removeItem(STORAGE_KEY);
-    setReference(result.reference);
-    setStatus("Your project enquiry has been submitted.");
+    window.location.replace("/thank-you");
   });
-  if (reference)
-    return (
-      <OnespaceMotionProvider>
-        <motion.div
-          initial={{ opacity: 0.7, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: motionTokens.duration.component }}
-          className="border-accent bg-accent-light border-l-2 p-7"
-          role="status"
-        >
-          <Check aria-hidden className="text-accent size-6" />
-          <h2 className="type-h3 mt-5">
-            Thank you. The project brief is ready for review.
-          </h2>
-          <p className="type-body-sm text-ink-muted mt-4">
-            Reference: {reference}
-          </p>
-          <p className="type-caption text-ink-muted mt-3">
-            The project team will use the information provided to coordinate a
-            response.
-          </p>
-        </motion.div>
-      </OnespaceMotionProvider>
-    );
   return (
     <OnespaceMotionProvider>
       <form onSubmit={submit} noValidate>
@@ -344,8 +324,7 @@ export function ContactForm() {
                         File uploads
                       </span>
                       <span className="type-caption text-ink-muted mt-2 block">
-                        Up to five PDF, DWG, DXF, PNG or JPG files; maximum 10
-                        MB each. Files are validated server-side.
+                        Up to five PDF, DWG, DXF, PNG or JPG files, 4 MB total.
                       </span>
                       <span className="border-line bg-surface mt-3 flex min-h-14 items-center gap-3 border px-4">
                         <Paperclip aria-hidden className="text-accent size-4" />
@@ -512,7 +491,7 @@ function Review({ label, value }: { label: string; value: string }) {
   return (
     <div className="bg-surface min-h-28 p-5">
       <dt className="type-spec-label">{label}</dt>
-      <dd className="type-body-sm text-ink-muted mt-3">
+      <dd translate="no" className="type-body-sm text-ink-muted mt-3">
         {value || "Not supplied"}
       </dd>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { attachmentsTooLarge } from "@/lib/validation/attachments";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "motion/react";
 import {
@@ -36,7 +37,7 @@ import { productFamilies, sectors } from "@/content";
 import { partnerTypeContent } from "@/content/partners";
 import { partnerAnalytics } from "@/lib/analytics/partners";
 import { motionTokens } from "@/lib/motion/tokens";
-import { routes } from "@/lib/routes";
+
 import {
   partnerApplicationSchema,
   type PartnerApplicationInput,
@@ -457,6 +458,10 @@ export function PartnerApplicationForm() {
   }
 
   const submit = form.handleSubmit(async (input) => {
+    if (attachmentsTooLarge(files)) {
+      setStatus("Please keep all attachments together under 4 MB.");
+      return;
+    }
     setStatus("Submitting the application securely…");
     setServerErrors({});
     const data = new FormData();
@@ -470,9 +475,7 @@ export function PartnerApplicationForm() {
       return;
     }
     localStorage.removeItem(STORAGE_KEY);
-    router.push(
-      `${routes.partnerApplicationSuccess}?reference=${encodeURIComponent(result.reference)}` as never,
-    );
+    router.replace("/thank-you" as never);
   });
 
   return (
@@ -758,7 +761,9 @@ function OrganisationStep({
         >
           <option value="">Select range</option>
           {["1–9", "10–49", "50–249", "250–999", "1,000+"].map((v) => (
-            <option key={v}>{v}</option>
+            <option key={v} value={v}>
+              {v}
+            </option>
           ))}
         </SelectControl>
         <SelectControl
@@ -767,7 +772,9 @@ function OrganisationStep({
         >
           <option value="">Prefer not to provide</option>
           {["Under 1m", "1m–5m", "5m–25m", "25m–100m", "100m+"].map((v) => (
-            <option key={v}>{v}</option>
+            <option key={v} value={v}>
+              {v}
+            </option>
           ))}
         </SelectControl>
         <TextField
@@ -834,9 +841,9 @@ function ContactStep({
           {...register("contact.preferredCommunication")}
         >
           <option value="">Select method</option>
-          <option>Email</option>
-          <option>Phone</option>
-          <option>Video call</option>
+          <option value="Email">Email</option>
+          <option value="Phone">Phone</option>
+          <option value="Video call">Video call</option>
         </SelectControl>
         <TextField
           label="LinkedIn profile (optional)"
@@ -1072,10 +1079,10 @@ function ExperienceStep({
           {...register("experience.projectSizeRange")}
         >
           <option value="">Select range</option>
-          <option>Small projects</option>
-          <option>Mid-sized projects</option>
-          <option>Large projects</option>
-          <option>Mixed programme</option>
+          <option value="Small projects">Small projects</option>
+          <option value="Mid-sized projects">Mid-sized projects</option>
+          <option value="Large projects">Large projects</option>
+          <option value="Mixed programme">Mixed programme</option>
         </SelectControl>
         <TextField
           label="Annual number of relevant projects"
@@ -1363,9 +1370,9 @@ function ReferencesStep({
               {...register(`references.projects.${index}.valueRange`)}
             >
               <option value="">Prefer not to provide</option>
-              <option>Small</option>
-              <option>Mid-sized</option>
-              <option>Large</option>
+              <option value="Small">Small</option>
+              <option value="Mid-sized">Mid-sized</option>
+              <option value="Large">Large</option>
             </SelectControl>
             <TextArea
               label="Scope supplied"
@@ -1401,7 +1408,7 @@ function ReferencesStep({
           <span className="type-caption text-ink-muted mt-2 block">
             Company profile, portfolio, catalogue, certifications, registration
             documents, organisation chart or case studies. PDF, DOCX, PPTX, JPG
-            or PNG; maximum 12 files, 15 MB each.
+            or PNG, up to 12 files and 4 MB total.
           </span>
           <input
             type="file"
@@ -1451,11 +1458,11 @@ function ExpectationsStep({
           {...register("expectations.launchTimeline")}
         >
           <option value="">Select timeline</option>
-          <option>Within 3 months</option>
-          <option>3–6 months</option>
-          <option>6–12 months</option>
-          <option>More than 12 months</option>
-          <option>Not yet determined</option>
+          <option value="Within 3 months">Within 3 months</option>
+          <option value="3–6 months">3–6 months</option>
+          <option value="6–12 months">6–12 months</option>
+          <option value="More than 12 months">More than 12 months</option>
+          <option value="Not yet determined">Not yet determined</option>
         </SelectControl>
       </div>
       <CheckboxGrid
@@ -1601,7 +1608,9 @@ function ReviewStep({
             className="border-line grid gap-3 border-b py-5 sm:grid-cols-[12rem_1fr_auto]"
           >
             <dt className="type-spec-label text-ink-muted">{label}</dt>
-            <dd className="text-sm">{summary || "Not provided"}</dd>
+            <dd translate="no" className="text-sm">
+              {summary || "Not provided"}
+            </dd>
             <ButtonControl
               type="button"
               onClick={() => edit(target)}

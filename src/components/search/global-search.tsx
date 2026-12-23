@@ -305,7 +305,7 @@ export function GlobalSearch({
                                     onClick={() => setQuery(term)}
                                     className="border-line hover:border-accent min-h-11 border px-4 text-sm"
                                   >
-                                    {term}
+                                    <span translate="no">{term}</span>
                                   </ButtonControl>
                                 ))}
                               </div>

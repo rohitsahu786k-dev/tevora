@@ -2,7 +2,7 @@
 import { SavedLink } from "@/components/products/saved";
 import Link from "next/link";
 import { ButtonControl, PrimaryButton } from "@/components/ui/button";
-import { usePathname } from "next/navigation";
+import { usePathname, useSelectedLayoutSegment } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Home, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -44,12 +44,22 @@ function MenuItem({ item, close }: { item: MenuLink; close: () => void }) {
     </Link>
   );
 }
-function MegaMenu({ name, close }: { name: MenuName; close: () => void }) {
+function MegaMenu({
+  name,
+  close,
+  keepOpen,
+}: {
+  name: MenuName;
+  close: () => void;
+  keepOpen: () => void;
+}) {
   return (
     <motion.div
+      id="desktop-navigation-panel"
+      onPointerEnter={keepOpen}
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -5 }}
+      exit={{ opacity: 0, y: -5, pointerEvents: "none" }}
       transition={{
         duration: motionTokens.duration.component,
         ease: motionTokens.easing.enter,
@@ -199,11 +209,23 @@ function MobileGroup({
 }
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const segment = useSelectedLayoutSegment();
+  const currentPath = usePathname();
+  const pathname = segment === null ? routes.home : currentPath;
   const [scrolled, setScrolled] = useState(false);
   const [desktopMenu, setDesktopMenu] = useState<MenuName | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const keepOpen = () => window.clearTimeout(closeTimer.current);
+  const close = () => {
+    keepOpen();
+    setDesktopMenu(null);
+  };
+  const leaveMenu = () => {
+    keepOpen();
+    closeTimer.current = window.setTimeout(() => setDesktopMenu(null), 160);
+  };
   const mobileRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const productPreview =
@@ -225,6 +247,12 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", update);
   }, [productPreview]);
   useEffect(() => {
+    const desktop = matchMedia("(min-width: 1280px)");
+    const reset = () => {
+      setDesktopMenu(null);
+      setMobileOpen(false);
+    };
+    desktop.addEventListener("change", reset);
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setDesktopMenu(null);
@@ -238,6 +266,8 @@ export function SiteHeader() {
     document.addEventListener("keydown", escape);
     document.addEventListener("mousedown", outside);
     return () => {
+      window.clearTimeout(closeTimer.current);
+      desktop.removeEventListener("change", reset);
       document.removeEventListener("keydown", escape);
       document.removeEventListener("mousedown", outside);
     };
@@ -274,15 +304,22 @@ export function SiteHeader() {
       trigger?.focus();
     };
   }, [mobileOpen]);
-  const toggleMenu = (menu: MenuName) =>
-    setDesktopMenu((current) => (current === menu ? null : menu));
-  const close = () => setDesktopMenu(null);
   const mobileProducts = productMenuGroups.flatMap((group) => group.items);
   const mobileSpaces = spaceMenuGroups.flatMap((group) => group.items);
   return (
     <>
       <header
         ref={headerRef}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse" && desktopMenu) leaveMenu();
+        }}
+        onBlur={(event) => {
+          if (
+            event.relatedTarget &&
+            !event.currentTarget.contains(event.relatedTarget)
+          )
+            close();
+        }}
         className={cn(
           "top-0 z-[var(--z-header)] w-full border-b transition-colors duration-200 motion-reduce:transition-none",
           productPreview ? "fixed" : "sticky",
@@ -314,7 +351,7 @@ export function SiteHeader() {
         >
           <Link
             href={routes.home}
-            className="mr-auto flex min-h-11 min-w-0 flex-col justify-center leading-none"
+            className="me-auto flex min-h-11 min-w-0 flex-col justify-center leading-none"
             aria-label={`${brandSettings.brandName} home`}
           >
             <BrandLogo
@@ -335,7 +372,8 @@ export function SiteHeader() {
           </Link>
           <nav
             aria-label="Primary"
-            className="hidden h-20 items-stretch min-[1390px]:flex max-[1480px]:[&>*]:px-1.5"
+            data-site-nav
+            className="hidden h-20 items-stretch xl:flex max-[1480px]:[&>*]:px-1.5 max-[1390px]:[&>*]:min-w-0 max-[1390px]:[&>*]:px-1"
           >
             {mainNavigation
               .filter((item) => item.label !== "Contact")
@@ -345,17 +383,45 @@ export function SiteHeader() {
                     key={item.label}
                     type="button"
                     aria-expanded={desktopMenu === item.menu}
+                    aria-controls={
+                      desktopMenu === item.menu
+                        ? "desktop-navigation-panel"
+                        : undefined
+                    }
                     aria-haspopup="true"
-                    onClick={() => toggleMenu(item.menu)}
+                    onPointerEnter={(event) => {
+                      if (event.pointerType !== "mouse") return;
+                      keepOpen();
+                      setDesktopMenu(item.menu);
+                    }}
+                    onPointerLeave={(event) => {
+                      if (event.pointerType === "mouse") leaveMenu();
+                    }}
+                    onClick={() => {
+                      keepOpen();
+                      setDesktopMenu((current) =>
+                        current === item.menu ? null : item.menu,
+                      );
+                    }}
                     className={cn(
                       "flex min-w-16 items-center justify-center gap-1 border-b-2 px-2 text-xs font-semibold whitespace-nowrap min-[1700px]:min-w-20",
-                      desktopMenu === item.menu || isActive(pathname, item.href)
-                        ? "border-accent"
-                        : "border-transparent",
+                      desktopMenu
+                        ? desktopMenu === item.menu
+                          ? "border-accent bg-emerald-400/10"
+                          : "border-transparent"
+                        : isActive(pathname, item.href)
+                          ? "border-accent"
+                          : "border-transparent",
                     )}
                   >
                     {item.label}
-                    <ChevronDown aria-hidden className="size-3" />
+                    <ChevronDown
+                      aria-hidden
+                      className={cn(
+                        "size-3 transition-transform",
+                        desktopMenu === item.menu && "rotate-180",
+                      )}
+                    />
                   </ButtonControl>
                 ) : (
                   <Link
@@ -393,7 +459,7 @@ export function SiteHeader() {
             aria-controls="mobile-navigation"
             onClick={() => setMobileOpen(true)}
             className={cn(
-              "grid size-11 shrink-0 place-items-center border min-[1390px]:hidden",
+              "grid size-11 shrink-0 place-items-center border xl:hidden",
               transparent ? "border-white/30" : "border-line",
             )}
             aria-label="Open navigation"
@@ -402,7 +468,9 @@ export function SiteHeader() {
           </ButtonControl>
         </div>
         <AnimatePresence>
-          {desktopMenu && <MegaMenu name={desktopMenu} close={close} />}
+          {desktopMenu && (
+            <MegaMenu name={desktopMenu} close={close} keepOpen={keepOpen} />
+          )}
         </AnimatePresence>
       </header>
       <AnimatePresence>

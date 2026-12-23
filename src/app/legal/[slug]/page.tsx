@@ -3,7 +3,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { WordPressPageContent } from "@/components/cms/wordpress-page-content";
 import { getLegalPage, legalPages } from "@/lib/legal";
 import { routes } from "@/lib/routes";
-import { createPageMetadata } from "@/lib/seo/metadata";
+import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
 type LegalPageProps = { params: Promise<{ slug: string }> };
 
@@ -16,7 +16,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LegalPageProps) {
   const page = getLegalPage((await params).slug);
   return page
-    ? createPageMetadata({
+    ? createWordPressMetadata({
         title: page.title,
         description: page.description,
         path: routes.legal(page.slug),

@@ -1,0 +1,142 @@
+{
+  "huddle": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-huddle-render-11-30948e0770.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-huddle-render-10-8c59eeec1d.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-huddle-render-12-720a2f1ea0.webp"
+  },
+  "vista-duo": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-vista-duo-render-01-1db47e2243.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-vista-duo-render-05-b93ee6a0e4.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-vista-duo-render-07-e814e025ed.webp"
+  },
+  "frame": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-frame-render-01-530842a9c1.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-frame-render-09-d6eaad5d15.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-frame-render-06-6c3db00aa9.webp"
+  },
+  "check": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-check-render-01-032ce2f15b.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-check-render-09-5cd9e52e86.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-check-render-04-774f88f8ee.webp"
+  },
+  "touch": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-touch-render-01-4d7a5ff728.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-touch-render-09-e721a7a545.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-touch-render-04-1a873efe90.webp"
+  },
+  "way": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-way-render-01-3c6af25d18.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-way-render-09-914bd9de8a.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-way-render-06-b98d22330c.webp"
+  },
+  "mediawall-mobile": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-mediawall-mobile-render-01-e8d1edd3b2.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-mediawall-mobile-render-09-68016ebc51.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-mediawall-mobile-render-08-04eab049d4.webp"
+  },
+  "arc": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-arc-render-01-1c58f4e5dc.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-arc-render-09-16744e9e8e.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-arc-render-07-a365fb8844.webp"
+  },
+  "arc-lite": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-arc-lite-render-01-08f268081a.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-arc-lite-render-09-775c3231f6.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-arc-lite-render-07-a7179d5807.webp"
+  },
+  "edu-station": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-edu-station-render-01-6e981e5697.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-edu-station-render-09-412f2aad8a.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-edu-station-render-07-7641cbc015.webp"
+  },
+  "pivot": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-pivot-render-01-72cd70e279.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-pivot-render-09-1169d7747b.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-pivot-render-07-39b2439bfd.webp"
+  },
+  "move": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-render-01-aebc690139.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-render-09-f0be9f9546.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-render-08-1a7fa951fa.webp"
+  },
+  "move-edu": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-edu-render-01-0260ddc97a.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-edu-render-09-89b6252728.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-edu-render-08-96cbb80e9c.webp"
+  },
+  "move-duo": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-duo-render-01-9041ff8d1d.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-duo-render-09-3264d9306a.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-move-duo-render-07-9a731e09c9.webp"
+  },
+  "nexus-edu": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-nexus-edu-render-08-fe8ba4dc07.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-nexus-edu-render-09-16e06f1af5.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-nexus-edu-render-07-2a2aca84cd.webp"
+  },
+  "nexus-wall": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-nexus-wall-render-08-8be4dcdc8d.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-nexus-wall-render-09-bcc98b0d21.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-nexus-wall-render-07-adc09ab809.webp"
+  },
+  "vista": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-vista-render-01-de4f65cb4d.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-vista-render-09-e596ec3b23.webp",
+    "rear": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-vista-render-07-ea7ec2a4f8.webp"
+  },
+  "core": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-render-01-f3c04541c8.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-render-02-a9af46cb05.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-render-07-e2da113226.webp"
+  },
+  "core-compact": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-compact-render-01-003cc5b641.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-compact-render-02-121ac1bf06.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-compact-render-07-01b717767e.webp"
+  },
+  "flexi-desk-type-01": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-01-render-01-04b9c2ebf3.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-01-render-02-18340d2089.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-01-render-06-6bc1e44fed.webp"
+  },
+  "flexi-desk-type-02": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-02-render-01-2c1498c548.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-02-render-02-d7e3b8fc4d.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-02-render-06-c478d1bc71.webp"
+  },
+  "forum-d": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-d-render-01-abd63d6248.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-d-render-02-9405fc91a5.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-d-render-07-9a64cd8eb8.webp"
+  },
+  "forum-e": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-e-render-01-c63db8c866.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-e-render-02-c889c4d138.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-e-render-07-96b9ceaa6b.webp"
+  },
+  "forum-h": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-h-render-01-b92f849c3a.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-h-render-02-9b26116a44.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-h-render-07-9fef666696.webp"
+  },
+  "forum-q": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-q-render-01-9277ce0f19.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-q-render-02-30497c956b.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-q-render-07-c21ff81c7e.webp"
+  },
+  "forum-t": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-t-render-01-46fbfe7f7f.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-t-render-02-31154dc28a.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-t-render-07-7abce4789e.webp"
+  },
+  "forum-x": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-x-render-01-099dbf50cd.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-x-render-02-924d5543c8.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-x-render-07-8ee5d11c23.webp"
+  },
+  "forum-y": {
+    "hero": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-y-render-01-8cd1568907.webp",
+    "front": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-y-render-02-651d23c374.webp",
+    "side": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-y-render-07-e429566cb5.webp"
+  }
+}

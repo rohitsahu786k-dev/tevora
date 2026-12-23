@@ -5,7 +5,7 @@
   --preview-offset: calc(var(--preview-header) + var(--preview-strip));
 }
 
-@media (min-width: 1390px) {
+@media (min-width: 80rem) {
   .preview {
     /* The full desktop navigation keeps the header row at 5rem. */
     --preview-header: calc(5rem + 1px);

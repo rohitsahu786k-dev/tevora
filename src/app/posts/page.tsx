@@ -23,11 +23,12 @@ export function generateMetadata() {
 type PostsPageProps = { searchParams?: Promise<{ category?: string }> };
 
 export default async function PostsPage({ searchParams }: PostsPageProps) {
-  const [posts, params] = await Promise.all([
-    getWordPressPosts(),
+  const [result, params] = await Promise.all([
+    getWordPressPosts().catch(() => null),
     searchParams,
   ]);
 
+  const posts = result ?? [];
   const categories = [
     ...new Map(
       posts.flatMap((post) =>
@@ -112,20 +113,27 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
 
           {featured ? (
             <>
-              <article className="group border-line bg-surface hover:border-brand-900 relative mt-8 grid border transition-colors duration-300 lg:grid-cols-[1.15fr_1fr]">
-                <div className="bg-surface-muted relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[26rem]">
-                  {featuredSrc && (
-                    <Image
-                      src={featuredSrc}
-                      alt={featuredImage?.altText ?? ""}
-                      fill
-                      unoptimized
-                      priority
-                      sizes="(min-width: 1024px) 55vw, 100vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                    />
-                  )}
-                </div>
+              <article
+                className={cn(
+                  "group border-line bg-surface hover:border-brand-900 relative mt-8 grid border transition-colors duration-300",
+                  featuredSrc && "lg:grid-cols-[1.15fr_1fr]",
+                )}
+              >
+                {featuredSrc && (
+                  <div className="bg-surface-muted relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[26rem]">
+                    {featuredSrc && (
+                      <Image
+                        src={featuredSrc}
+                        alt={featuredImage?.altText ?? ""}
+                        fill
+                        unoptimized
+                        priority
+                        sizes="(min-width: 1024px) 55vw, 100vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                      />
+                    )}
+                  </div>
+                )}
                 <div className="flex flex-col justify-center p-6 md:p-10">
                   <p className="type-eyebrow text-accent">
                     Latest
@@ -173,7 +181,9 @@ export default async function PostsPage({ searchParams }: PostsPageProps) {
             </>
           ) : (
             <p className="type-body text-ink-muted mt-10">
-              No posts have been published yet.
+              {result
+                ? "No articles have been published yet."
+                : "Articles are temporarily unavailable. Please try again in a moment."}
             </p>
           )}
         </Container>

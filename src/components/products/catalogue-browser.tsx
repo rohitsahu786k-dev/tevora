@@ -214,7 +214,7 @@ export function CatalogueBrowser({
         )}
       </div>
       {facetKeys
-        .filter((key) => options[key].length)
+        .filter((key) => options[key].length && key !== navigationFacet)
         .map((key) => {
           const counts = new Map<string, number>();
           for (const product of scope) {

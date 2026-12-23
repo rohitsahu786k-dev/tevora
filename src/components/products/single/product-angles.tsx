@@ -19,7 +19,13 @@ export function ProductAngles({
   image: string;
   alt: string;
 }) {
-  const [angle, setAngle] = useState("hero");
+  const [angle, setAngle] = useState(
+    cutout?.includes("/onespace-huddle-render-") && views.front
+      ? "front"
+      : "hero",
+  );
+  const source = angle === "hero" ? cutout || image : views[angle];
+  const studio = source.includes("/onespace-renders/");
   const options = Object.keys(views).filter((key) => key !== "hero");
   return (
     <div>
@@ -28,12 +34,12 @@ export function ProductAngles({
         aria-label={`Open ${name} gallery`}
         className={
           cutout
-            ? styles.model
+            ? styles.model + (studio ? " " + styles.render : "")
             : "relative block h-[clamp(15rem,33vw,38rem)] overflow-hidden rounded-2xl bg-white"
         }
       >
         <Image
-          src={angle === "hero" ? cutout || image : views[angle]}
+          src={source}
           alt={cutout ? name + " " + angle + " view" : alt}
           fill
           loading="eager"

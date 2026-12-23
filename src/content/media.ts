@@ -7,6 +7,8 @@ import type {
   VideoFormat,
 } from "@/types/media";
 
+import renderViews from "./product-render-views.json";
+
 export const aspectRatios: Record<
   AspectRatioName,
   { width: number; height: number; ratio: number }
@@ -877,41 +879,58 @@ export const mediaAssets = {
   ),
 } satisfies Record<string, MediaAsset>;
 
-export const productConceptMediaBySlug: Partial<Record<string, MediaAsset>> = {
-  arc: mediaAssets.arcConcept,
-  "arc-lite": {
-    id: "arc-lite-studio",
-    category: "product-detail",
+export const studioViews: Partial<Record<string, Record<string, string>>> =
+  renderViews;
+
+function renderAsset(slug: keyof typeof renderViews): MediaAsset {
+  return {
+    id: slug + "-render",
+    category: "product-cutout",
     kind: "image",
-    src: "/media/product-views/arc-lite-hero.webp",
-    alt: "ARC Lite lectern with an audience-facing display",
-    width: 1000,
-    height: 950,
-    aspectRatio: "near-square-product",
+    src: renderViews[slug].hero,
+    alt: slug.replaceAll("-", " ").toUpperCase() + " perspective view",
+    width: 2200,
+    height: 1238,
+    aspectRatio: "product-family-hero",
     focalPoint: { x: 0.5, y: 0.5 },
-  },
+  };
+}
+
+export const productConceptMediaBySlug: Partial<Record<string, MediaAsset>> = {
+  core: renderAsset("core"),
+  "core-compact": renderAsset("core-compact"),
+  "flexi-desk-type-01": renderAsset("flexi-desk-type-01"),
+  "flexi-desk-type-02": renderAsset("flexi-desk-type-02"),
+  "forum-d": renderAsset("forum-d"),
+  "forum-e": renderAsset("forum-e"),
+  "forum-h": renderAsset("forum-h"),
+  "forum-q": renderAsset("forum-q"),
+  "forum-t": renderAsset("forum-t"),
+  "forum-x": renderAsset("forum-x"),
+  "forum-y": renderAsset("forum-y"),
+  arc: renderAsset("arc"),
+  "arc-lite": renderAsset("arc-lite"),
   "arc-pro": mediaAssets.arcProConcept,
   lift: mediaAssets.liftConcept,
   "lift-access": mediaAssets.liftAccessConcept,
-  pivot: mediaAssets.pivotConcept,
-  "edu-station": mediaAssets.eduStationConcept,
+  pivot: renderAsset("pivot"),
+  "edu-station": renderAsset("edu-station"),
   edu: mediaAssets.eduTeachingDeskConcept,
   learn: mediaAssets.learnCollaborationTableConcept,
   lab: mediaAssets.labTechnologyBenchConcept,
   flex: mediaAssets.flexLearningTableConcept,
   "flex-mobile": mediaAssets.flexMobileConcept,
-  move: mediaAssets.moveCartConcept,
+  move: renderAsset("move"),
   "move-pro": mediaAssets.moveProCartConcept,
-  "move-duo": mediaAssets.moveDuoCartConcept,
-  "move-edu": mediaAssets.moveEduCartConcept,
+  "move-duo": renderAsset("move-duo"),
+  "move-edu": renderAsset("move-edu"),
   "move-xl": mediaAssets.moveXlCartConcept,
   nexus: mediaAssets.nexusCredenzaConcept,
   "nexus-compact": mediaAssets.nexusCompactCredenzaConcept,
   "nexus-rack": mediaAssets.nexusRackCredenzaConcept,
-  "nexus-edu": mediaAssets.nexusEduCredenzaConcept,
-  "nexus-wall": mediaAssets.nexusWallCredenzaConcept,
-  core: mediaAssets.coreEnclosureConcept,
-  "core-compact": mediaAssets.coreCompactEnclosureConcept,
+  "nexus-edu": renderAsset("nexus-edu"),
+  "nexus-wall": renderAsset("nexus-wall"),
+
   "core-wall": mediaAssets.coreWallEnclosureConcept,
   "core-mobile": mediaAssets.coreMobileEnclosureConcept,
   "core-rack": mediaAssets.coreRackEnclosureConcept,
@@ -921,18 +940,18 @@ export const productConceptMediaBySlug: Partial<Record<string, MediaAsset>> = {
   schedule: mediaAssets.scheduleRoomPanelConcept,
   dock: mediaAssets.dockTabletConcept,
   mediawall: mediaAssets.mediawallConcept,
-  "mediawall-mobile": mediaAssets.mediawallMobileConcept,
+  "mediawall-mobile": renderAsset("mediawall-mobile"),
   boundary: mediaAssets.boundaryDividerConcept,
   shift: mediaAssets.shiftPartitionConcept,
   focus: mediaAssets.focusCollaborationWallConcept,
-  vista: mediaAssets.vistaDisplayStandConcept,
-  "vista-duo": mediaAssets.vistaDuoDisplayStandConcept,
+  vista: renderAsset("vista"),
+  "vista-duo": renderAsset("vista-duo"),
   "vista-xl": mediaAssets.vistaXlDisplayStandConcept,
-  frame: mediaAssets.frameDisplayStructureConcept,
+  frame: renderAsset("frame"),
   "frame-wall": mediaAssets.frameWallDisplayStructureConcept,
   forum: mediaAssets.forumTableConcept,
   converge: mediaAssets.convergeTableConcept,
-  huddle: mediaAssets.huddleTableConcept,
+  huddle: renderAsset("huddle"),
   "huddle-table": {
     ...mediaAssets.huddleTableConcept,
     src: "/media/products/huddle-table/hero.webp",
@@ -942,11 +961,11 @@ export const productConceptMediaBySlug: Partial<Record<string, MediaAsset>> = {
   },
   link: mediaAssets.linkTableConcept,
   "link-modular": mediaAssets.linkModularTableConcept,
-  touch: mediaAssets.touchKioskConcept,
+  touch: renderAsset("touch"),
   "touch-wall": mediaAssets.touchWallKioskConcept,
   "touch-mini": mediaAssets.touchMiniKioskConcept,
-  way: mediaAssets.wayKioskConcept,
-  check: mediaAssets.checkKioskConcept,
+  way: renderAsset("way"),
+  check: renderAsset("check"),
   analyst: mediaAssets.analystWorkstationConcept,
   studio: mediaAssets.studioWorkstationConcept,
   monitor: mediaAssets.monitorWorkstationConcept,

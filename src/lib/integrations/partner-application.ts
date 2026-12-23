@@ -222,14 +222,14 @@ export const partnerApplicationAdapters: PartnerApplicationAdapterSet = {
   },
   crm: { createPartnerLead: async () => undefined },
   email: {
-    sendApplicantConfirmation: async (input, context) => {
+    sendApplicantConfirmation: async (input) => {
       const { sendEmail } = await import("@/lib/server/email");
       await sendEmail({
         to: input.contact.workEmail,
-        ...applicantConfirmationEmail(input, context),
+        ...applicantConfirmationEmail(input),
       });
     },
-    sendInternalNotification: async (input, context) => {
+    sendInternalNotification: async (input) => {
       const { sendEmail } = await import("@/lib/server/email");
       const to = process.env.INTERNAL_NOTIFICATION_EMAIL;
       if (!to)
@@ -237,7 +237,7 @@ export const partnerApplicationAdapters: PartnerApplicationAdapterSet = {
       await sendEmail({
         to,
         replyTo: input.contact.workEmail,
-        ...internalNotificationEmail(input, context),
+        ...internalNotificationEmail(input),
       });
     },
   },

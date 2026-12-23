@@ -10,6 +10,8 @@ import { getProductImage, getProductStudioImage } from "@/lib/products/media";
 import { routes } from "@/lib/routes";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return productFamilies.map(({ slug }) => ({ family: slug }));
 }
@@ -59,10 +61,11 @@ export default async function ProductFamilyPage({
 
   const spaceSlugs = [
     ...new Set(
-      familyProducts.flatMap((product) => [
-        ...product.supportedSpaces,
-        ...(productToSpaces[product.slug] ?? []),
-      ]),
+      familyProducts.flatMap((product) =>
+        product.supportedSpaces.length
+          ? product.supportedSpaces
+          : (productToSpaces[product.slug] ?? []),
+      ),
     ),
   ];
   const supportedSpaces = spaceSlugs
@@ -110,11 +113,13 @@ export default async function ProductFamilyPage({
       };
     });
 
-  const displayedProducts = config?.product.slugs.length
-    ? config.product.slugs.flatMap((slug) =>
-        familyProducts.filter((product) => product.slug === slug),
-      )
-    : familyProducts;
+  const order = config?.product.slugs ?? [];
+  const displayedProducts = [
+    ...order.flatMap((slug) =>
+      familyProducts.filter((product) => product.slug === slug),
+    ),
+    ...familyProducts.filter((product) => !order.includes(product.slug)),
+  ];
   const defaultFilters = getFamilyFilterDefinitions(
     family.slug,
     displayedProducts,

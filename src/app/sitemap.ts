@@ -7,6 +7,7 @@ import { getCanonicalUrl } from "@/lib/navigation/content-navigation";
 import { legalPages } from "@/lib/legal";
 import { routes } from "@/lib/routes";
 
+export const revalidate = 60;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, projects, posts] = await Promise.all([
     getStorefrontProducts(),
@@ -20,7 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.spaces,
     routes.sectors,
     routes.posts,
-    ...posts.map((post) => routes.post(post.slug)),
+    ...posts
+      .filter((post) => !post.noIndex)
+      .map((post) => routes.post(post.slug)),
     routes.projects,
     routes.resources,
     routes.designSupport,

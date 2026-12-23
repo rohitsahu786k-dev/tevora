@@ -1,0 +1,58 @@
+/* Translated labels can be substantially wider than English navigation. */
+html[data-translated] [data-site-nav] > * {
+  white-space: normal;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+html[data-translated]
+  header:has([data-site-nav])
+  > .site-content
+  > a:first-child {
+  min-width: min(168px, 33vw);
+}
+@media (min-width: 1280px) and (max-width: 1550px) {
+  html[data-translated] [data-site-nav] > * {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  html[data-translated] header:has([data-site-nav]) > .site-content {
+    gap: 9px;
+  }
+  html[data-translated] [data-site-nav] + a > span:first-of-type {
+    display: none;
+  }
+  html[data-translated] [data-site-nav] ~ a:last-of-type {
+    max-width: 120px;
+    white-space: normal;
+    text-align: center;
+    padding-inline: 10px;
+  }
+}
+html[dir="rtl"] :is(h1, h2, h3, h4, p, button, a, label, span, li, dd, dt) {
+  letter-spacing: normal;
+}
+html[dir="rtl"]
+  :is(
+    input[type="email"],
+    input[type="tel"],
+    a[href^="tel:"],
+    a[href^="mailto:"]
+  ) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[data-translated] :is(h1, h2, h3, p, li) {
+  overflow-wrap: anywhere;
+}
+html[dir="rtl"] #gallery {
+  direction: ltr;
+}
+html[dir="rtl"] #gallery :is(p, small) {
+  direction: rtl;
+}
+
+html[data-translated] [data-site-nav] {
+  min-width: 0;
+}

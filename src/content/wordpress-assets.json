@@ -407,5 +407,16 @@
   "/planning/huddle-equipment.csv": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-storefront/huddle-equipment-66d8311dd3a0.csv",
   "/planning/huddle-layout.csv": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-storefront/huddle-layout-e94707ffcc39.csv",
   "/planning/room-checklist.csv": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-storefront/room-checklist-72c3d75940a4.csv",
-  "/planning/vista-comparison.csv": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-storefront/vista-comparison-0ae8a0c5880e.csv"
+  "/planning/vista-comparison.csv": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-storefront/vista-comparison-0ae8a0c5880e.csv",
+  "/models/web/core.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-8e479e043082.glb",
+  "/models/web/core-compact.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-core-compact-731436e9120d.glb",
+  "/models/web/flexi-desk-type-01.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-01-7eb441507a08.glb",
+  "/models/web/flexi-desk-type-02.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-flexi-desk-type-02-20f5e6c81a51.glb",
+  "/models/web/forum-d.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-d-e91d22f43ee9.glb",
+  "/models/web/forum-e.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-e-17b25e6d2014.glb",
+  "/models/web/forum-h.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-h-f6b835832d88.glb",
+  "/models/web/forum-q.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-q-59b763daf402.glb",
+  "/models/web/forum-t.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-t-87b8d0ce9ecb.glb",
+  "/models/web/forum-x.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-x-7777c118e168.glb",
+  "/models/web/forum-y.glb": "https://onespaceadmin.onepws.com/wp-content/uploads/onespace-renders/onespace-forum-y-487f1730f508.glb"
 }

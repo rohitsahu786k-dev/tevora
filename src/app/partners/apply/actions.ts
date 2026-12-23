@@ -1,5 +1,7 @@
 "use server";
 
+import { attachmentsTooLarge } from "@/lib/validation/attachments";
+import { deliverSubmission, usesMailbox } from "@/lib/server/submission-mail";
 import { partnerAnalytics } from "@/lib/analytics/partners";
 import { partnerApplicationAdapters } from "@/lib/integrations/partner-application";
 import { scorePartnerApplication } from "@/lib/partners/scoring";
@@ -80,7 +82,10 @@ export async function submitPartnerApplication(
     };
   }
 
-  if (!partnerApplicationAdapters.configured)
+  const mailbox =
+    usesMailbox() &&
+    process.env.PARTNER_APPLICATION_DELIVERY_ENABLED === "true";
+  if (!mailbox && !partnerApplicationAdapters.configured)
     return {
       ok: false,
       message:
@@ -89,7 +94,7 @@ export async function submitPartnerApplication(
 
   const input = parsed.data;
   const rateKey = await hashRateLimitKey(input.contact.workEmail);
-  if (!(await partnerApplicationAdapters.rateLimit.check(rateKey)))
+  if (!mailbox && !(await partnerApplicationAdapters.rateLimit.check(rateKey)))
     return {
       ok: false,
       message: "This application cannot be submitted again at the moment.",
@@ -107,8 +112,8 @@ export async function submitPartnerApplication(
     .filter((entry): entry is File => entry instanceof File && entry.size > 0);
   if (files.length > 12)
     return { ok: false, message: "Attach no more than twelve documents." };
-  if (files.some((file) => file.size > 15 * 1024 * 1024))
-    return { ok: false, message: "Each document must be 15 MB or smaller." };
+  if (attachmentsTooLarge(files))
+    return { ok: false, message: "Documents must total 4 MB or less." };
   const invalidFile = files.find((file) => {
     const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
     return !acceptedFiles.get(file.type)?.includes(extension);
@@ -125,6 +130,14 @@ export async function submitPartnerApplication(
       message: "One or more documents could not pass the security scan.",
     };
 
+  if (mailbox)
+    return deliverSubmission(
+      "partner application",
+      referenceNumber(),
+      input.contact.workEmail,
+      input,
+      files,
+    );
   const duplicateReference =
     await partnerApplicationAdapters.database.findDuplicate(input);
   if (duplicateReference)

@@ -1,5 +1,5 @@
-import {readWordPress} from "@/lib/cms/read-wordpress";
-﻿import "server-only";
+import { readWordPress } from "@/lib/cms/read-wordpress";
+import "server-only";
 import { cache } from "react";
 import { wordpressOrigin } from "./wordpress";
 import {
@@ -14,7 +14,7 @@ const settings = cache(async () => {
         "/wp-json/wp/v2/pages?slug=onespace-storefront&per_page=1&_fields=content",
         wordpressOrigin,
       ),
-      { next: { revalidate: 300 }, signal: AbortSignal.timeout(3500) },
+      { next: { revalidate: 60 }, signal: AbortSignal.timeout(3500) },
     );
     if (!response.ok) return;
     const [page] = await response.json();

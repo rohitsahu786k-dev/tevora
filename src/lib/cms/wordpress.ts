@@ -1,8 +1,10 @@
-import {readWordPress} from "@/lib/cms/read-wordpress";
+import { publicPost } from "./public-post";
+import { readWordPress } from "@/lib/cms/read-wordpress";
 import "server-only";
 
 const endpoint =
-  process.env.WORDPRESS_GRAPHQL_URL ?? "https://onespaceadmin.onepws.com/graphql";
+  process.env.WORDPRESS_GRAPHQL_URL ??
+  "https://onespaceadmin.onepws.com/graphql";
 const origin = new URL(endpoint).origin;
 export const wordpressOrigin = origin;
 
@@ -64,6 +66,7 @@ type FeaturedImage = {
 } | null;
 
 export type WordPressPost = {
+  noIndex?: boolean;
   slug: string;
   title: string;
   date: string;
@@ -79,52 +82,70 @@ export type WordPressPostDetail = WordPressPost & {
   tags: { nodes: { name: string; slug: string }[] };
 };
 
-const postListFields =
-  "slug title date excerpt featuredImage { node { sourceUrl altText mediaDetails { width height } } } categories { nodes { name slug } }";
+async function publishedPosts(page: number, slug?: string) {
+  const url = new URL("/wp-json/wp/v2/posts", wordpressOrigin);
+  url.search = new URLSearchParams({
+    status: "publish",
+    per_page: slug ? "1" : "50",
+    page: String(page),
+    orderby: "date",
+    order: "desc",
+    ...(slug ? { slug } : {}),
+    _embed: "author,wp:featuredmedia,wp:term",
+    _fields:
+      "slug,status,title,date,modified,excerpt,content,yoast_head_json.robots,_links,_embedded",
+  }).toString();
+  const response = await readWordPress(url, {
+    next: { revalidate: 60, tags: ["onespace-posts"] },
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!response.ok) throw Error("WordPress posts unavailable");
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) throw Error("Invalid WordPress response");
+  const pages = Number(response.headers.get("x-wp-totalpages") ?? 1);
+  if (!Number.isSafeInteger(pages) || pages < 0 || pages > 500)
+    throw Error("Invalid post count");
+  return {
+    pages,
+    items: data.flatMap((value) => {
+      const post = publicPost(value);
+      return post ? [post] : [];
+    }),
+  };
+}
 
-export async function getWordPressPosts() {
+export async function getWordPressPosts(limit?: number) {
   const posts: WordPressPost[] = [];
-  let after: string | null = null;
-
-  for (;;) {
-    const data: {
-      posts: {
-        nodes: WordPressPost[];
-        pageInfo: { hasNextPage: boolean; endCursor: string | null };
-      };
-    } = await wordpressQuery(
-      `query Posts($after: String) {
-        posts(first: 50, after: $after) {
-          nodes { ${postListFields} }
-          pageInfo { hasNextPage endCursor }
-        }
-      }`,
-      { after },
-    );
-    posts.push(...data.posts.nodes);
-    const { hasNextPage, endCursor } = data.posts.pageInfo;
-    if (!hasNextPage) return posts;
-    if (!endCursor || endCursor === after) {
-      throw new Error("WordPress did not advance the post cursor.");
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    const result = await publishedPosts(page);
+    pages = result.pages;
+    for (const post of result.items) {
+      const { title, slug, excerpt, date, categories, featuredImage, noIndex } =
+        post;
+      posts.push({
+        title,
+        slug,
+        excerpt,
+        date,
+        categories,
+        featuredImage,
+        noIndex,
+      });
+      if (limit && posts.length >= limit) return posts;
     }
-    after = endCursor;
   }
+  return posts;
 }
 
 export async function getWordPressPost(slug: string) {
-  const { post } = await wordpressQuery<{
-    post: WordPressPostDetail | null;
-  }>(
-    `query Post($slug: ID!) {
-      post(id: $slug, idType: SLUG) {
-        ${postListFields} content modified
-        author { node { name } }
-        tags { nodes { name slug } }
-      }
-    }`,
-    { slug },
+  const { items } = await publishedPosts(1, slug);
+  return (
+    items.find(
+      (item) =>
+        item.slug === slug ||
+        item.slug === encodeURIComponent(slug).toLowerCase(),
+    ) ?? null
   );
-  return post;
 }
 
 export async function getWordPressPage(path: string) {

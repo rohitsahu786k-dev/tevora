@@ -1,3 +1,4 @@
+import { brandedEmail } from "./enquiry-templates";
 import "server-only";
 
 import nodemailer from "nodemailer";
@@ -13,6 +14,11 @@ function getTransporter() {
     host: process.env.SMTP_HOST ?? "smtp.gmail.com",
     port: Number(process.env.SMTP_PORT ?? 465),
     secure: process.env.SMTP_SECURE !== "false",
+    connectionTimeout: 12000,
+    greetingTimeout: 12000,
+    socketTimeout: 20000,
+    disableFileAccess: true,
+    disableUrlAccess: true,
     auth: { user, pass },
   });
   return transporter;
@@ -23,10 +29,13 @@ export async function sendEmail(options: {
   replyTo?: string;
   subject: string;
   text: string;
+  html?: string;
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
 }) {
   return getTransporter().sendMail({
     from: process.env.EMAIL_FROM ?? process.env.SMTP_USER,
     ...options,
+    html: options.html ?? brandedEmail(options.subject, options.text).html,
   });
 }
 

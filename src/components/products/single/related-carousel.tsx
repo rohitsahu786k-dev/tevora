@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  PrimaryButton,
-  SecondaryButton,
-  ButtonControl,
-} from "@/components/ui/button";
+import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -118,60 +114,84 @@ export function RelatedCarousel({
           </span>
         </h3>
       </div>
-      <div
-        className="relative mx-auto h-[clamp(15rem,min(40vw,46svh),34rem)] w-[72%] touch-pan-y select-none sm:w-[calc(50%+min(13vw,16svh,12rem))]"
-        style={{
-          cursor: multiple ? (drag === null ? "grab" : "grabbing") : undefined,
-        }}
-        onPointerDown={(event) => {
-          if (!multiple || !event.isPrimary || event.button !== 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          start.current = event.clientX;
-          setDrag(0);
-        }}
-        onPointerMove={(event) => {
-          if (
-            event.currentTarget.hasPointerCapture(event.pointerId) &&
-            drag !== null
-          )
-            setDrag(event.clientX - start.current);
-        }}
-        onPointerUp={(event) => {
-          if (drag === null || !event.isPrimary) return;
-          const distance = event.clientX - start.current;
-          if (Math.abs(distance) > 35) move(-Math.sign(distance));
-          else if (Math.abs(distance) < 5) {
-            const bounds = event.currentTarget.getBoundingClientRect();
-            if (event.clientX < bounds.left) move(-1);
-            if (event.clientX > bounds.right) move(1);
-          }
-          setDrag(null);
-        }}
-        onLostPointerCapture={() => setDrag(null)}
-      >
-        {(multiple ? [-2, -1, 0, 1, 2] : [0]).map((offset) => {
-          const item = items[indexAt(position + offset)];
-          return (
-            <div
-              key={position + offset}
-              aria-hidden={offset !== 0}
-              className={`absolute inset-0 ${drag === null ? "motion-safe:transition-[transform,opacity] motion-safe:duration-800 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]" : ""}`}
-              style={{
-                transform: `translateX(calc(${offset * 50}vw + ${drag ?? 0}px)) scale(${offset ? 0.88 : 1})`,
-                opacity: offset ? 0.55 : 1,
-              }}
-            >
-              <Image
-                src={item.src}
-                alt={item.alt}
-                draggable={false}
-                fill
-                sizes="(max-width:640px) 78vw, 65vw"
-                className="object-contain"
-              />
-            </div>
-          );
-        })}
+      <div className="relative">
+        <div
+          className="relative mx-auto h-[clamp(15rem,min(40vw,46svh),34rem)] w-[72%] touch-pan-y select-none sm:w-[calc(50%+min(13vw,16svh,12rem))]"
+          style={{
+            cursor: multiple
+              ? drag === null
+                ? "grab"
+                : "grabbing"
+              : undefined,
+          }}
+          onPointerDown={(event) => {
+            if (!multiple || !event.isPrimary || event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            start.current = event.clientX;
+            setDrag(0);
+          }}
+          onPointerMove={(event) => {
+            if (
+              event.currentTarget.hasPointerCapture(event.pointerId) &&
+              drag !== null
+            )
+              setDrag(event.clientX - start.current);
+          }}
+          onPointerUp={(event) => {
+            if (drag === null || !event.isPrimary) return;
+            const distance = event.clientX - start.current;
+            if (Math.abs(distance) > 35) move(-Math.sign(distance));
+            else if (Math.abs(distance) < 5) {
+              const bounds = event.currentTarget.getBoundingClientRect();
+              if (event.clientX < bounds.left) move(-1);
+              if (event.clientX > bounds.right) move(1);
+            }
+            setDrag(null);
+          }}
+          onLostPointerCapture={() => setDrag(null)}
+        >
+          {(multiple ? [-2, -1, 0, 1, 2] : [0]).map((offset) => {
+            const item = items[indexAt(position + offset)];
+            return (
+              <div
+                key={position + offset}
+                aria-hidden={offset !== 0}
+                className={`absolute inset-0 ${drag === null ? "motion-safe:transition-[transform,opacity] motion-safe:duration-800 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]" : ""}`}
+                style={{
+                  transform: `translateX(calc(${offset * 50}vw + ${drag ?? 0}px)) scale(${offset ? 0.88 : 1})`,
+                  opacity: offset ? 0.55 : 1,
+                }}
+              >
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  draggable={false}
+                  fill
+                  sizes="(max-width:640px) 78vw, 65vw"
+                  className="object-contain"
+                />
+              </div>
+            );
+          })}
+        </div>
+        {multiple && (
+          <div className="pointer-events-none absolute inset-x-[1%] top-1/2 flex -translate-y-1/2 justify-between sm:inset-x-[5%]">
+            {[-1, 1].map((step) => {
+              const Icon = step === 1 ? ChevronRight : ChevronLeft;
+              return (
+                <button
+                  key={step}
+                  type="button"
+                  aria-label={step === 1 ? `Next ${noun}` : `Previous ${noun}`}
+                  onClick={() => move(step)}
+                  className="border-line text-brand-950 hover:bg-brand-950 pointer-events-auto grid size-11 cursor-pointer place-items-center rounded-full border bg-white shadow-md transition-colors hover:text-white sm:size-13"
+                >
+                  <Icon size={22} />
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
       <p className="text-brand-800 mx-auto mt-5 max-w-xl px-5">
         <strong className="text-brand-900 block text-xl">{current.use}</strong>
@@ -249,24 +269,6 @@ export function RelatedCarousel({
           </table>
         </div>
       </dialog>
-      {multiple && (
-        <div className="mt-6 flex justify-center gap-4 lg:absolute lg:right-[5%] lg:bottom-20 lg:mt-0">
-          {[-1, 1].map((step) => {
-            const Icon = step === 1 ? ChevronRight : ChevronLeft;
-            return (
-              <ButtonControl
-                key={step}
-                type="button"
-                aria-label={step === 1 ? `Next ${noun}` : `Previous ${noun}`}
-                onClick={() => move(step)}
-                className="hover:bg-accent grid size-11 cursor-pointer place-items-center rounded-full bg-neutral-200 text-neutral-700 shadow-md transition-colors hover:text-white"
-              >
-                <Icon size={18} />
-              </ButtonControl>
-            );
-          })}
-        </div>
-      )}
     </section>
   );
 }

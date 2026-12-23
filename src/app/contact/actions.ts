@@ -1,5 +1,8 @@
 "use server";
 
+import { z } from "zod";
+import { attachmentsTooLarge } from "@/lib/validation/attachments";
+import { deliverSubmission, usesMailbox } from "@/lib/server/submission-mail";
 import { projectEnquiryAdapters } from "@/lib/integrations/project-enquiry";
 import { projectEnquirySchema } from "@/lib/validation/contact";
 
@@ -31,8 +34,8 @@ export async function submitProjectEnquiry(
     .filter((item): item is File => item instanceof File && item.size > 0);
   if (files.length > 5)
     return { ok: false, message: "Attach no more than five files." };
-  if (files.some((file) => file.size > 10 * 1024 * 1024))
-    return { ok: false, message: "Each attachment must be 10 MB or smaller." };
+  if (attachmentsTooLarge(files))
+    return { ok: false, message: "Attachments must total 4 MB or less." };
   const accepted = new Set([
     "application/pdf",
     "image/png",
@@ -40,14 +43,20 @@ export async function submitProjectEnquiry(
     "application/dwg",
     "application/dxf",
   ]);
-  if (files.some((file) => file.type && !accepted.has(file.type)))
+  if (
+    files.some(
+      (file) =>
+        !/\.(pdf|png|jpe?g|dwg|dxf)$/i.test(file.name) ||
+        (file.type && !accepted.has(file.type)),
+    )
+  )
     return {
       ok: false,
       message: "One or more attachment types are not supported.",
     };
   if (
     process.env.PROJECT_ENQUIRY_DELIVERY_ENABLED !== "true" ||
-    !projectEnquiryAdapters.configured
+    (!usesMailbox() && !projectEnquiryAdapters.configured)
   )
     return {
       ok: false,
@@ -64,6 +73,14 @@ export async function submitProjectEnquiry(
     enquiryId: crypto.randomUUID(),
     submittedAt: new Date().toISOString(),
   };
+  if (usesMailbox())
+    return deliverSubmission(
+      "project enquiry",
+      context.enquiryId,
+      result.data.workEmail,
+      result.data,
+      files,
+    );
   try {
     await projectEnquiryAdapters.database.create(result.data, context);
     await Promise.all([
@@ -80,4 +97,35 @@ export async function submitProjectEnquiry(
     };
   }
   return { ok: true, reference: context.enquiryId };
+}
+
+const quickEnquirySchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.email().max(254),
+  company: z.string().trim().max(180),
+  phone: z.string().trim().max(50),
+  interest: z.string().trim().min(1).max(200),
+  product: z.string().trim().max(300),
+  message: z.string().trim().min(1).max(5000),
+  website: z.literal(""),
+});
+
+export async function submitQuickEnquiry(form: FormData) {
+  const result = quickEnquirySchema.safeParse(Object.fromEntries(form));
+  if (!result.success)
+    return {
+      ok: false as const,
+      message: "Check your name, email and project details.",
+    };
+  if (process.env.PROJECT_ENQUIRY_DELIVERY_ENABLED !== "true")
+    return {
+      ok: false as const,
+      message: "Please contact marketing@onepws.com.",
+    };
+  return deliverSubmission(
+    "website enquiry",
+    crypto.randomUUID(),
+    result.data.email,
+    result.data,
+  );
 }

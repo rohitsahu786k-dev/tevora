@@ -10,12 +10,13 @@ import { OrganisationJsonLd } from "@/components/seo/json-ld";
 import { OnespaceMotionProvider } from "@/components/motion";
 import { brandSettings } from "@/config/brand";
 import "./globals.css";
+import "./regional.css";
 
 const sans = Geist({ variable: "--font-teg-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-teg-mono", subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://onespace.onepws.com",
   ),
   title: {
     default: brandSettings.seoDefaults.title,

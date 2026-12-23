@@ -1,0 +1,559 @@
+.gallery {
+  --ink: #142f29;
+  --accent: #26745f;
+
+  --scene-height: clamp(
+    490px,
+    min(48vw, 100svh - var(--preview-offset, 133px) - 88px),
+    900px
+  );
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 29%);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: clamp(30px, 3.5vw, 76px);
+  row-gap: clamp(16px, 2vw, 36px);
+  padding-block: 40px;
+  height: calc(var(--scene-height) + 80px);
+  align-items: center;
+  color: var(--ink);
+}
+.controls,
+.eyebrow,
+.caption,
+.lights,
+.count {
+  display: flex;
+  align-items: center;
+}
+.heading {
+  grid-area: 1/2;
+  padding-top: 8px;
+}
+.navigation {
+  grid-area: 3/2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #d9e3df;
+  padding: clamp(14px, 1.5vw, 26px) 0 8px;
+}
+.view span {
+  font:
+    500 12px var(--font-teg-mono),
+    monospace;
+  letter-spacing: 0.1em;
+  color: #397561;
+}
+.view p {
+  font-size: clamp(18px, 1.35vw, 28px);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-top: 6px;
+}
+.navigation .count {
+  display: none;
+}
+.navigation .controls button:last-child {
+  background: #12372d;
+  color: white;
+  border-color: transparent;
+}
+.navigation .controls button:hover {
+  background: #257460;
+  color: white;
+}
+.gallery > .stage {
+  grid-area: 1/1/4/2;
+  height: 100%;
+}
+.eyebrow {
+  gap: 12px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.eyebrow:before {
+  content: "";
+  width: 32px;
+  height: 2px;
+  background: currentColor;
+}
+.heading h2 {
+  margin-top: 12px;
+  font-size: clamp(36px, 3.1vw, 64px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+}
+
+.controls {
+  gap: 10px;
+  flex-shrink: 0;
+}
+.count {
+  gap: 9px;
+  font:
+    500 14px var(--font-teg-mono),
+    monospace;
+  margin-right: 14px;
+}
+.count span {
+  opacity: 0.64;
+}
+.gallery button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.controls button,
+.enlarge,
+.lights button {
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+}
+.controls button {
+  border: 1px solid #bdcdc8;
+}
+.gallery svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.7;
+}
+.stage {
+  --ink: #13312a;
+  --glass: rgb(255 255 255 / 76%);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--ink);
+
+  background:
+    radial-gradient(ellipse 55% 26% at 50% 86%, #c9d3d255, transparent),
+    radial-gradient(
+      ellipse 72% 93% at 60% 31%,
+      #fff 8%,
+      #f0f3f4 55%,
+      #d9e0e1 100%
+    );
+}
+.stage[data-dark="true"] {
+  --ink: white;
+  --glass: rgb(13 27 28 / 78%);
+  background:
+    radial-gradient(ellipse 50% 24% at 50% 88%, #8caeac42, transparent),
+    radial-gradient(
+      ellipse 76% 93% at 58% 36%,
+      #546667,
+      #213336 52%,
+      #10191e 95%
+    );
+}
+.art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.art img {
+  object-fit: contain;
+  filter: drop-shadow(0 9px 10px #0a21191a);
+}
+.enlarge,
+.lights,
+.caption,
+.dialog .controls {
+  position: absolute;
+  z-index: 1;
+}
+.lights,
+.enlarge,
+.dialog .controls {
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+}
+.stage {
+  --edge: clamp(16px, 2vw, 36px);
+}
+.enlarge {
+  top: var(--edge);
+  right: var(--edge);
+}
+.lights {
+  top: var(--edge);
+  left: var(--edge);
+  padding: 4px;
+  border-radius: 40px;
+  gap: 3px;
+}
+.lights button {
+  width: 38px;
+  height: 38px;
+}
+.lights svg {
+  width: 17px;
+  height: 17px;
+}
+.lights button[aria-pressed="true"],
+.controls button:hover,
+.enlarge:hover {
+  background: #143d34;
+  color: white;
+}
+.stage[data-dark="true"] button:is([aria-pressed="true"], :hover) {
+  background: #c8f2e5;
+  color: #10352d;
+}
+.caption {
+  left: var(--edge);
+  bottom: var(--edge);
+  gap: 14px;
+  font-weight: 600;
+  font-size: clamp(15px, 1.15vw, 22px);
+  letter-spacing: -0.02em;
+}
+.strip {
+  grid-area: 2/2;
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(9px, 0.85vw, 18px);
+  position: relative;
+  margin-inline: -4px;
+  padding: 4px;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #97b4ac transparent;
+  overscroll-behavior-inline: contain;
+}
+.strip[data-many="true"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.strip button {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.55;
+  background: linear-gradient(145deg, #e2e9e6, #f4f6f4);
+  border-radius: 9px;
+}
+.thumb {
+  position: absolute;
+  inset: 0;
+}
+.option {
+  display: none;
+}
+.strip img {
+  object-fit: contain;
+}
+.strip button[aria-pressed="true"] {
+  background: linear-gradient(140deg, #c9dfd8, #e8f5f0);
+}
+@media (min-width: 961px) {
+  .strip:has(button:nth-child(10)) {
+    align-self: stretch;
+    grid-auto-rows: minmax(50px, 1fr);
+  }
+  .strip:has(button:nth-child(10)) button {
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+}
+@media (min-width: 961px) and (max-height: 800px) {
+  .strip button {
+    aspect-ratio: 1.8;
+  }
+  .gallery {
+    row-gap: 16px;
+  }
+}
+.strip button[aria-pressed="true"] {
+  outline: 2px solid #227761;
+  outline-offset: 2px;
+}
+.strip button:hover {
+  background: #c7d8d1;
+}
+.gallery button:focus-visible {
+  outline: 3px solid #058269;
+  outline-offset: 2px;
+}
+.strip button:focus-visible {
+  outline-color: #122b27;
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #102821;
+}
+.dialog::backdrop {
+  background: #071e1a;
+}
+.dialog .stage {
+  height: 100%;
+  border-radius: 0;
+}
+.dialog .caption {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  line-height: 1.2;
+  font-size: clamp(17px, 1.6vw, 27px);
+  font-weight: 550;
+}
+.caption small {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+.dialog .controls {
+  bottom: var(--edge);
+  right: var(--edge);
+  border-radius: 36px;
+  padding: 6px;
+}
+.dialog .count {
+  margin: 0 6px 0 14px;
+}
+:global(body):has(.dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 960px) {
+  .gallery {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    row-gap: 18px;
+    padding-block: 28px;
+  }
+  .heading {
+    grid-area: 1/1;
+    padding: 0 5px;
+  }
+  .heading h2 {
+    font-size: clamp(32px, 5vw, 44px);
+    margin-top: 7px;
+  }
+  .gallery > .stage {
+    grid-area: 2/1;
+    height: clamp(330px, 62vw, 540px);
+    border-radius: 14px;
+  }
+  .navigation {
+    grid-area: 3/1;
+    padding: 0 5px;
+    border: none;
+  }
+  .strip {
+    grid-area: 4/1;
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    scrollbar-width: none;
+  }
+  .strip button {
+    flex: 0 0 clamp(92px, 19vw, 134px);
+    aspect-ratio: 1.4;
+  }
+  .lights button {
+    width: 36px;
+    height: 36px;
+  }
+  .enlarge,
+  .controls button {
+    width: 44px;
+    height: 44px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .dialog .caption {
+    bottom: 90px;
+    max-width: 90%;
+  }
+}
+@media (max-width: 600px) {
+  .gallery > .stage {
+    height: clamp(310px, 93vw, 470px);
+  }
+  .gallery > .stage .art {
+    inset: 52px -12% 12px;
+  }
+
+  .view p {
+    margin-top: 3px;
+  }
+}
+
+/* Bleed close-ups to the scene edges. Complete views have wide transparent margins. */
+.stage[data-framing="detail"] .art {
+  inset: 0;
+}
+.gallery > .stage[data-framing="detail"] .art img {
+  object-fit: cover;
+}
+.gallery > .stage[data-framing="whole"] .art {
+  inset: 5% -17%;
+}
+@media (max-width: 600px) {
+  .gallery > .stage[data-framing="whole"] .art {
+    inset: 14% -24% 4%;
+  }
+}
+
+/* Keep small sets readable without stretching a single row of thumbnails. */
+@media (min-width: 961px) {
+  .gallery[data-compact="true"] .strip {
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(68px, 1fr);
+    align-self: stretch;
+    gap: 12px;
+  }
+  .gallery[data-compact="true"] .strip button {
+    display: flex;
+    aspect-ratio: auto;
+    align-items: center;
+    text-align: left;
+    background: #f5f7f7;
+    border: 1px solid transparent;
+    gap: 6%;
+    font-size: clamp(16px, 1.15vw, 21px);
+    font-weight: 550;
+    letter-spacing: -0.025em;
+  }
+  .gallery[data-compact="true"] .strip button:hover {
+    background: #eaf3ef;
+  }
+  .gallery[data-compact="true"] .strip button[aria-pressed="true"] {
+    background: #edf7f3;
+    border-color: #257460;
+    outline-offset: -2px;
+  }
+  .gallery[data-compact="true"] .thumb {
+    position: relative;
+    inset: auto;
+    height: 90%;
+    flex: 0 0 40%;
+  }
+  .option {
+    display: block;
+  }
+  .gallery[data-compact="true"] .strip button::after {
+    content: "";
+    width: 15px;
+    height: 15px;
+    margin-left: auto;
+    margin-right: 7%;
+    border-radius: 50%;
+    border: 1px solid #a7bbb5;
+  }
+  .gallery[data-compact="true"] .strip button[aria-pressed="true"]::after {
+    background: #257460;
+    box-shadow: inset 0 0 0 3px #edf7f3;
+    border-color: #257460;
+  }
+  .gallery[data-compact="true"] .view p {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .gallery[data-compact="true"] .view span {
+    font-size: 15px;
+  }
+}
+.dialog .stage[data-framing="whole"] .art {
+  inset: 5% -10% 8%;
+  container-type: size;
+}
+/* Fade only the empty margins of widescreen exports, where cast shadows
+   can terminate abruptly at the original image boundary. */
+.dialog .stage[data-framing="whole"] .art img {
+  mask-image: linear-gradient(
+    to right,
+    transparent max(0px, 50% - 89cqh),
+    black max(6%, 50% - 66cqh),
+    black min(94%, 50% + 66cqh),
+    transparent min(100%, 50% + 89cqh)
+  );
+}
+.dialog .stage[data-framing="detail"] .art img {
+  object-fit: cover;
+}
+.dialog .stage[data-framing="detail"] .caption {
+  background: var(--glass);
+  padding: 12px 18px;
+  border-radius: 14px;
+  backdrop-filter: blur(16px);
+}
+@media (max-aspect-ratio: 6/5) {
+  .dialog .stage[data-framing="detail"] .art {
+    inset: 0;
+    margin: auto;
+    height: auto;
+    aspect-ratio: 1.47;
+    width: 100%;
+    mask-image: linear-gradient(transparent, #000 9% 91%, transparent);
+  }
+  .dialog .stage[data-framing="whole"] .art {
+    inset: 10% -39% 14%;
+  }
+}
+@media (max-width: 960px) {
+  .dialog .caption {
+    bottom: var(--edge);
+    max-width: calc(100% - 200px);
+  }
+  .dialog .controls {
+    gap: 4px;
+    padding: 3px;
+  }
+  .dialog .count {
+    display: none;
+  }
+  .dialog .caption,
+  .dialog .stage[data-framing="detail"] .caption {
+    max-width: calc(100% - 145px);
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art {
+    animation: appear 0.3s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.35;
+      scale: 0.99;
+    }
+  }
+  .strip {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Wide credenzas need the full horizontal canvas in both viewers. */
+.stage[data-wide="true"][data-framing="whole"] .art {
+  inset: 5% 0;
+}
+.stage[data-wide="true"][data-framing="whole"] .art img {
+  mask-image: none;
+}

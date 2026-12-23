@@ -114,18 +114,17 @@ const meetingFamilies = [
   "display-stands",
   "technology-credenzas",
   "collaboration-tables",
-  "room-control-scheduling",
   "av-equipment-enclosures",
 ];
 const specialistFamilies = [
   "technology-credenzas",
   "av-equipment-enclosures",
   "media-walls-space-dividers",
-  "technical-workstations",
+  "display-stands",
 ];
 const publicFamilies = [
+  "media-walls-space-dividers",
   "interactive-kiosks",
-  "room-control-scheduling",
   "display-stands",
   "av-equipment-enclosures",
 ];

@@ -368,4 +368,4 @@ export function getProductDetailContent(
     ],
   };
 }
-export const representativeProductSlugs = Object.keys(details);
+export const representativeProductSlugs = Object.keys(details).filter(slug=>slug === "arc" || slug === "vista");

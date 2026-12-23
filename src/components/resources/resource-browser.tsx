@@ -443,7 +443,7 @@ function ResourceGate({
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("");
-  const [reference, setReference] = useState("");
+
   const form = useForm<ResourceAccessInput>({
     resolver: zodResolver(resourceAccessSchema),
   });
@@ -469,7 +469,7 @@ function ResourceGate({
       );
       return;
     }
-    setReference(result.reference);
+    window.location.replace("/thank-you");
     setStatus("Your resource request has been saved.");
     complete(
       "Thanks. Your resource request has been saved for Design Support review.",
@@ -545,14 +545,16 @@ function ResourceGate({
             className="border-accent bg-accent-light mt-5 border-l-2 p-4"
           >
             <p className="type-body-sm">{status}</p>
-            {reference && (
-              <p className="type-caption text-ink-muted mt-2">
-                Reference: {reference}
-              </p>
-            )}
           </div>
         )}
         <form onSubmit={submit} className="mt-8 grid gap-6 sm:grid-cols-2">
+          <input
+            type="text"
+            hidden
+            tabIndex={-1}
+            autoComplete="off"
+            {...form.register("website")}
+          />
           <TextField
             label="Name"
             error={errors.name?.message}
@@ -590,12 +592,14 @@ function ResourceGate({
             {...form.register("role")}
           >
             <option value="">Select role</option>
-            <option>AV integrator</option>
-            <option>Architect</option>
-            <option>AV consultant</option>
-            <option>Education team</option>
-            <option>Corporate project team</option>
-            <option>Dealer or partner</option>
+            <option value="AV integrator">AV integrator</option>
+            <option value="Architect">Architect</option>
+            <option value="AV consultant">AV consultant</option>
+            <option value="Education team">Education team</option>
+            <option value="Corporate project team">
+              Corporate project team
+            </option>
+            <option value="Dealer or partner">Dealer or partner</option>
           </SelectControl>
           <SelectControl
             label="Project type"
@@ -603,11 +607,13 @@ function ResourceGate({
             {...form.register("projectType")}
           >
             <option value="">Select project type</option>
-            <option>Education</option>
-            <option>Workplace</option>
-            <option>Government</option>
-            <option>Public space</option>
-            <option>Specialist environment</option>
+            <option value="Education">Education</option>
+            <option value="Workplace">Workplace</option>
+            <option value="Government">Government</option>
+            <option value="Public space">Public space</option>
+            <option value="Specialist environment">
+              Specialist environment
+            </option>
           </SelectControl>
           <div className="sm:col-span-2">
             <PrimaryButton type="submit" disabled={form.formState.isSubmitting}>

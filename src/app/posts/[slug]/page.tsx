@@ -23,7 +23,9 @@ import { getCanonicalUrl } from "@/lib/navigation/content-navigation";
 import { routes } from "@/lib/routes";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
 
-const getPost = cache(getWordPressPost);
+const getPost = cache(async (slug: string) =>
+  getWordPressPost(slug).catch(() => undefined),
+);
 
 type PostPageProps = { params: Promise<{ slug: string }> };
 
@@ -42,18 +44,32 @@ export async function generateMetadata({ params }: PostPageProps) {
               }
             : undefined,
           description:
-            stripHtml(post.excerpt) || "Read this post from ONESPACE.",
+            stripHtml(post.excerpt) ||
+            stripHtml(post.content).slice(0, 158) ||
+            post.title,
           path: routes.post(post.slug),
           type: "article",
         },
         { type: "posts", slug: post.slug },
       )
-    : {};
+    : { robots: { index: false, follow: false } };
 }
 
 export default async function PostPage({ params }: PostPageProps) {
   const { slug } = await params;
   const post = await getPost(slug);
+  if (post === undefined)
+    return (
+      <main id="main-content" className="mx-auto max-w-3xl px-6 py-24">
+        <h1 className="text-3xl font-semibold">
+          Article temporarily unavailable
+        </h1>
+        <p className="mt-4">Please try again in a moment.</p>
+        <Link className="mt-6 inline-block underline" href={routes.posts}>
+          Browse articles
+        </Link>
+      </main>
+    );
   if (!post) notFound();
 
   const image = post.featuredImage?.node;

@@ -35,17 +35,13 @@ export const productMenuGroups: MenuGroup[] = [
   },
   {
     label: "Collaborate",
-    items: [
-      familyLink("collaboration-tables"),
-      familyLink("technical-workstations"),
-    ],
+    items: [familyLink("collaboration-tables")],
   },
   {
     label: "Integrate",
     items: [
       familyLink("technology-credenzas"),
       familyLink("av-equipment-enclosures"),
-      familyLink("room-control-scheduling"),
     ],
   },
   {

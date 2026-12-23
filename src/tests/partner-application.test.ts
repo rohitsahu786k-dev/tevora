@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+vi.mock("server-only", () => ({}));
+import { vi, describe, expect, it } from "vitest";
 import { submitPartnerApplication } from "@/app/partners/apply/actions";
 import {
   applicationOutcomeEmail,
@@ -229,21 +230,11 @@ describe("partner review architecture", () => {
 
   it("marks outcome emails as requiring human approval", () => {
     expect(
-      applicationOutcomeEmail(
-        "discussion",
-        "Applicant",
-        "TVP-20260713-ABCDEF12",
-      ).requiresHumanApproval,
+      applicationOutcomeEmail("discussion", "Applicant").requiresHumanApproval,
     ).toBe(true);
-    expect(
-      applicantConfirmationEmail(validApplication(), {
-        applicationId: "id",
-        reference: "TVP-20260713-ABCDEF12",
-        submittedAt: new Date().toISOString(),
-        schemaVersion: 1,
-        status: "submitted",
-      }).subject,
-    ).toContain("Partner Application Received");
+    expect(applicantConfirmationEmail(validApplication()).subject).toContain(
+      "Partner Application Received",
+    );
   });
 
   it("fails closed when secure delivery is not configured", async () => {

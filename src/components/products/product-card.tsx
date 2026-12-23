@@ -208,7 +208,9 @@ export function ProductTile({
     <article className="motion-card border-line bg-surface grid min-h-44 content-between border p-5">
       <span className="type-model text-ink-muted">{reference}</span>
       <div>
-        <h3 className="type-product">{entry.title}</h3>
+        <h3 translate="no" className="type-product">
+          {entry.title}
+        </h3>
         <p className="type-body-sm text-ink-muted mt-3">{entry.summary}</p>
       </div>
     </article>

@@ -31,8 +31,8 @@ describe("content models", () => {
         resources,
       }),
     ).toEqual({
-      families: 11,
-      products: 58,
+      families: 9,
+      products: 29,
       accessoryGroups: 12,
       accessories: 12,
     });
@@ -41,20 +41,12 @@ describe("content models", () => {
   it("contains the supplied product types and series", () => {
     expect(
       productFamilies.flatMap((family) => family.productTypes),
-    ).toHaveLength(73);
+    ).toHaveLength(29);
     expect(
       productFamilies
         .find((family) => family.slug === "presentation-stations")
         ?.series.map(({ name }) => name),
-    ).toEqual([
-      "ARC",
-      "ARC Lite",
-      "ARC Pro",
-      "LIFT",
-      "LIFT Access",
-      "PIVOT",
-      "EDU Station",
-    ]);
+    ).toEqual(["ARC", "ARC Lite", "EDU Station", "PIVOT"]);
   });
 
   it("validates global settings and unverified specification values", () => {

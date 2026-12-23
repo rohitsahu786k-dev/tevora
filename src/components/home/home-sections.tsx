@@ -4,11 +4,7 @@ import { SecondaryButton, PrimaryButton } from "@/components/ui/button";
 import { ArrowUpRight, Box, ScanLine, Calculator } from "lucide-react";
 import { productFamilies, sectors, spaces } from "@/content";
 import { routes } from "@/lib/routes";
-import {
-  wordpressQuery,
-  wordpressMediaUrl,
-  type WordPressPost,
-} from "@/lib/cms/wordpress";
+import { getWordPressPosts, wordpressMediaUrl } from "@/lib/cms/wordpress";
 import { formatPostDate } from "@/lib/cms/post-format";
 
 const heading =
@@ -187,72 +183,49 @@ export function WhyOnespace({
 }
 
 export async function LatestArticles() {
-  const result = await wordpressQuery<{
-    posts: {
-      nodes: Pick<WordPressPost, "title" | "date" | "slug" | "featuredImage">[];
-    };
-  }>(`
-    query HomepageArticles {
-      posts(first: 3, where: {orderby: {field: DATE, order: DESC}}) {
-        nodes { title date slug featuredImage { node { sourceUrl altText } } }
-      }
-    }`).catch((error) => {
-    console.error("Unable to load homepage articles", error);
-    return null;
-  });
-  const posts = result?.posts.nodes ?? [];
+  const posts = await getWordPressPosts(3).catch(() => []);
+  if (!posts.length) return null;
   return (
     <section className="mx-auto w-[90%] py-16 lg:py-20">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className={heading}>
-          {posts.length ? "Latest articles" : "Planning guides"}
-        </h2>
+        <h2 className={heading}>Latest articles</h2>
         <SecondaryButton asChild>
           <Link href={routes.posts}>
             All articles <ArrowUpRight size={17} />
           </Link>
         </SecondaryButton>
       </div>
-      {posts.length ? (
-        <div className="mt-9 grid gap-8 md:grid-cols-3">
-          {posts.map((post, i) => {
-            const image = post.featuredImage?.node;
-            const src = wordpressMediaUrl(image?.sourceUrl);
-            return (
-              <Link
-                key={post.slug}
-                href={routes.post(post.slug)}
-                className="group"
-              >
+      <div className="mt-9 grid gap-8 md:grid-cols-3">
+        {posts.map((post) => {
+          const image = post.featuredImage?.node;
+          const src = wordpressMediaUrl(image?.sourceUrl);
+          return (
+            <Link
+              key={post.slug}
+              href={routes.post(post.slug)}
+              className="group"
+            >
+              {src && (
                 <div className="bg-brand-900 relative mb-5 aspect-[1.65] overflow-hidden rounded-2xl">
                   <Image
-                    src={
-                      src ??
-                      `/media/spaces/generated/${["boardroom", "lecture-theatre", "control-room"][i]}.png`
-                    }
-                    unoptimized={!!src}
+                    src={src}
+                    unoptimized
                     fill
-                    sizes="(min-width:768px) 30vw,90vw"
                     alt={image?.altText ?? ""}
                     className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-500"
                   />
                 </div>
-                <time className="type-eyebrow text-accent" dateTime={post.date}>
-                  {formatPostDate(post.date)}
-                </time>
-                <h3 className="group-hover:text-accent mt-2 text-xl leading-snug font-semibold tracking-tight xl:text-2xl">
-                  {post.title}
-                </h3>
-              </Link>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="text-ink-muted mt-4">
-          Explore practical advice on equipment selection, accessibility and
-          cable management.
-        </p>
-      )}
+              )}
+              <time className="type-eyebrow text-accent" dateTime={post.date}>
+                {formatPostDate(post.date)}
+              </time>
+              <h3 className="group-hover:text-accent mt-2 text-xl leading-snug font-semibold tracking-tight xl:text-2xl">
+                {post.title}
+              </h3>
+            </Link>
+          );
+        })}
+      </div>
     </section>
   );
 }

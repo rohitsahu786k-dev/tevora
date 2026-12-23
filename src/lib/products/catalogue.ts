@@ -24,7 +24,7 @@ export type CatalogueProduct = {
   image: { src: string; alt: string } | null;
   facets: Partial<Record<Facet, string[]>>;
   configurable: boolean;
-  price: { amount: number; currency: string } | null;
+  price: import("./pricing").ProductPrice | null;
 };
 
 export const PAGE_SIZE = 12;

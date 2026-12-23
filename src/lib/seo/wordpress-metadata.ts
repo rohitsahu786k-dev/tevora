@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { stripHtml } from "@/lib/cms/post-format";
 import { readWordPress } from "@/lib/cms/read-wordpress";
 import "server-only";
 import { getPageSettings } from "@/lib/cms/page-settings";
@@ -12,26 +14,72 @@ import {
 import { getCanonicalUrl } from "@/lib/navigation/content-navigation";
 import { createPageMetadata, type PageMetadataInput } from "./metadata";
 
-type YoastHead = {
-  title?: string;
-  description?: string;
-  canonical?: string;
-  robots?: { index?: string; follow?: string };
-  og_title?: string;
-  og_description?: string;
-  og_image?: { url?: string; width?: number; height?: number; alt?: string }[];
-  twitter_card?: string;
-  twitter_title?: string;
-  twitter_description?: string;
-  twitter_image?: string;
-};
+const optionalText = z
+  .string()
+  .trim()
+  .min(1)
+  .transform(stripHtml)
+  .optional()
+  .catch(undefined);
+const headSchema = z.object({
+  title: optionalText,
+  description: optionalText,
+  canonical: z.string().optional().catch(undefined),
+  robots: z
+    .object({ index: optionalText, follow: optionalText })
+    .optional()
+    .catch(undefined),
+  og_title: optionalText,
+  og_description: optionalText,
+  og_image: z
+    .array(
+      z.object({
+        url: z.string(),
+        alt: optionalText,
+        width: z.number().positive().optional(),
+        height: z.number().positive().optional(),
+      }),
+    )
+    .optional()
+    .catch(undefined),
+  twitter_title: optionalText,
+  twitter_description: optionalText,
+  twitter_card: optionalText,
+  twitter_image: z.string().optional().catch(undefined),
+});
+function cleanTitle(value?: string) {
+  const title = value
+    ?.replace(/\s+[-|–—]\s+onespace(?:admin)?\.onepws\.com$/i, "")
+    .trim();
+  return title &&
+    !/^(?:sample page|hello world!?|untitled|auto draft|dummy|placeholder)$/i.test(
+      title,
+    ) &&
+    !/(?:localhost|onespaceadmin\.onepws\.com|%%[a-z_]+%%)/i.test(title)
+    ? title
+    : undefined;
+}
+
+function cleanDescription(value?: string) {
+  if (
+    !value ||
+    /^(?:dummy|test|sample|placeholder)(?: description)?[.!]?$/i.test(value) ||
+    /(?:localhost|onespaceadmin\.onepws\.com|%%[a-z_]+%%|^lorem ipsum\b)/i.test(
+      value,
+    )
+  )
+    return;
+  return value;
+}
 
 function safeCanonical(value?: string) {
   if (!value) return;
   try {
     const url = new URL(value);
     if (
-      ["https:", "http:"].includes(url.protocol) &&
+      url.protocol === "https:" &&
+      url.origin !== wordpressOrigin &&
+      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
       !url.username &&
       !url.password
     )
@@ -52,8 +100,9 @@ export async function createWordPressMetadata(
   const settings = await getPageSettings(input.path ?? "/");
   input = {
     ...defaults,
-    title: settings.seoTitle ?? defaults.title,
-    description: settings.seoDescription ?? defaults.description,
+    title: cleanTitle(settings.seoTitle) ?? defaults.title,
+    description:
+      cleanDescription(settings.seoDescription) ?? defaults.description,
     keywords: settings.keywords ?? defaults.keywords,
   };
   const fallback = createPageMetadata(input);
@@ -62,7 +111,8 @@ export async function createWordPressMetadata(
   url.search = new URLSearchParams({
     slug: entry?.slug ?? wordpressPageSlug(input.path ?? "/"),
     per_page: "1",
-    _fields: "link,yoast_head_json",
+    status: "publish",
+    _fields: "link,title,yoast_head_json",
   }).toString();
 
   try {
@@ -74,27 +124,24 @@ export async function createWordPressMetadata(
 
     const [record] = (await response.json()) as {
       link?: string;
-      yoast_head_json?: YoastHead;
+      title?: { rendered?: string };
+      yoast_head_json?: unknown;
     }[];
-    const yoast = record?.yoast_head_json;
-    if (!yoast) return fallback;
-
-    const customTitle = yoast.title
-      ?.replace(/\s+[-|\u2013]\s+onespace\.onepws\.com$/i, "")
-      .trim();
+    const head = headSchema.safeParse(record?.yoast_head_json);
+    if (!head.success) return fallback;
+    const yoast = head.data;
+    const customTitle = cleanTitle(yoast.title);
     const productTemplate =
       entry?.type === "onespace_product" &&
       yoast.description?.endsWith(" series.") &&
       yoast.description.length < 70;
     const useCustom =
-      !settings.seoTitle &&
-      !productTemplate &&
       customTitle &&
-      customTitle === yoast.title;
+      (customTitle === yoast.title ||
+        customTitle !== stripHtml(record.title?.rendered));
     const title = useCustom ? customTitle : input.title;
     const description =
-      settings.seoDescription ||
-      (!productTemplate && yoast.description) ||
+      (!productTemplate && cleanDescription(yoast.description)) ||
       input.description;
     const image = yoast.og_image?.[0];
     const imageUrl = wordpressMediaUrl(image?.url);
@@ -130,12 +177,10 @@ export async function createWordPressMetadata(
       openGraph: {
         ...metadata.openGraph,
         title:
-          settings.seoTitle ||
-          (yoast.og_title !== yoast.title && yoast.og_title) ||
+          (yoast.og_title !== yoast.title && cleanTitle(yoast.og_title)) ||
           title,
         description:
-          settings.seoDescription ||
-          (!productTemplate && yoast.og_description) ||
+          (!productTemplate && cleanDescription(yoast.og_description)) ||
           description,
         url: canonicalUrl,
       },
@@ -146,12 +191,11 @@ export async function createWordPressMetadata(
             ? "summary_large_image"
             : "summary",
         title:
-          settings.seoTitle ||
-          (yoast.twitter_title !== yoast.title && yoast.twitter_title) ||
+          (yoast.twitter_title !== yoast.title &&
+            cleanTitle(yoast.twitter_title)) ||
           title,
         description:
-          settings.seoDescription ||
-          (!productTemplate && yoast.twitter_description) ||
+          (!productTemplate && cleanDescription(yoast.twitter_description)) ||
           description,
         images:
           wordpressMediaUrl(yoast.twitter_image) ?? metadata.twitter?.images,

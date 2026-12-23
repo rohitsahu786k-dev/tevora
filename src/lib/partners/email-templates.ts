@@ -1,23 +1,18 @@
 import { brandSettings } from "@/config/brand";
 import { partnerTypeContent } from "@/content/partners";
 import type { PartnerApplicationInput } from "@/lib/validation/partner-application";
-import type { PartnerApplicationContext } from "@/types/partner";
 
 const partnerNames = (input: PartnerApplicationInput) =>
   input.partnerInterest.partnerTypes.map(
     (id) => partnerTypeContent.find((type) => type.id === id)?.name ?? id,
   );
 
-export function applicantConfirmationEmail(
-  input: PartnerApplicationInput,
-  context: PartnerApplicationContext,
-) {
+export function applicantConfirmationEmail(input: PartnerApplicationInput) {
   return {
     subject: `${brandSettings.brandName} Partner Application Received`,
     text: [
       `Hello ${input.contact.fullName},`,
       `Your application for ${input.organisation.legalCompanyName} has been received.`,
-      `Application reference: ${context.reference}`,
       `Partner types: ${partnerNames(input).join(", ")}`,
       "Our team will review the company profile, market coverage and strategic fit before deciding whether to progress the application or request more information.",
       "Submission does not create a dealership, distribution, agency, exclusivity or partnership agreement.",
@@ -26,10 +21,7 @@ export function applicantConfirmationEmail(
   };
 }
 
-export function internalNotificationEmail(
-  input: PartnerApplicationInput,
-  context: PartnerApplicationContext,
-) {
+export function internalNotificationEmail(input: PartnerApplicationInput) {
   return {
     subject: `New ${brandSettings.brandName} Partner Application — ${input.organisation.legalCompanyName}`,
     text: [
@@ -41,27 +33,24 @@ export function internalNotificationEmail(
         .filter(([, value]) => value === "in-house")
         .map(([key]) => key)
         .join(", ")}`,
-      `Application reference: ${context.reference}`,
-      `Internal review: [partner administration URL to be configured]`,
     ].join("\n"),
   };
 }
 
 export function additionalInformationEmail(
   applicantName: string,
-  reference: string,
+
   requestedItems: string[],
 ) {
   return {
     subject: `${brandSettings.brandName} Partner Application — Additional Information`,
-    text: `Hello ${applicantName},\n\nTo continue reviewing application ${reference}, please provide:\n\n${requestedItems.map((item) => `- ${item}`).join("\n")}\n\nThis request does not indicate approval.`,
+    text: `Hello ${applicantName},\n\nTo continue reviewing your application, please provide:\n\n${requestedItems.map((item) => `- ${item}`).join("\n")}\n\nThis request does not indicate approval.`,
   };
 }
 
 export function applicationOutcomeEmail(
   outcome: "discussion" | "additional-review" | "waitlisted" | "declined",
   applicantName: string,
-  reference: string,
 ) {
   const directions = {
     discussion:
@@ -75,7 +64,7 @@ export function applicationOutcomeEmail(
   };
   return {
     subject: `${brandSettings.brandName} Partner Application Update`,
-    text: `Hello ${applicantName},\n\n${directions[outcome]}\n\nApplication reference: ${reference}`,
+    text: `Hello ${applicantName},\n\n${directions[outcome]}`,
     requiresHumanApproval: true,
   };
 }

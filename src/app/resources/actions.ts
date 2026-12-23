@@ -1,5 +1,6 @@
 "use server";
 
+import { deliverSubmission, usesMailbox } from "@/lib/server/submission-mail";
 import { hasDatabaseConfig, getDatabase } from "@/lib/server/mongodb";
 import { resourceAccessSchema } from "@/lib/validation/resource-access";
 
@@ -26,15 +27,30 @@ export async function submitResourceAccessRequest(
       message: "Review the highlighted fields.",
       errors: result.error.flatten().fieldErrors as Record<string, string[]>,
     };
+  const source = payload as { resourceId?: unknown; resourceTitle?: unknown };
+  const reference = crypto.randomUUID();
+  if (usesMailbox())
+    return deliverSubmission(
+      "resource access",
+      reference,
+      result.data.workEmail,
+      {
+        ...result.data,
+        resourceId:
+          typeof source.resourceId === "string"
+            ? source.resourceId.slice(0, 200)
+            : "",
+        resourceTitle:
+          typeof source.resourceTitle === "string"
+            ? source.resourceTitle.slice(0, 300)
+            : "",
+      },
+    );
   if (!hasDatabaseConfig())
     return {
       ok: false,
-      message:
-        "The ONESPACE access database is not connected yet. Configure DATABASE_URL to save download access requests.",
+      message: "Please contact marketing@onepws.com for resource access.",
     };
-
-  const source = payload as { resourceId?: unknown; resourceTitle?: unknown };
-  const reference = crypto.randomUUID();
   try {
     const database = await getDatabase();
     await database.collection("resourceAccessRequests").insertOne({

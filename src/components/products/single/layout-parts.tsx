@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { formatPrice, type ProductPrice } from "@/lib/products/pricing";
+import Link from "next/link";
 import { PrimaryButton, SecondaryButton } from "@/components/ui/button";
 import { ArrowUpRight, Box } from "lucide-react";
 import { QuoteRequestTrigger } from "@/components/products/quote-request-modal";
@@ -15,6 +16,7 @@ export function Contact({ name }: { name: string }) {
   );
 }
 export function Banner({
+  price,
   views,
   name,
   image,
@@ -31,6 +33,7 @@ export function Banner({
   interactive: boolean;
   cutout?: string;
   summary: string;
+  price?: ProductPrice | null;
   views: Record<string, string>;
 }) {
   return (
@@ -44,10 +47,30 @@ export function Banner({
           <Link href="/products" className={styles.label}>
             {family}
           </Link>
-          <h1 className={name.length > 7 ? styles.custom : styles.name}>
+          <h1
+            translate="no"
+            className={name.length > 7 ? styles.custom : styles.name}
+          >
             {name}
           </h1>
           <p className={styles.text}>{summary}</p>
+          <div className="mt-5 border-l-2 border-emerald-300 pl-4">
+            <p className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              {formatPrice(price)}
+              {price && (
+                <span className="text-base font-normal text-emerald-50/80">
+                  {" "}
+                  per unit
+                </span>
+              )}
+            </p>
+            {price?.estimate && (
+              <p className="mt-1 text-sm leading-relaxed text-emerald-50/80">
+                Request a quote for your configuration, taxes, delivery and
+                installation.
+              </p>
+            )}
+          </div>
           <div className={styles.actions}>
             <PrimaryButton asChild inverse>
               <QuoteRequestTrigger>

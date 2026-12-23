@@ -39,6 +39,7 @@ describe("resources and global search", () => {
 
   it("accepts resource requests with or without a valid phone number", () => {
     const result = resourceAccessSchema.parse({
+      website: "",
       name: "Project User",
       company: "Example Practice",
       workEmail: "user@example.com",

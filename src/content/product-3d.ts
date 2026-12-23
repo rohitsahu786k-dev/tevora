@@ -328,16 +328,6 @@ type ModelSet = { models: string[]; defaults?: Record<string, string> };
 
 /** Which representative models a product family shows, and each product's default. */
 export const productModelSets: Record<string, ModelSet> = {
-  "technical-workstations": {
-    models: ["xlat-se", "xlat-xe", "xlat-ze", "dynamic-xe"],
-    defaults: {
-      analyst: "xlat-se",
-      studio: "dynamic-xe",
-      monitor: "xlat-xe",
-      techdesk: "xlat-ze",
-      "techdesk-pro": "xlat-ze",
-    },
-  },
   "collaboration-tables": {
     models: ["center-hub"],
   },

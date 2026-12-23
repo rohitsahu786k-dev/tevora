@@ -1,3 +1,4 @@
+import collection from "@/content/collection.json";
 import { publicPrice } from "./catalogue-pricing";
 import { readWordPress } from "@/lib/cms/read-wordpress";
 import "server-only";
@@ -212,6 +213,8 @@ export const getCatalogue = cache(async (): Promise<CatalogueProduct[]> => {
   return rows.flatMap((row) => {
     const acf = row.acf ?? {};
     const terms = row.catalogue_terms ?? {};
+    const item = collection[row.slug as keyof typeof collection];
+    const features = labels(acf.key_features);
     const title = text(row.title.rendered);
     if (!title) return [];
     const embedded = row._embedded?.["wp:featuredmedia"];
@@ -229,7 +232,11 @@ export const getCatalogue = cache(async (): Promise<CatalogueProduct[]> => {
       accessory: labels(acf.compatible_accessories).map((value) =>
         labelFrom(accessories, value),
       ),
-      feature: labels(acf.key_features),
+      feature: features.length
+        ? features
+        : item && "features" in item
+          ? item.features
+          : [],
       finish: labels(acf.finishes),
       display: labels(acf.display_compatibility),
       mobility: labels(acf.mobility),

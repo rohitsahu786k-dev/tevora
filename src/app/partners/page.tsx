@@ -1,12 +1,6 @@
 import {
-  PartnerAdvantages,
   PartnerApplicationSection,
-  PartnerIndustries,
-  PartnerNetworkCta,
   PartnerNetworkFaq,
-  PartnerNetworkHero,
-  PartnershipJourney,
-  PartnershipOpportunities,
 } from "@/components/partners/partner-network-sections";
 import { routes } from "@/lib/routes";
 import { createWordPressMetadata } from "@/lib/seo/wordpress-metadata";
@@ -23,14 +17,8 @@ export function generateMetadata() {
 export default function PartnersPage() {
   return (
     <main id="main-content" tabIndex={-1} className="outline-none">
-      <PartnerNetworkHero />
-      <PartnerAdvantages />
-      <PartnershipOpportunities />
-      <PartnerIndustries />
-      <PartnershipJourney />
       <PartnerApplicationSection />
       <PartnerNetworkFaq />
-      <PartnerNetworkCta />
     </main>
   );
 }
