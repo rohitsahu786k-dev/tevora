@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "onespace.onepws.com",
+        hostname: "onespaceadmin.onepws.com",
         pathname: "/wp-content/uploads/**",
       },
       {
@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
         // never needs cross-origin access. Only these two extensions pass.
         {
           source: "/model-assets/:path(.+\\.(?:glb|usdz))",
-          destination: "https://onespace.onepws.com/wp-content/uploads/:path",
+          destination: "https://onespaceadmin.onepws.com/wp-content/uploads/:path",
         },
       ],
       // Use bundled copies of static assets before requesting the remote mirror.
@@ -55,7 +55,13 @@ const nextConfig: NextConfig = {
         ...Object.entries({
           ...cloudinaryAssets,
           ...wordpressAssets,
-        }).map(([source, destination]) => ({ source, destination })),
+        }).flatMap(([source, destination]) => {
+          // Direct requests can retain %20 while the image optimizer decodes it.
+          const encoded = encodeURI(source);
+          return encoded === source
+            ? [{ source, destination }]
+            : [{ source, destination }, { source: encoded, destination }];
+        }),
       ],
 
       fallback: [],

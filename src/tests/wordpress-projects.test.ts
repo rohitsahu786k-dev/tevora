@@ -27,7 +27,7 @@ it("renders only approved public projects and resolves ordered WordPress gallery
   };
   const image = (id: number) => ({
     id,
-    source_url: `https://onespace.onepws.com/wp-content/uploads/${id}.png`,
+    source_url: `https://onespaceadmin.onepws.com/wp-content/uploads/${id}.png`,
   });
   vi.stubGlobal(
     "fetch",

@@ -99,8 +99,7 @@ export default async function HomePage() {
     getPageSettings("/"),
     getHomeHighlights(),
   ]);
-  const preview =
-    process.env.NODE_ENV === "development" && !highlights.quotes.length;
+  const illustrative = !highlights.quotes.length;
   const featuredFamilies = (copy.families ?? familySlugs).flatMap((slug) =>
     productFamilies.filter((f) => f.slug === slug),
   );
@@ -123,7 +122,10 @@ export default async function HomePage() {
       />
       <Industries />
       <CompanyStory />
-      <ClientReviews quotes={preview ? previewReviews : highlights.quotes} />
+      <ClientReviews
+        illustrative={illustrative}
+        quotes={illustrative ? previewReviews : highlights.quotes}
+      />
       <PlanningTools />
       <Suspense
         fallback={

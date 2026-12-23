@@ -74,3 +74,16 @@ it("shows supplied ratings and locations without a review form", () => {
   expect(render()).not.toContain("out of 5 stars");
   expect(render()).not.toContain("Write a review");
 });
+
+it("distinguishes illustrative cards from approved client statements", () => {
+  vi.stubGlobal("React", React);
+  const html = renderToStaticMarkup(
+    React.createElement(ClientReviews, {
+      illustrative: true,
+      quotes: [{ quote: "Example", credit: "Example client", role: "" }],
+    }),
+  );
+  expect(html).toContain("Illustrative reviews");
+  expect(html).toContain("fictional names");
+  expect(html).not.toContain("What customers say");
+});

@@ -53,7 +53,7 @@ describe("WordPress collection settings", () => {
       cta: { ...config.cta, secondaryHref: "" },
     });
     expect(fetch).toHaveBeenCalledWith(
-      "https://onespace.onepws.com/graphql",
+      "https://onespaceadmin.onepws.com/graphql",
       expect.objectContaining({
         method: "POST",
         body: expect.stringContaining('"slug":"technical-workstations"'),

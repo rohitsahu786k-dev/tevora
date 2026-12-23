@@ -152,7 +152,13 @@ function ReviewRow({
   );
 }
 
-export function ClientReviews({ quotes }: { quotes: Testimonial[] }) {
+export function ClientReviews({
+  quotes,
+  illustrative = false,
+}: {
+  quotes: Testimonial[];
+  illustrative?: boolean;
+}) {
   const [columns, setColumns] = useState(4);
   const [hover, setHover] = useState(false);
   const [touching, setTouching] = useState(false);
@@ -177,7 +183,9 @@ export function ClientReviews({ quotes }: { quotes: Testimonial[] }) {
   return (
     <section
       id="client-reviews"
-      aria-label="Customer testimonials"
+      aria-label={
+        illustrative ? "Illustrative reviews" : "Customer testimonials"
+      }
       aria-roledescription="carousel"
       className={styles.section}
       tabIndex={moving ? 0 : undefined}
@@ -209,9 +217,22 @@ export function ClientReviews({ quotes }: { quotes: Testimonial[] }) {
           Testimonials
         </span>
         <h2 className="mt-4 text-[clamp(2.2rem,4.5vw,4.5rem)] leading-[1.06] tracking-[-.045em]">
-          What customers say
-          <br /> about <span className="text-accent">ONESPACE</span>
+          {illustrative ? (
+            <>
+              Illustrative <span className="text-accent">reviews</span>
+            </>
+          ) : (
+            <>
+              What customers say
+              <br /> about <span className="text-accent">ONESPACE</span>
+            </>
+          )}
         </h2>
+        {illustrative && (
+          <p className="text-ink-muted mt-3 text-sm">
+            These examples use fictional names, portraits and ratings.
+          </p>
+        )}
       </header>
       <div
         className={styles.rows}

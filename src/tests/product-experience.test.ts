@@ -18,7 +18,7 @@ import {
   type MediaRecord,
 } from "@/lib/products/experience";
 
-const origin = "https://onespace.onepws.com";
+const origin = "https://onespaceadmin.onepws.com";
 const uploads = `${origin}/wp-content/uploads`;
 const record = (id: number, path: string, extra: Partial<MediaRecord> = {}) =>
   [id, { id, url: `${uploads}/${path}`, ...extra }] as const;
@@ -66,7 +66,7 @@ describe("model asset paths", () => {
       "https://evil.example/wp-content/uploads/a.glb",
       `${origin}/wp-content/plugins/a.glb`,
       `${origin}/wp-content/uploads/a.png`,
-      `https://user:pw@onespace.onepws.com/wp-content/uploads/a.glb`,
+      `https://user:pw@onespaceadmin.onepws.com/wp-content/uploads/a.glb`,
       "not a url",
     ])
       expect(modelAssetPath(url, origin, "glb")).toBeNull();

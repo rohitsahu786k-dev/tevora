@@ -2,7 +2,7 @@ import {readWordPress} from "@/lib/cms/read-wordpress";
 import "server-only";
 
 const endpoint =
-  process.env.WORDPRESS_GRAPHQL_URL ?? "https://onespace.onepws.com/graphql";
+  process.env.WORDPRESS_GRAPHQL_URL ?? "https://onespaceadmin.onepws.com/graphql";
 const origin = new URL(endpoint).origin;
 export const wordpressOrigin = origin;
 

@@ -1,9 +1,10 @@
-public/brand/
-public/media/*
-!public/media/product-views/
-!public/media/products/
-public/media/products/*
-!public/media/products/3d/
-!public/media/products/huddle-table/
 docs/
 __MACOSX/
+.env*
+.mcp.json
+.codex/
+.hostinger/
+Kailash 3D/
+check-*
+layout-check.png
+wordpress/

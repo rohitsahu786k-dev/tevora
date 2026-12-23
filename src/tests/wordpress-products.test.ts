@@ -10,7 +10,7 @@ import {
 
 const image = {
   id: 14,
-  source_url: "https://onespace.onepws.com/wp-content/uploads/test.png",
+  source_url: "https://onespaceadmin.onepws.com/wp-content/uploads/test.png",
   alt_text: "Product side view",
 };
 const product = {
